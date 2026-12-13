@@ -2,12 +2,13 @@
 // No dependencies (Node 20+). Secrets come only from environment variables.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { readFileSync } from "node:fs";
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { orderEmail } from "./emails.mjs";
+import { createStore } from "./store.mjs";
+import { createAdmin } from "./admin.mjs";
 
 const ROOT = fileURLToPath(new URL("../site/", import.meta.url));
 const env = (k, d = "") => (process.env[k] ?? d).trim();
@@ -29,22 +30,28 @@ const CFG = {
   shippingFee: Number(env("SHIPPING_FEE_AGOROT", "0")),
   freeShippingOver: Number(env("FREE_SHIPPING_OVER_AGOROT", "100000")),
   maxInstallments: env("MAX_INSTALLMENTS", ""),
+  databaseUrl: env("DATABASE_URL"),             // postgres://user:pass@srv-captain--peacock-db:5432/peacock
+  adminPassword: env("ADMIN_PASSWORD"),          // admin login; admin stays closed while empty
+  adminSecret: env("ADMIN_SESSION_SECRET"),      // optional; signs admin sessions (random per boot if empty)
 };
 const checkoutReady = () => !!(CFG.retzefKey && CFG.businessId && CFG.payLinkId && CFG.payLinkSlug);
 const mailReady = () => !!(CFG.mailerKey && CFG.mailFrom);
 
-// ---------- catalog (shared with the site) ----------
-const CATALOG = JSON.parse(readFileSync(join(ROOT, "catalog.js"), "utf8").replace(/^window\.PEACOCK_CATALOG=/, "").replace(/;\s*$/, ""));
-const PRODUCTS = new Map(CATALOG.products.map((p) => [p.id, p]));
+// ---------- catalog, stock and orders (persistent store, seeded from site/catalog.js) ----------
+const store = await createStore({ databaseUrl: CFG.databaseUrl, seedFile: join(ROOT, "catalog.js") });
+console.log(`store: ${store.persistent ? "postgres" : "in memory only (DATABASE_URL not set)"}`);
 
 function priceOrder(items) {
   if (!Array.isArray(items) || !items.length || items.length > 20) throw new HttpError(422, "bad_items");
+  const want = new Map();
   const lines = items.map((it) => {
-    const p = PRODUCTS.get(String(it?.id));
+    const p = store.product(String(it?.id));
     const q = Number(it?.q);
     const c = String(it?.c ?? ""), s = String(it?.s ?? "") === "מידה אחת" ? "one" : String(it?.s ?? "");
-    if (!p || !p.colors.includes(c) || !CATALOG.sizes[p.type].includes(s) || !Number.isInteger(q) || q < 1 || q > 10)
+    if (!p || p.active === false || !p.colors.includes(c) || !store.sizesOf(p).includes(s) || !Number.isInteger(q) || q < 1 || q > 10)
       throw new HttpError(422, "bad_items");
+    const k = `${p.id}|${c}|${s}`; want.set(k, (want.get(k) || 0) + q);
+    if (want.get(k) > store.stockOf(p, c, s)) throw new HttpError(409, "out_of_stock");
     return { id: p.id, c, s, q, unit: p.price, total: p.price * q };
   });
   const subtotal = lines.reduce((a, l) => a + l.total, 0);
@@ -61,7 +68,7 @@ function decodeComment(comment) {
   try {
     const lines = m[1].split(",").filter(Boolean).map((x) => {
       const [id, c, rest] = x.split("/"); const [s, q] = rest.split("*");
-      const p = PRODUCTS.get(id); if (!p) throw 0;
+      const p = store.product(id); if (!p) throw 0;
       return { id, c, s, q: Number(q), unit: p.price, total: p.price * Number(q) };
     });
     const shipping = Number(m[2] || 0);
@@ -217,7 +224,14 @@ async function handlePaid(evt) {
   }
   const consistent = !!order && order.total - (coupon?.discount || 0) === paid && !!(d.embed?.signed || evt.test);
   console.log("paid", evt.eventId, ref, paid, consistent ? "ok" : "CHECK");
-  const ctx = { evt, order, ref, paid, consistent, coupon, params, catalog: CATALOG, siteUrl: CFG.siteUrl };
+  if (!evt.test) await store.recordOrder({
+    eventId: evt.eventId, ref, at: new Date().toISOString(), amount: paid, status: "new", consistent,
+    lines: order?.lines || [], shipping: order?.shipping || 0, lang: order?.lang || "he", coupon,
+    customer: { name: params.name || d.payer?.name || "", email: d.payer?.email || params.email || "", phone: params.phone || "",
+      address: params.address || "", city: params.city || "" },
+    document: { id: d.document?.id || null, number: d.document?.docNumber ?? d.document?.number ?? null, url: d.document?.shareUrl || d.document?.url || null },
+  });
+  const ctx = { evt, order, ref, paid, consistent, coupon, params, catalog: store.data, siteUrl: CFG.siteUrl };
   const payer = d.payer?.email || params.email;
   if (payer && order) {
     const m = orderEmail({ ...ctx, audience: "customer", lang: order.lang });
@@ -231,7 +245,7 @@ async function handlePaid(evt) {
 
 // ---------- static ----------
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8",
+  ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8",
   ".json": "application/json", ".ico": "image/x-icon", ".woff2": "font/woff2" };
 const SEC = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" };
 const cache = new Map();
@@ -251,6 +265,7 @@ async function serveStatic(req, res, pathname) {
   }
   const isHtml = entry.type.startsWith("text/html");
   const headers = { "content-type": entry.type, ...SEC,
+    ...(file.includes("/admin/") ? { "x-frame-options": "DENY", "x-robots-tag": "noindex, nofollow" } : {}),
     "cache-control": isHtml || /catalog\.js$|version\.txt$/.test(file) ? "no-cache" : "public, max-age=2592000" };
   const useGz = entry.gz && /\bgzip\b/.test(req.headers["accept-encoding"] || "");
   if (useGz) { headers["content-encoding"] = "gzip"; headers.vary = "accept-encoding"; }
@@ -258,18 +273,39 @@ async function serveStatic(req, res, pathname) {
   res.end(req.method === "HEAD" ? undefined : useGz ? entry.gz : entry.buf);
 }
 
+// The catalog the site reads: built from the store on every request, so admin edits show at once.
+function serveCatalog(req, res) {
+  const buf = Buffer.from(`window.PEACOCK_CATALOG=${JSON.stringify(store.publicCatalog())};`);
+  const useGz = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
+  res.writeHead(200, { "content-type": TYPES[".js"], ...SEC, "cache-control": "no-cache", vary: "accept-encoding",
+    ...(useGz ? { "content-encoding": "gzip" } : {}) });
+  res.end(req.method === "HEAD" ? undefined : useGz ? gzipSync(buf) : buf);
+}
+async function serveUpload(req, res, name) {
+  const up = /^[a-z0-9_-]+\.(jpg|png|webp)$/.test(name) ? await store.getUpload(name) : null;
+  if (!up) return json(res, 404, { error: "not_found" });
+  res.writeHead(200, { "content-type": up.type, ...SEC, "cache-control": "public, max-age=31536000, immutable" });
+  res.end(req.method === "HEAD" ? undefined : up.data);
+}
+const admin = createAdmin({ store, cfg: CFG, json, readBody, HttpError });
+
 // ---------- server ----------
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
-  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+  // CapRover's proxy appends the real client address last; earlier entries can be forged.
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",").pop().trim();
   try {
-    if (url.pathname === "/api/health") return json(res, 200, { ok: true, checkout: checkoutReady(), mail: mailReady() });
+    if (url.pathname === "/api/health") return json(res, 200, { ok: true, checkout: checkoutReady(), mail: mailReady(), db: store.persistent });
     if (url.pathname === "/api/config" && req.method === "GET")
       return json(res, 200, { checkout: checkoutReady(), shippingFee: CFG.shippingFee, freeShippingOver: CFG.freeShippingOver });
     if (url.pathname === "/api/checkout" && req.method === "POST") return await apiCheckout(req, res, ip);
     if (url.pathname === "/api/webhooks/retzef" && req.method === "POST") return await apiRetzefWebhook(req, res);
+    if (url.pathname.startsWith("/api/admin/")) return await admin(req, res, url.pathname.slice(11), ip);
     if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "not_found" });
     if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { error: "method_not_allowed" });
+    if (url.pathname === "/catalog.js") return serveCatalog(req, res);
+    if (url.pathname.startsWith("/uploads/")) return await serveUpload(req, res, url.pathname.slice(9));
+    if (url.pathname === "/admin") { res.writeHead(301, { location: "/admin/" }); return res.end(); }
     return await serveStatic(req, res, url.pathname);
   } catch (e) {
     if (res.headersSent) return;
@@ -281,4 +317,4 @@ const server = createServer(async (req, res) => {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   server.listen(CFG.port, () => console.log(`peacock on :${CFG.port} checkout=${checkoutReady()} mail=${mailReady()}`));
 }
-export { server, priceOrder, decodeComment, encodeLines, CFG };
+export { server, priceOrder, decodeComment, encodeLines, CFG, store };

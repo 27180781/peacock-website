@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ניהול | PEACOCK</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0b2f3a;--cream:#f4eee2;--bg:#fbf8f2;--ink:#0b2f3a;--mute:#5b7179;--line:#e2dacb;--gold:#d9a93f;--turq:#2cd3b0;--red:#b3412e;--ok:#1d8f6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Assistant,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--deep);color:var(--cream);display:flex;align-items:center;gap:24px;padding:0 24px;min-height:60px;flex-wrap:wrap}
+.logo{font:500 20px "Cormorant Garamond",serif;letter-spacing:.32em}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav button{background:none;border:0;color:#cfdcdc;padding:18px 12px;cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:#fff;border-color:var(--gold)}
+header .out{background:none;border:1px solid #ffffff44;color:var(--cream);padding:6px 14px;cursor:pointer}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+h1{font-weight:400;font-size:26px;margin:0 0 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+h2{font-weight:600;font-size:16px;margin:28px 0 10px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 18px;border:1px solid var(--deep);background:#fff;cursor:pointer}
+.btn.solid{background:var(--deep);color:#fff}.btn.solid:hover{background:#0f4150}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-weight:600;font-size:13px;color:var(--mute);background:#f7f3ea}
+tr.click{cursor:pointer}tr.click:hover td{background:#faf6ee}
+input[type=text],input[type=number],input[type=password],select,textarea{border:1px solid #cfc6b5;background:#fff;padding:7px 9px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--mute);margin-bottom:12px}
+label.f>span{display:block;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);padding:20px;margin-bottom:18px}
+.chk{display:inline-flex;align-items:center;gap:6px;margin-inline-end:16px;cursor:pointer}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #0002;vertical-align:middle}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:#eee}
+.tag.off{background:#f3dcd6;color:var(--red)}.tag.new{background:#e1f2ec;color:var(--ok)}.tag.low{background:#fbefd5;color:#8a5a00}
+.stock td,.stock th{text-align:center;padding:6px}.stock input{width:70px;text-align:center}
+.stock input.zero{background:#fbeae6}
+.imgs{display:flex;flex-wrap:wrap;gap:12px}
+.imgs figure{margin:0;width:140px;border:1px solid var(--line);background:#fff}
+.imgs img{width:140px;height:175px;object-fit:cover;display:block}
+.imgs figcaption{padding:6px;display:grid;gap:6px}
+.thumb{width:44px;height:55px;object-fit:cover;background:#f2ede3;display:block}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.warn{background:#fbefd5;border:1px solid #e6c97f;padding:12px 16px;margin-bottom:18px}
+.muted{color:var(--mute);font-size:13px}
+#toast{position:fixed;bottom:20px;inset-inline-start:20px;background:var(--deep);color:#fff;padding:12px 20px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}#toast.err{background:var(--red)}
+.login{max-width:360px;margin:12vh auto;background:#fff;border:1px solid var(--line);padding:32px;text-align:center}
+.login .logo{color:var(--deep);display:block;margin-bottom:20px;font-size:24px}
+.filter{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.filter input,.filter select{width:auto;min-width:180px}
+details.o summary{cursor:pointer}
+.ltr{direction:ltr;text-align:left}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const ils=a=>"₪"+(a/100).toLocaleString("he-IL",{maximumFractionDigits:2});
+const SHAPE_HE={coat:"מעיל",jacket:"ז׳קט",shirt:"חולצה",knit:"סריג",trousers:"מכנסיים",scarf:"צעיף"};
+const STATUS={new:"חדשה",shipped:"נשלחה",done:"הושלמה",cancelled:"בוטלה"};
+const ERR={bad_password:"סיסמה שגויה",rate_limited:"יותר מדי ניסיונות. נסו שוב בעוד כמה דקות",admin_not_configured:"מערכת הניהול עוד לא הופעלה: צריך להגדיר ADMIN_PASSWORD בשרת",
+  bad_id:"קוד מוצר לא תקין (אותיות באנגלית קטנות, ספרות, מקף)",id_taken:"קוד המוצר כבר קיים",bad_price:"מחיר לא תקין",bad_colors:"בחרו לפחות צבע אחד",
+  bad_category:"בחרו קטגוריה",missing_text:"חסר שם בעברית או באנגלית",bad_sizes:"חסרות מידות",bad_hex:"קוד צבע לא תקין",bad_key:"קוד לא תקין (אותיות באנגלית קטנות, ספרות, מקף)",
+  bad_type:"אפשר להעלות רק JPG, PNG או WEBP",too_large:"הקובץ גדול מ-5MB",duplicate_id:"יש בקובץ שני מוצרים עם אותו קוד",
+  login_required:"פג תוקף הכניסה. היכנסו שוב",image_in_use:"התמונה בשימוש",not_found:"לא נמצא"};
+const errText=e=>{const c=String(e||"");if(c.startsWith("color_in_use:"))return"הצבע בשימוש במוצר, ולכן אי אפשר למחוק אותו: "+c.split(":")[1];
+  if(c.startsWith("category_in_use:"))return"יש מוצרים בקטגוריה הזו, ולכן אי אפשר למחוק אותה: "+c.split(":")[1];
+  if(c.startsWith("bad_sizes:"))return"חסרות מידות בקטגוריה "+c.split(":")[1];return ERR[c]||("שגיאה: "+c)};
+
+let D=null, view="products", editing=null;
+
+function toast(msg,err){const t=$("#toast");t.textContent=msg;t.className="on"+(err?" err":"");clearTimeout(t._h);t._h=setTimeout(()=>t.className="",3200)}
+async function api(method,path,body,raw){
+  const r=await fetch("/api/admin/"+path,{method,credentials:"same-origin",headers:{"x-requested-with":"peacock-admin",...(raw?{"content-type":raw.type}:body!==undefined?{"content-type":"application/json"}:{})},body:raw||(body!==undefined?JSON.stringify(body):undefined)});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=="login"){D=null;renderLogin();}
+  if(!r.ok)throw new Error(d.error||r.status);
+  return d;
+}
+async function load(){D=await api("GET","data");render()}
+
+function renderLogin(msg){
+  $("#app").innerHTML=`<form class="login" id="lf"><span class="logo">PEACOCK</span><label class="f"><span>סיסמת ניהול</span><input type="password" id="pw" autocomplete="current-password" required></label>
+  <button class="btn solid" style="width:100%">כניסה</button><p class="muted" id="lm">${esc(msg||"")}</p></form>`;
+  $("#pw").focus();
+  $("#lf").onsubmit=async e=>{e.preventDefault();try{await api("POST","login",{password:$("#pw").value});await load()}catch(er){$("#lm").textContent=errText(er.message)}};
+}
+
+function shell(inner){
+  const tabs=[["products","מוצרים"],["colors","צבעים"],["categories","קטגוריות ומידות"],["orders","הזמנות"],["backup","גיבוי"]];
+  $("#app").innerHTML=`<header><span class="logo">PEACOCK</span><nav>${tabs.map(([k,v])=>`<button data-v="${k}" class="${view===k?"on":""}">${v}</button>`).join("")}</nav>
+  <a class="out" href="/" target="_blank" style="text-decoration:none">לאתר ↗</a><button class="out" id="out">יציאה</button></header>
+  <main>${D.persistent?"":`<div class="warn"><b>שימו לב:</b> השרת עוד לא מחובר למסד הנתונים (DATABASE_URL), ולכן שינויים כאן יימחקו בעדכון הבא של האתר.</div>`}${inner}</main>`;
+  $$("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;editing=null;render()});
+  $("#out").onclick=async()=>{await api("POST","logout").catch(()=>{});D=null;renderLogin()};
+}
+function render(){
+  if(!D)return renderLogin();
+  if(view==="products")return editing?renderEditor():renderProducts();
+  if(view==="colors")return renderColors();
+  if(view==="categories")return renderCategories();
+  if(view==="orders")return renderOrders();
+  if(view==="backup")return renderBackup();
+}
+const sizesOf=p=>(p.sizes&&p.sizes.length?p.sizes:D.sizes[p.type]||[]);
+const totalStock=p=>p.colors.reduce((a,c)=>a+sizesOf(p).reduce((b,s)=>b+Number(p.stock?.[c+"|"+s]||0),0),0);
+const outCount=p=>p.colors.reduce((a,c)=>a+sizesOf(p).filter(s=>!Number(p.stock?.[c+"|"+s]||0)).length,0);
+
+// ---------- products ----------
+function renderProducts(){
+  const q=(renderProducts.q||"").toLowerCase(), cat=renderProducts.cat||"";
+  const list=D.products.filter(p=>(!cat||p.type===cat)&&(!q||(p.name.he+" "+p.name.en+" "+p.id).toLowerCase().includes(q)));
+  shell(`<h1>מוצרים <button class="btn solid" id="add">+ מוצר חדש</button></h1>
+  <div class="filter"><input type="text" id="q" placeholder="חיפוש לפי שם או קוד" value="${esc(renderProducts.q||"")}">
+  <select id="cat"><option value="">כל הקטגוריות</option>${Object.entries(D.categories).map(([k,v])=>`<option value="${k}" ${cat===k?"selected":""}>${esc(v.he)}</option>`).join("")}</select></div>
+  <table><thead><tr><th></th><th>מוצר</th><th>קטגוריה</th><th>מחיר</th><th>צבעים</th><th>מלאי</th><th>סטטוס</th></tr></thead><tbody>
+  ${list.map(p=>{const img=p.images[0];const st=p.trackStock?(()=>{const t=totalStock(p),o=outCount(p);return `${t} יח׳ ${o?`<span class="tag low">${o} חסרים</span>`:""}`})():`<span class="muted">ללא מעקב</span>`;
+    return `<tr class="click" data-id="${p.id}"><td>${img?`<img class="thumb" src="${esc(img.url)}" alt="">`:`<span class="thumb"></span>`}</td>
+    <td><b>${esc(p.name.he)}</b><br><span class="muted">${esc(p.name.en)} · ${esc(p.id)}</span></td><td>${esc(D.categories[p.type]?.he||p.type)}</td><td>${ils(p.price)}</td>
+    <td>${p.colors.map(c=>`<span class="sw" title="${esc(D.colors[c]?.name.he||c)}" style="background:${D.colors[c]?.hex||"#ccc"}"></span>`).join(" ")}</td><td>${st}</td>
+    <td>${p.active===false?`<span class="tag off">מוסתר</span>`:""} ${p.isNew?`<span class="tag new">חדש</span>`:""}</td></tr>`}).join("")||`<tr><td colspan="7" class="muted">אין מוצרים</td></tr>`}
+  </tbody></table>`);
+  $("#add").onclick=()=>{editing={isNewProduct:true,p:{id:nextId(),name:{en:"",he:""},desc:{en:"",he:""},type:Object.keys(D.categories)[0],price:0,colors:[],sizes:[],isNew:true,active:true,trackStock:true,stock:{},images:[]}};render()};
+  $("#q").oninput=e=>{renderProducts.q=e.target.value;const pos=e.target.selectionStart;renderProducts();const i=$("#q");i.focus();i.setSelectionRange(pos,pos)};
+  $("#cat").onchange=e=>{renderProducts.cat=e.target.value;renderProducts()};
+  $$("tr.click").forEach(tr=>tr.onclick=()=>{editing={p:structuredClone(D.products.find(p=>p.id===tr.dataset.id))};render()});
+}
+function nextId(){let n=1;while(D.products.some(p=>p.id==="p"+n))n++;return "p"+n}
+
+function renderEditor(){
+  const p=editing.p, isNew=!!editing.isNewProduct, sizes=sizesOf(p);
+  shell(`<h1>${isNew?"מוצר חדש":esc(p.name.he||p.id)}</h1>
+  <div class="card"><div class="grid2">
+    <label class="f"><span>שם בעברית</span><input type="text" data-k="name.he" value="${esc(p.name.he)}"></label>
+    <label class="f"><span>Name in English</span><input type="text" dir="ltr" data-k="name.en" value="${esc(p.name.en)}"></label>
+    <label class="f"><span>תיאור בעברית</span><textarea data-k="desc.he">${esc(p.desc?.he)}</textarea></label>
+    <label class="f"><span>Description in English</span><textarea dir="ltr" data-k="desc.en">${esc(p.desc?.en)}</textarea></label>
+  </div><div class="grid3">
+    <label class="f"><span>קוד מוצר (באנגלית, קבוע)</span><input type="text" dir="ltr" data-k="id" value="${esc(p.id)}" ${isNew?"":"disabled"}></label>
+    <label class="f"><span>קטגוריה</span><select data-k="type">${Object.entries(D.categories).map(([k,v])=>`<option value="${k}" ${p.type===k?"selected":""}>${esc(v.he)}</option>`).join("")}</select></label>
+    <label class="f"><span>מחיר בשקלים (כולל מע״מ)</span><input type="number" min="1" step="0.01" id="price" value="${p.price?p.price/100:""}"></label>
+  </div>
+  <label class="chk"><input type="checkbox" data-k="active" ${p.active!==false?"checked":""}> מוצג באתר</label>
+  <label class="chk"><input type="checkbox" data-k="isNew" ${p.isNew?"checked":""}> מסומן כחדש</label></div>
+
+  <div class="card"><h2 style="margin-top:0">צבעים</h2>
+  ${Object.entries(D.colors).map(([k,c])=>`<label class="chk"><input type="checkbox" class="col" value="${k}" ${p.colors.includes(k)?"checked":""}><span class="sw" style="background:${c.hex}"></span>${esc(c.name.he)}</label>`).join("")}
+  <p class="muted">צבע חדש מוסיפים בלשונית "צבעים".</p>
+  <h2>מידות</h2>
+  <label class="f"><span>מידות למוצר הזה, מופרדות בפסיק. השאירו ריק כדי להשתמש במידות של הקטגוריה (${esc((D.sizes[p.type]||[]).join(", "))})</span>
+  <input type="text" dir="ltr" id="sizes" value="${esc((p.sizes||[]).join(", "))}"></label></div>
+
+  <div class="card"><h2 style="margin-top:0">מלאי</h2>
+  <label class="chk"><input type="checkbox" data-k="trackStock" ${p.trackStock?"checked":""}> לנהל מלאי למוצר הזה (בלי סימון: אין הגבלת כמות)</label>
+  ${p.trackStock?(p.colors.length?`<div style="overflow-x:auto;margin-top:12px"><table class="stock"><thead><tr><th>צבע \\ מידה</th>${sizes.map(s=>`<th>${esc(s==="one"?"מידה אחת":s)}</th>`).join("")}</tr></thead><tbody>
+  ${p.colors.map(c=>`<tr><th><span class="sw" style="background:${D.colors[c]?.hex}"></span> ${esc(D.colors[c]?.name.he||c)}</th>${sizes.map(s=>{const v=Number(p.stock?.[c+"|"+s]||0);return `<td><input type="number" min="0" class="st ${v?"":"zero"}" data-cs="${esc(c+"|"+s)}" value="${v}"></td>`}).join("")}</tr>`).join("")}
+  </tbody></table></div><p class="muted">המלאי יורד אוטומטית בכל הזמנה ששולמה. מידה שהמלאי שלה 0 מופיעה באתר כ"אזלה".</p>`:`<p class="muted">בחרו צבעים כדי לראות את טבלת המלאי.</p>`):""}
+  </div>
+
+  <div class="card"><h2 style="margin-top:0">תמונות</h2>
+  <p class="muted">אפשר לשייך תמונה לצבע, והיא תוצג כשהלקוח בוחר אותו. בלי תמונות האתר מציג את איור הבגד. JPG, PNG או WEBP עד 5MB.</p>
+  <div class="imgs">${p.images.map((im,i)=>`<figure><img src="${esc(im.url)}" alt=""><figcaption>
+    <select class="imc" data-i="${i}"><option value="">כל הצבעים</option>${p.colors.map(c=>`<option value="${c}" ${im.color===c?"selected":""}>${esc(D.colors[c]?.name.he||c)}</option>`).join("")}</select>
+    <span style="display:flex;gap:4px">${i?`<button class="btn sm imup" data-i="${i}" title="הקדם">→</button>`:""}<button class="btn sm danger imdel" data-i="${i}">הסרה</button></span></figcaption></figure>`).join("")}</div>
+  <div class="bar"><label class="btn"><input type="file" id="up" accept="image/jpeg,image/png,image/webp" multiple hidden>העלאת תמונות</label><span class="muted" id="upm"></span></div></div>
+
+  <div class="bar"><button class="btn solid" id="save">שמירה</button><button class="btn" id="cancel">ביטול</button>
+  ${isNew?"":`<span style="flex:1"></span><button class="btn danger" id="del">מחיקת המוצר</button>`}</div>`);
+
+  const sync=()=>{ // read the form into editing.p
+    $$("[data-k]").forEach(el=>{const k=el.dataset.k;const v=el.type==="checkbox"?el.checked:el.value;
+      if(k.includes(".")){const[a,b]=k.split(".");p[a]={...(p[a]||{}),[b]:v}}else p[k]=v});
+    p.price=Math.round(Number($("#price").value||0)*100);
+    p.colors=$$(".col").filter(x=>x.checked).map(x=>x.value);
+    p.sizes=$("#sizes").value.split(",").map(s=>s.trim()).filter(Boolean);
+    $$(".st").forEach(el=>{p.stock={...(p.stock||{}),[el.dataset.cs]:Math.max(0,Math.floor(Number(el.value||0)))}});
+    $$(".imc").forEach(el=>{p.images[el.dataset.i].color=el.value||null});
+  };
+  $$(".col,[data-k=type],[data-k=trackStock]").forEach(el=>el.onchange=()=>{sync();renderEditor()});
+  $("#sizes").onchange=()=>{sync();renderEditor()};
+  $$(".st").forEach(el=>el.oninput=()=>el.classList.toggle("zero",!Number(el.value)));
+  $$(".imdel").forEach(b=>b.onclick=()=>{sync();p.images.splice(b.dataset.i,1);renderEditor()});
+  $$(".imup").forEach(b=>b.onclick=()=>{sync();const i=+b.dataset.i;[p.images[i-1],p.images[i]]=[p.images[i],p.images[i-1]];renderEditor()});
+  $("#up").onchange=async e=>{sync();const files=[...e.target.files];$("#upm").textContent="מעלה...";
+    for(const f of files){try{const r=await api("POST","upload",undefined,f);p.images.push({url:r.url,color:null})}catch(er){toast(errText(er.message),1)}}
+    renderEditor()};
+  $("#cancel").onclick=()=>{editing=null;render()};
+  $("#save").onclick=async()=>{sync();const b=$("#save");b.disabled=true;
+    try{const saved=isNew?await api("POST","products",p):await api("PUT","products/"+encodeURIComponent(p.id),p);
+      const i=D.products.findIndex(x=>x.id===saved.id);if(i>=0)D.products[i]=saved;else D.products.push(saved);
+      editing=null;toast("נשמר. השינוי כבר מופיע באתר");render()}catch(er){toast(errText(er.message),1);b.disabled=false}};
+  if(!isNew)$("#del").onclick=async()=>{
+    if(!confirm("למחוק את המוצר לצמיתות? אפשר במקום זה להסיר את הסימון \"מוצג באתר\"."))return;
+    try{await api("DELETE","products/"+encodeURIComponent(p.id));D.products=D.products.filter(x=>x.id!==p.id);editing=null;toast("המוצר נמחק");render()}catch(er){toast(errText(er.message),1)}};
+}
+
+// ---------- colors ----------
+function renderColors(){
+  const rows=renderColors.rows||=Object.entries(D.colors).map(([k,v])=>({k,he:v.name.he,en:v.name.en,hex:v.hex,fixed:true}));
+  const used=new Set(D.products.flatMap(p=>p.colors));
+  shell(`<h1>צבעים</h1><table><thead><tr><th>צבע</th><th>שם בעברית</th><th>English name</th><th>קוד</th><th>מוצרים</th><th></th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr><td><input type="color" data-i="${i}" data-f="hex" value="${esc(r.hex)}" style="width:48px;height:34px;padding:0;border:0"></td>
+  <td><input type="text" data-i="${i}" data-f="he" value="${esc(r.he)}"></td><td><input type="text" dir="ltr" data-i="${i}" data-f="en" value="${esc(r.en)}"></td>
+  <td><input type="text" dir="ltr" data-i="${i}" data-f="k" value="${esc(r.k)}" ${r.fixed?"disabled":""} placeholder="e.g. navy"></td>
+  <td>${D.products.filter(p=>p.colors.includes(r.k)).length}</td><td>${used.has(r.k)?"":`<button class="btn sm danger" data-del="${i}">מחיקה</button>`}</td></tr>`).join("")}
+  </tbody></table><div class="bar"><button class="btn" id="add">+ צבע חדש</button><button class="btn solid" id="save">שמירת הצבעים</button></div>`);
+  $$("[data-f]").forEach(el=>el.oninput=()=>{rows[el.dataset.i][el.dataset.f]=el.value});
+  $$("[data-del]").forEach(b=>b.onclick=()=>{rows.splice(b.dataset.del,1);renderColors()});
+  $("#add").onclick=()=>{rows.push({k:"",he:"",en:"",hex:"#888888"});renderColors()};
+  $("#save").onclick=async()=>{const colors=Object.fromEntries(rows.map(r=>[r.k.trim().toLowerCase(),{name:{he:r.he,en:r.en},hex:r.hex}]));
+    try{await api("PUT","colors",{colors});renderColors.rows=null;await load();toast("הצבעים נשמרו")}catch(er){toast(errText(er.message),1)}};
+}
+
+// ---------- categories ----------
+function renderCategories(){
+  const rows=renderCategories.rows||=Object.entries(D.categories).map(([k,v])=>({k,he:v.he,en:v.en,shape:v.shape,sizes:(D.sizes[k]||[]).join(", "),fixed:true}));
+  shell(`<h1>קטגוריות ומידות</h1><p class="muted">המידות כאן הן ברירת המחדל לכל מוצר בקטגוריה. אפשר לקבוע מידות אחרות במוצר עצמו. "one" היא מידה אחת. האיור קובע איזה ציור בגד יוצג כשאין תמונה.</p>
+  <table><thead><tr><th>שם בעברית</th><th>English name</th><th>קוד</th><th>איור</th><th>מידות (מופרדות בפסיק)</th><th>מוצרים</th><th></th></tr></thead><tbody>
+  ${rows.map((r,i)=>{const n=D.products.filter(p=>p.type===r.k).length;return `<tr><td><input type="text" data-i="${i}" data-f="he" value="${esc(r.he)}"></td>
+  <td><input type="text" dir="ltr" data-i="${i}" data-f="en" value="${esc(r.en)}"></td>
+  <td><input type="text" dir="ltr" data-i="${i}" data-f="k" value="${esc(r.k)}" ${r.fixed?"disabled":""} placeholder="e.g. dresses"></td>
+  <td><select data-i="${i}" data-f="shape">${D.shapes.map(s=>`<option value="${s}" ${r.shape===s?"selected":""}>${SHAPE_HE[s]}</option>`).join("")}</select></td>
+  <td><input type="text" dir="ltr" data-i="${i}" data-f="sizes" value="${esc(r.sizes)}"></td><td>${n}</td>
+  <td>${n?"":`<button class="btn sm danger" data-del="${i}">מחיקה</button>`}</td></tr>`}).join("")}
+  </tbody></table><div class="bar"><button class="btn" id="add">+ קטגוריה חדשה</button><button class="btn solid" id="save">שמירה</button></div>`);
+  $$("[data-f]").forEach(el=>el.oninput=el.onchange=()=>{rows[el.dataset.i][el.dataset.f]=el.value});
+  $$("[data-del]").forEach(b=>b.onclick=()=>{rows.splice(b.dataset.del,1);renderCategories()});
+  $("#add").onclick=()=>{rows.push({k:"",he:"",en:"",shape:"coat",sizes:"S, M, L"});renderCategories()};
+  $("#save").onclick=async()=>{const categories={},sizes={};
+    rows.forEach(r=>{const k=r.k.trim().toLowerCase();categories[k]={he:r.he,en:r.en,shape:r.shape};sizes[k]=r.sizes.split(",").map(s=>s.trim()).filter(Boolean)});
+    try{await api("PUT","categories",{categories,sizes});renderCategories.rows=null;await load();toast("נשמר")}catch(er){toast(errText(er.message),1)}};
+}
+
+// ---------- orders ----------
+function renderOrders(){
+  const f=renderOrders.f||"";
+  const list=D.orders.filter(o=>!f||o.status===f);
+  const pname=id=>D.products.find(p=>p.id===id)?.name.he||id;
+  shell(`<h1>הזמנות</h1><div class="filter"><select id="f"><option value="">כל ההזמנות (${D.orders.length})</option>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${f===k?"selected":""}>${v} (${D.orders.filter(o=>o.status===k).length})</option>`).join("")}</select></div>
+  <table><thead><tr><th>תאריך</th><th>הזמנה</th><th>לקוח</th><th>פריטים</th><th>שולם</th><th>סטטוס</th></tr></thead><tbody>
+  ${list.map(o=>`<tr><td>${new Date(o.at).toLocaleString("he-IL",{dateStyle:"short",timeStyle:"short"})}</td>
+  <td><b class="ltr">${esc(o.ref)}</b>${o.consistent?"":` <span class="tag low" title="הסכום ששולם לא תואם להזמנה">לבדיקה</span>`}${(o.flags||[]).length?` <span class="tag off" title="${esc(o.flags.join(", "))}">נמכר מעבר למלאי</span>`:""}
+    ${o.document?.url?`<br><a href="${esc(o.document.url)}" target="_blank" rel="noopener" class="muted">מסמך ${esc(o.document.number??"")}</a>`:""}</td>
+  <td><details class="o"><summary>${esc(o.customer?.name)}</summary><div class="muted">${esc(o.customer?.email)}<br>${esc(o.customer?.phone)}<br>${esc(o.customer?.address)}, ${esc(o.customer?.city)}</div></details></td>
+  <td>${(o.lines||[]).map(l=>`${esc(pname(l.id))} · ${esc(D.colors[l.c]?.name.he||l.c)} · ${esc(l.s==="one"?"מידה אחת":l.s)} × ${l.q}`).join("<br>")}${o.coupon?`<br><span class="muted">קופון ${esc(o.coupon.code)}</span>`:""}</td>
+  <td>${typeof o.amount==="number"?ils(o.amount):""}</td>
+  <td><select class="os" data-ref="${esc(o.ref)}">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${o.status===k?"selected":""}>${v}</option>`).join("")}</select></td></tr>`).join("")||`<tr><td colspan="6" class="muted">עוד אין הזמנות</td></tr>`}
+  </tbody></table><p class="muted">ביטול הזמנה כאן לא מחזיר כסף ולא מחזיר מלאי: זיכוי מפיקים ברצף, ואת המלאי מעדכנים במוצר.</p>`);
+  $("#f").onchange=e=>{renderOrders.f=e.target.value;renderOrders()};
+  $$(".os").forEach(s=>s.onchange=async()=>{try{const o=await api("PATCH","orders/"+encodeURIComponent(s.dataset.ref),{status:s.value});Object.assign(D.orders.find(x=>x.ref===o.ref),o);toast("עודכן")}catch(er){toast(errText(er.message),1)}});
+}
+
+// ---------- backup ----------
+function renderBackup(){
+  shell(`<h1>גיבוי</h1><div class="card"><h2 style="margin-top:0">הורדת גיבוי</h2><p class="muted">קובץ אחד עם כל המוצרים, המלאי, הצבעים, הקטגוריות וההזמנות (התמונות עצמן נשמרות במסד הנתונים ולא נכללות בקובץ).</p>
+  <a class="btn solid" href="/api/admin/export" download>הורדת קובץ גיבוי</a></div>
+  <div class="card"><h2 style="margin-top:0">שחזור מגיבוי</h2><p class="muted">מחליף את כל הנתונים הנוכחיים בתוכן הקובץ.</p>
+  <label class="btn danger"><input type="file" id="imp" accept="application/json,.json" hidden>שחזור מקובץ</label></div>`);
+  $("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    if(!confirm("להחליף את כל הנתונים הנוכחיים בקובץ "+f.name+"?"))return;
+    try{await api("PUT","import",JSON.parse(await f.text()));await load();toast("שוחזר")}catch(er){toast(errText(er.message),1)}};
+}
+
+(async()=>{try{const s=await api("GET","session");if(s.ok)await load();else renderLogin()}catch(e){renderLogin(errText(e.message))}})();
+</script>
+</body>
+</html>
