@@ -15,7 +15,9 @@ const fakeRetzef = createServer(async (req, res) => {
   res.writeHead(201, { "content-type": "application/json" });
   res.end(JSON.stringify({ session: { session: "sess_test", amount, signed: true, embedUrl: "https://retsef.co.il/embed/pay/peacock?session=sess_test" } }));
 });
+let mailDown = false;
 const fakeMail = createServer(async (req, res) => {
+  if (mailDown) { res.writeHead(503); return res.end("{}"); }
   calls.mail.push({ auth: req.headers.authorization, idem: req.headers["idempotency-key"], body: JSON.parse(await body(req)) });
   res.writeHead(202, { "content-type": "application/json" });
   res.end(JSON.stringify({ test: true, messages: [{ id: "m1" }] }));
@@ -87,7 +89,6 @@ test("signed webhook sends customer and owner emails once, with items and the in
   const [raw, h] = signed(paidEvent(comment, 289000 + 84000));
   assert.equal((await post("/api/webhooks/retzef", raw, h)).status, 200);
   assert.equal((await post("/api/webhooks/retzef", raw, h)).status, 200); // duplicate delivery
-  await wait(200);
   assert.equal(calls.mail.length, 2);
   const [cust, owner] = calls.mail;
   assert.equal(cust.body.to, customer.email);
@@ -110,6 +111,17 @@ test("owner is warned when the paid amount does not match the order", async () =
   assert.match(owner.body.subject, /\[לבדיקה\]/);
   const cust = calls.mail.find((m) => m.body.to === customer.email);
   assert.match(cust.body.subject, /אושרה/);
+});
+
+test("answers 500 when the mailer is down so the engine retries, then succeeds on retry", async () => {
+  calls.mail.length = 0; mailDown = true;
+  const [raw, h] = signed(paidEvent("PC-44444444 | p3/sky/S*1;ship=3500;lang=he", 52500, "msg_" + "e".repeat(32)));
+  assert.equal((await post("/api/webhooks/retzef", raw, h)).status, 500);
+  mailDown = false;
+  assert.equal((await post("/api/webhooks/retzef", raw, h)).status, 200);
+  assert.equal(calls.mail.length, 2);
+  assert.equal((await post("/api/webhooks/retzef", raw, h)).status, 200);
+  assert.equal(calls.mail.length, 2);
 });
 
 test("rejects webhooks with a bad signature or an old timestamp", async () => {
