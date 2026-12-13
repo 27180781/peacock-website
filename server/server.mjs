@@ -114,7 +114,7 @@ async function sendMail({ to, subject, html, idempotencyKey, metadata }) {
       from: { email: CFG.mailFrom, name: CFG.mailFromName }, to, subject, html,
       ...(CFG.replyTo ? { reply_to: CFG.replyTo } : {}), type: "transactional", metadata,
     }),
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(4000),
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`mailer ${r.status} ${data?.error?.code || ""}`);
@@ -172,11 +172,17 @@ async function apiRetzefWebhook(req, res) {
   const headers = Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k.toLowerCase(), String(v)]));
   if (!verifyWebhook(CFG.webhookSecret, headers, raw)) return json(res, 401, { error: "bad_signature" });
   const evt = JSON.parse(raw);
-  json(res, 200, { ok: true }); // answer fast, work after
-  if (evt.type !== "payment_page.paid" && evt.type !== "webhook.test") return;
-  if (seenEvents.has(evt.eventId)) return;
-  seenEvents.set(evt.eventId, Date.now()); if (seenEvents.size > 2000) seenEvents.clear();
-  try { await handlePaid(evt); } catch (e) { console.error("handlePaid failed", evt.eventId, e.message); seenEvents.delete(evt.eventId); }
+  if ((evt.type !== "payment_page.paid" && evt.type !== "webhook.test") || seenEvents.has(evt.eventId)) return json(res, 200, { ok: true });
+  // Process before answering: if sending fails we answer 500 and Retzef retries (8 attempts over ~44h).
+  // The mailer's Idempotency-Key (eventId) makes retries safe: an email is never sent twice.
+  try {
+    await handlePaid(evt);
+    seenEvents.set(evt.eventId, Date.now()); if (seenEvents.size > 2000) seenEvents.clear();
+    json(res, 200, { ok: true });
+  } catch (e) {
+    console.error("handlePaid failed, asking for retry", evt.eventId, e.message);
+    json(res, 500, { error: "retry" });
+  }
 }
 
 async function handlePaid(evt) {
