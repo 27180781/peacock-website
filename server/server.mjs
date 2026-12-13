@@ -114,7 +114,7 @@ async function sendMail({ to, subject, html, idempotencyKey, metadata }) {
       from: { email: CFG.mailFrom, name: CFG.mailFromName }, to, subject, html,
       ...(CFG.replyTo ? { reply_to: CFG.replyTo } : {}), type: "transactional", metadata,
     }),
-    signal: AbortSignal.timeout(4000),
+    signal: AbortSignal.timeout(3000),
   });
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`mailer ${r.status} ${data?.error?.code || ""}`);
@@ -185,15 +185,39 @@ async function apiRetzefWebhook(req, res) {
   }
 }
 
+// A Retzef coupon entered on the payment page lowers the amount. The issued document's line ends with
+// "– קופון CODE (הנחה ₪X)": read it to confirm that the paid amount equals the order total minus that discount.
+async function findCoupon(documentId) {
+  if (!documentId || !CFG.retzefKey) return null;
+  try {
+    const r = await fetch(`${CFG.retzefBase}/v1/documents/${encodeURIComponent(documentId)}`, {
+      headers: { authorization: `Bearer ${CFG.retzefKey}` }, signal: AbortSignal.timeout(3000),
+    });
+    if (!r.ok) return null;
+    const doc = await r.json();
+    const lines = doc.lines || doc.document?.lines || [];
+    for (const l of lines) {
+      const m = /קופון\s+([A-Za-z0-9_-]+)\s*\(הנחה\s*₪?\s*([\d,]+(?:\.\d{1,2})?)\s*₪?\)/.exec(String(l.description || ""));
+      if (m) return { code: m[1].toUpperCase(), discount: Math.round(Number(m[2].replace(/,/g, "")) * 100) };
+    }
+  } catch (e) { console.error("coupon lookup failed", e.message); }
+  return null;
+}
+
 async function handlePaid(evt) {
   const d = evt.data || {};
   const params = d.embed?.params || {};
   const order = decodeComment(params.comment);
   const ref = d.embed?.ref || params.ref || "";
   const paid = d.payment?.amount;
-  const consistent = order && order.total === paid && (d.embed?.signed || evt.test);
+  let coupon = null;
+  if (order && typeof paid === "number" && paid < order.total) {
+    coupon = await findCoupon(d.document?.id);
+    if (coupon && order.total - coupon.discount !== paid) coupon = null;
+  }
+  const consistent = !!order && order.total - (coupon?.discount || 0) === paid && !!(d.embed?.signed || evt.test);
   console.log("paid", evt.eventId, ref, paid, consistent ? "ok" : "CHECK");
-  const ctx = { evt, order, ref, paid, consistent, params, catalog: CATALOG, siteUrl: CFG.siteUrl };
+  const ctx = { evt, order, ref, paid, consistent, coupon, params, catalog: CATALOG, siteUrl: CFG.siteUrl };
   const payer = d.payer?.email || params.email;
   if (payer && order) {
     const m = orderEmail({ ...ctx, audience: "customer", lang: order.lang });

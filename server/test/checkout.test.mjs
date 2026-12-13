@@ -9,6 +9,11 @@ const listen = (srv) => new Promise((r) => srv.listen(0, "127.0.0.1", () => r(sr
 const body = async (req) => { let s = ""; for await (const c of req) s += c; return s; };
 
 const fakeRetzef = createServer(async (req, res) => {
+  if (req.method === "GET" && req.url.startsWith("/v1/documents/")) {
+    calls.retzef.push({ url: req.url, auth: req.headers.authorization });
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ id: 77, lines: [{ description: "רכישה באתר PEACOCK – קופון WELCOME10 (הנחה ₪52.50)", quantity: 1, unitPrice: 47250 }] }));
+  }
   const b = JSON.parse(await body(req) || "{}");
   calls.retzef.push({ url: req.url, auth: req.headers.authorization, body: b });
   const amount = Math.round(Number(b.params.amount) * 100);
@@ -122,6 +127,20 @@ test("answers 500 when the mailer is down so the engine retries, then succeeds o
   assert.equal(calls.mail.length, 2);
   assert.equal((await post("/api/webhooks/retzef", raw, h)).status, 200);
   assert.equal(calls.mail.length, 2);
+});
+
+test("a Retzef coupon read from the issued document makes a discounted payment consistent", async () => {
+  calls.mail.length = 0;
+  const evt = paidEvent("PC-55555555 | p3/sky/S*1;ship=3500;lang=en", 47250, "msg_" + "f".repeat(32));
+  evt.data.document.id = 77;
+  const [raw, h] = signed(evt);
+  assert.equal((await post("/api/webhooks/retzef", raw, h)).status, 200);
+  assert.equal(calls.retzef.at(-1).url, "/v1/documents/77");
+  const owner = calls.mail.find((m) => m.body.to === "owner@peacock.example");
+  assert.doesNotMatch(owner.body.subject, /לבדיקה/);
+  const cust = calls.mail.find((m) => m.body.to === customer.email);
+  assert.match(cust.body.html, /Coupon WELCOME10/);
+  assert.match(cust.body.html, /₪472\.5/);
 });
 
 test("rejects webhooks with a bad signature or an old timestamp", async () => {
