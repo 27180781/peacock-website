@@ -10,7 +10,7 @@ const T = {
     hello: (n) => `Thank you${n ? ", " + n.split(" ")[0] : ""}.`,
     intro: "We have received your payment and your order is being prepared. We will be in touch when it ships.",
     order: "Order", item: "Item", qty: "Qty", price: "Price", subtotal: "Subtotal", shipping: "Shipping", free: "Free", total: "Total",
-    shipTo: "Shipping to", invoice: "View your tax invoice / receipt", size: "Size", one: "One size",
+    shipTo: "Shipping to", coupon: "Coupon", invoice: "View your tax invoice / receipt", size: "Size", one: "One size",
     footer: "Questions? Simply reply to this email.",
   },
   he: {
@@ -18,12 +18,12 @@ const T = {
     hello: (n) => `תודה${n ? " " + n.split(" ")[0] : ""}.`,
     intro: "קיבלנו את התשלום וההזמנה בהכנה. נעדכן כשהיא תצא למשלוח.",
     order: "הזמנה", item: "פריט", qty: "כמות", price: "מחיר", subtotal: "סכום ביניים", shipping: "משלוח", free: "חינם", total: "סה״כ",
-    shipTo: "כתובת למשלוח", invoice: "לצפייה בחשבונית המס / קבלה", size: "מידה", one: "מידה אחת",
+    shipTo: "כתובת למשלוח", coupon: "קופון", invoice: "לצפייה בחשבונית המס / קבלה", size: "מידה", one: "מידה אחת",
     footer: "שאלות? אפשר פשוט להשיב למייל הזה.",
   },
 };
 
-export function orderEmail({ evt, order, ref, paid, consistent, params, catalog, siteUrl, audience, lang }) {
+export function orderEmail({ evt, order, ref, paid, consistent, coupon, params, catalog, siteUrl, audience, lang }) {
   const t = T[lang] || T.he;
   const dir = lang === "he" ? "rtl" : "ltr", align = lang === "he" ? "right" : "left", end = lang === "he" ? "left" : "right";
   const d = evt.data || {};
@@ -38,7 +38,7 @@ export function orderEmail({ evt, order, ref, paid, consistent, params, catalog,
       <td style="padding:12px 0;border-bottom:1px solid #e4ddcf;text-align:${end};white-space:nowrap">${money(l.total, lang)}</td></tr>`;
   }).join("");
   const sum = (label, val, strong) => `<tr><td colspan="2" style="padding:6px 0;${strong ? "font-weight:600;font-size:17px" : "color:#4f6670"}">${label}</td><td style="padding:6px 0;text-align:${end};${strong ? "font-weight:600;font-size:17px" : ""}">${val}</td></tr>`;
-  const totals = order ? sum(t.subtotal, money(order.subtotal, lang)) + sum(t.shipping, order.shipping ? money(order.shipping, lang) : t.free) + sum(t.total, money(paid ?? order.total, lang), true) : "";
+  const totals = order ? sum(t.subtotal, money(order.subtotal, lang)) + sum(t.shipping, order.shipping ? money(order.shipping, lang) : t.free) + (coupon ? sum(`${t.coupon} ${esc(coupon.code)}`, "−" + money(coupon.discount, lang)) : "") + sum(t.total, money(paid ?? order.total, lang), true) : "";
   const address = [params.address, params.city].filter(Boolean).map(esc).join(", ");
 
   const ownerBlock = audience === "owner" ? `
