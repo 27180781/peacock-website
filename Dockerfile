@@ -1,4 +1,8 @@
-FROM nginx:1.27-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY site/ /usr/share/nginx/html/
+FROM node:22-alpine
+ENV NODE_ENV=production PORT=80
+WORKDIR /app
+COPY server/ ./server/
+COPY site/ ./site/
 EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- http://127.0.0.1/api/health >/dev/null || exit 1
+CMD ["node", "server/server.mjs"]

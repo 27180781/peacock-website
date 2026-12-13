@@ -178,6 +178,21 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 .sum .row{display:flex;justify-content:space-between;margin-bottom:14px;font-size:18px}
 .empty{color:var(--mute);padding:30px 0}
 .view{display:none}.view.on{display:block}
+
+/* checkout */
+.co{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:start}
+@media(max-width:860px){.co{grid-template-columns:1fr}.co .summary{order:-1}}
+.co h1{margin:14px 0 8px;font-size:clamp(34px,4vw,48px)}
+.co .crumbs{display:inline-block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.co form .btn{width:100%;margin-top:10px}
+.summary{background:var(--soft);padding:clamp(20px,3vw,34px);position:sticky;top:110px}
+@media(max-width:860px){.summary{position:static}}
+.summary .line{grid-template-columns:64px 1fr auto;padding:12px 0}
+.srow{display:flex;justify-content:space-between;padding:8px 0;color:var(--mute)}
+.srow.tot{color:var(--ink);font-size:19px;border-top:1px solid var(--line);margin-top:8px;padding-top:16px}
+#payMount{min-height:200px}
+#payMount iframe{width:100%;border:0;display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ---- v3 refinements, after luxury-house patterns ---- */
@@ -396,6 +411,53 @@ footer .logo{justify-content:flex-end}
   </div>
  </div></div>
 </section>
+<!-- CHECKOUT -->
+<section class="view" id="v-checkout">
+ <div class="band"><div class="wrap co">
+  <div>
+   <a href="#home" class="crumbs" id="coBack" data-t="coBack">← Continue shopping</a>
+   <h1 data-t="coTitle">Checkout</h1>
+   <form id="coForm" novalidate>
+    <div class="lbl" data-t="coDetails">Your details</div>
+    <div class="f"><label for="kName" data-t="fName">Full name</label><input id="kName" required autocomplete="name" maxlength="100"></div>
+    <div class="row2">
+     <div class="f"><label for="kMail" data-t="fMail">Email</label><input id="kMail" type="email" required autocomplete="email" maxlength="120" dir="ltr"></div>
+     <div class="f"><label for="kPhone" data-t="phoneL">Phone</label><input id="kPhone" type="tel" required autocomplete="tel" maxlength="20" dir="ltr"></div>
+    </div>
+    <div class="lbl" data-t="coShip">Shipping address</div>
+    <div class="f"><label for="kAddr" data-t="coStreet">Street and number</label><input id="kAddr" required autocomplete="street-address" maxlength="100"></div>
+    <div class="f"><label for="kCity" data-t="coCity">City</label><input id="kCity" required autocomplete="address-level2" maxlength="60"></div>
+    <button class="btn solid" type="submit" id="coGo" data-t="coPay">Continue to payment</button>
+    <div class="msg" id="coErr" role="alert"></div>
+    <p class="note" data-t="coSecure">Payment is processed securely by our payment provider. Card details never reach our site.</p>
+   </form>
+   <div id="payBox" hidden>
+    <div class="lbl" data-t="coPayment">Payment</div>
+    <div id="payMount"></div>
+    <button class="rm" id="coEdit" data-t="coEdit">Edit details</button>
+   </div>
+  </div>
+  <aside class="summary">
+   <div class="lbl" data-t="coSummary">Order summary</div>
+   <div id="coLines"></div>
+   <div class="srow"><span data-t="subtotal">Subtotal</span><span id="coSub"></span></div>
+   <div class="srow"><span data-t="shipping">Shipping</span><span id="coShipV"></span></div>
+   <div class="srow tot"><span data-t="total">Total</span><span id="coTot"></span></div>
+  </aside>
+ </div></div>
+</section>
+
+<!-- THANK YOU -->
+<section class="view" id="v-thanks">
+ <div class="band"><div class="wrap" style="max-width:720px;text-align:center">
+  <div class="ros" data-ros style="width:72px;height:72px;margin:0 auto 26px"></div>
+  <div class="eyebrow" style="color:var(--gold)" id="tyRef"></div>
+  <h1 data-t="tyTitle" style="margin:14px 0 18px">Thank you for your order</h1>
+  <p class="prose" data-t="tyP" style="color:var(--mute);margin:0 auto 30px;max-width:52ch">Your payment was received. A confirmation with your tax invoice is on its way to your email.</p>
+  <p id="tyDoc" class="note"></p>
+  <a class="link" href="#collection" data-t="coBackShort">Continue shopping</a>
+ </div></div>
+</section>
 </main>
 
 <footer class="band"><div class="wrap">
@@ -409,7 +471,7 @@ footer .logo{justify-content:flex-end}
  <div><h4 data-t="service">Service</h4><ul><li><a href="#contact" data-t="navContact">Contact</a></li><li><a href="#contact" data-t="ship">Shipping and returns</a></li><li><a href="#contact" data-t="sizeGuide">Size guide</a></li></ul></div>
  <div><h4 data-t="brand">The Brand</h4><ul><li><a href="#about" data-t="navAbout">Our Story</a></li><li><a href="#about" data-t="craft">The tailoring craft</a></li></ul></div>
 </div>
-<div class="wrap legal"><span data-t="rights">© 2026 PEACOCK. All rights reserved.</span><span data-t="ver">Version 3 · English and Hebrew · 13.12.2026</span></div>
+<div class="wrap legal"><span data-t="rights">© 2026 PEACOCK. All rights reserved.</span><span data-t="ver">Version 4 · Online checkout · 13.12.2026</span></div>
 </footer>
 
 <div class="scrim" id="scrim"></div>
@@ -419,6 +481,7 @@ footer .logo{justify-content:flex-end}
  <div class="sum"><div class="row"><span data-t="total">Total</span><span id="total">₪0</span></div><button class="btn solid" style="width:100%" id="checkout" data-t="checkout">Proceed to checkout</button><div class="msg" id="coMsg"></div></div>
 </aside>
 
+<script src="/catalog.js"></script>
 <script>
 {
 /* ---------- language ---------- */
@@ -457,7 +520,7 @@ const T={
  service:['Service','שירות'],ship:['Shipping and returns','משלוחים והחזרות'],sizeGuide:['Size guide','מדריך מידות'],
  brand:['The Brand','המותג'],craft:['The tailoring craft','מלאכת התפירה'],
  rights:['© 2026 PEACOCK. All rights reserved.','© 2026 פיקוק. כל הזכויות שמורות.'],
- ver:['Version 3 · English and Hebrew · 13.12.2026','גרסה 3 · עברית ואנגלית · 13.12.2026'],
+ ver:['Version 4 · Online checkout · 13.12.2026','גרסה 4 · רכישה באתר · 13.12.2026'],
  total:['Total','סה״כ'],checkout:['Proceed to checkout','למעבר לתשלום'],
  colour:['Colour','צבע'],size:['Size','מידה'],oneSize:['One size','מידה אחת'],add:['Add to bag','הוספה לסל'],
  pickSize:['Please select a size','נא לבחור מידה'],added:['Added to your bag','הפריט נוסף לסל'],
@@ -469,6 +532,9 @@ const T={
  formOk:["This is a preview: the message was not sent. The form will be connected to the brand's mailbox later.",'זו תצוגה מקדימה: ההודעה לא נשלחה. הטופס יחובר לתיבת הדואר של המותג בהמשך.'],
  formErr:['Please fill in name, email and message.','נא למלא שם, דוא"ל והודעה.'],
  newsMsg:['Preview: sign-up will be connected to the mailing system later.','תצוגה מקדימה: ההרשמה תחובר למערכת הדיוור בהמשך.'],
+ coBack:['← Continue shopping','→ להמשך קנייה'],coBackShort:['Continue shopping','להמשך קנייה'],coTitle:['Checkout','קופה'],coDetails:['Your details','הפרטים שלך'],coShip:['Shipping address','כתובת למשלוח'],coStreet:['Street and number','רחוב ומספר'],coCity:['City','עיר'],coPay:['Continue to payment','להמשך לתשלום'],coPaying:['One moment…','רגע…'],coSecure:['Payment is processed securely by our payment provider. Card details never reach our site.','התשלום מתבצע בצורה מאובטחת אצל חברת הסליקה. פרטי הכרטיס לא מגיעים לאתר שלנו.'],coPayment:['Payment','תשלום'],coEdit:['Edit details','עריכת הפרטים'],coSummary:['Order summary','סיכום ההזמנה'],subtotal:['Subtotal','סכום ביניים'],shipping:['Shipping','משלוח'],free:['Free','חינם'],
+ coErrFields:['Please fill in all fields with a valid email and phone number.','נא למלא את כל השדות, עם מייל וטלפון תקינים.'],coErrGeneric:['Payment could not be started right now. Please try again in a few minutes.','לא ניתן להתחיל את התשלום כרגע. נסו שוב בעוד כמה דקות.'],coErrSoon:['Online checkout is opening soon. Meanwhile, contact us to order.','הרכישה באתר תיפתח בקרוב. בינתיים אפשר להזמין דרך עמוד צור קשר.'],coFail:['The payment did not go through. You can try again or use another card.','התשלום לא עבר. אפשר לנסות שוב או להשתמש בכרטיס אחר.'],
+ tyTitle:['Thank you for your order','תודה על ההזמנה'],tyP:['Your payment was received. A confirmation with your tax invoice is on its way to your email.','התשלום התקבל. אישור עם חשבונית המס בדרך למייל שלך.'],tyOrder:['Order','הזמנה'],tyDoc:['Document no.','מסמך מספר'],
  pillH1:['Chosen fabrics','בדים נבחרים'],pillP1:['Wool, cashmere, silk and cotton from long-established mills, chosen by hand.','צמר, קשמיר, משי וכותנה מבתי אריגה ותיקים, שנבחרים במגע יד.'],
  pillH2:['A precise cut','גזרה מדויקת'],pillP2:['Every design goes through several rounds of fittings until it sits exactly right.','כל דגם עובר כמה סבבי מדידה עד שהוא יושב בדיוק כמו שצריך.'],
  pillH3:['Personal service','שירות אישי'],pillP3:['Sizing advice, styling appointments and tailoring alterations at the boutique.','ייעוץ מידות, פגישת סטיילינג והתאמות תפירה בבוטיק.']
@@ -479,22 +545,11 @@ const t=k=>(T[k]||[k,k])[I()];
 const tx=o=>o[L]||o.en;
 
 /* ---------- data ---------- */
-const C={teal:[{en:'Deep turquoise',he:'טורקיז עמוק'},'#145a63'],char:[{en:'Charcoal',he:'פחם'},'#33393b'],ivory:[{en:'Ivory',he:'שנהב'},'#e9e3d6'],camel:[{en:'Camel',he:'קאמל'},'#b58a5a'],sap:[{en:'Sapphire',he:'ספיר'},'#24396f'],bottle:[{en:'Bottle green',he:'ירוק בקבוק'},'#1f4635'],white:[{en:'White',he:'לבן'},'#f5f5f2'],sky:[{en:'Sky blue',he:'תכלת'},'#b9ccd9'],gold:[{en:'Antique gold',he:'זהב עתיק'},'#a8854a']};
-const CAT={coat:{en:'Coats',he:'מעילים'},jacket:{en:'Jackets & Suits',he:"ז'קטים וחליפות"},shirt:{en:'Shirts',he:'חולצות'},knit:{en:'Knitwear',he:'סריגים'},trousers:{en:'Trousers',he:'מכנסיים'},scarf:{en:'Scarves',he:'צעיפים'}};
-const P=[
- {id:'p1',n:{en:'Double-breasted wool coat',he:'מעיל צמר כפול'},t:'coat',p:2890,c:['teal','char','camel'],nw:1,d:{en:'A long, tailored coat in recycled sheep\'s wool, with a double-breasted front and silk lining.',he:'מעיל ארוך בגזרה מחויטת מצמר כבשים ממוחזר, עם רכיסה כפולה ובטנה משי.'}},
- {id:'p2',n:{en:'Classic tailored jacket',he:"ז'קט מחויט קלאסי"},t:'jacket',p:1960,c:['sap','char'],d:{en:'A soft-structured jacket with natural shoulders, peak lapels and jetted pockets.',he:"ז'קט בגזרה רכה עם כתפיים טבעיות, דש מחודד וכיסי פתח."}},
- {id:'p3',n:{en:'Cotton poplin shirt',he:'חולצת כותנה פופלין'},t:'shirt',p:490,c:['white','sky'],nw:1,d:{en:'A shirt in long-staple Egyptian cotton, with a reinforced collar and mother-of-pearl buttons.',he:'חולצה מכותנה מצרית ארוכת סיב, צווארון מחוזק וכפתורי אם הפנינה.'}},
- {id:'p4',n:{en:'Cashmere sweater',he:'סוודר קשמיר'},t:'knit',p:1240,c:['bottle','camel','char'],d:{en:'A soft, fine-gauge cashmere knit with a crew neck and ribbed trims.',he:'סריג קשמיר רך בסריגה עדינה, צווארון עגול ושוליים מצולעים.'}},
- {id:'p5',n:{en:'Tailored wool trousers',he:'מכנסי צמר מחויטים'},t:'trousers',p:890,c:['char','sap'],d:{en:'Straight-leg trousers with a front pleat and an adjustable inner waistband.',he:'מכנסיים בגזרה ישרה עם קפל קדמי וחגורה פנימית מתכווננת.'}},
- {id:'p6',n:{en:'Wool and silk scarf',he:'צעיף צמר משי'},t:'scarf',p:420,c:['teal','gold'],nw:1,d:{en:'A scarf woven in a wool and silk blend, with a delicate feather motif and hand-knotted fringe.',he:'צעיף ארוג בתערובת צמר ומשי, בדוגמת נוצה עדינה ופרנזים קשורים ביד.'}},
- {id:'p7',n:{en:'Car coat',he:'מעיל קאר'},t:'coat',p:2450,c:['camel','bottle'],d:{en:'A shorter, hip-length coat in dense wool with slash pockets.',he:'מעיל קצר יותר באורך הירך, מצמר דחוס עם כיסים חתוכים.'}},
- {id:'p8',n:{en:'Button-front cardigan',he:'סריג רכיסה'},t:'knit',p:980,c:['sap','ivory'],nw:1,d:{en:'A merino wool cardigan with natural horn buttons.',he:'קרדיגן מצמר מרינו עם כפתורי קרן טבעית.'}},
- {id:'p9',n:{en:'Corduroy jacket',he:"ז'קט קורדרוי"},t:'jacket',p:1390,c:['bottle','camel'],d:{en:'A country jacket in soft corduroy, half-lined, with unpadded shoulders.',he:"ז'קט כפרי מקורדרוי רך, בטנה חלקית וכתפיים ללא ריפוד."}},
- {id:'p10',n:{en:'Flannel shirt',he:'חולצת פלנל'},t:'shirt',p:560,c:['teal','char'],d:{en:'A brushed flannel shirt, warm and soft, for winter layering.',he:'חולצת פלנל מוברשת, חמה ונעימה, לשכבות של החורף.'}},
- {id:'p11',n:{en:'Flannel trousers',he:'מכנסי פלנל'},t:'trousers',p:820,c:['char','ivory'],nw:1,d:{en:'Wool flannel trousers with a gently tapered leg.',he:'מכנסי פלנל צמר בגזרה מתחדדת קלות.'}},
- {id:'p12',n:{en:'Cashmere scarf',he:'צעיף קשמיר'},t:'scarf',p:690,c:['sap','ivory'],d:{en:'A pure cashmere scarf, soft and light, with a brushed finish.',he:'צעיף קשמיר טהור, רך וקל, בגימור מוברש.'}}
-];
+const CATALOG=window.PEACOCK_CATALOG;
+const C=Object.fromEntries(Object.entries(CATALOG.colors).map(([k,v])=>[k,[v.name,v.hex]]));
+const CAT=CATALOG.categories;
+const P=CATALOG.products.map(p=>({id:p.id,n:p.name,t:p.type,p:p.price/100,c:p.colors,nw:p.isNew?1:0,d:p.desc}));
+const SIZES=CATALOG.sizes;
 const nis=v=>L==='he'?v.toLocaleString('he-IL')+' ₪':'₪'+v.toLocaleString('en-US');
 const sh=(hex,a)=>{const n=parseInt(hex.slice(1),16),f=x=>Math.max(0,Math.min(255,Math.round(x*a)));return'#'+[n>>16,(n>>8)&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')};
 const sizeLabel=s=>(s==='one'||s==='מידה אחת')?t('oneSize'):s;
@@ -604,7 +659,7 @@ let sel={};
 function renderProduct(id,keep){
  const p=P.find(x=>x.id===id)||P[0];
  if(!keep||sel.id!==p.id)sel={id:p.id,c:p.c[0],s:null};
- const sizes=p.t==='scarf'?['one']:p.t==='trousers'?['44','46','48','50','52','54']:['XS','S','M','L','XL','XXL'];
+ const sizes=SIZES[p.t];
  if(sizes.length===1)sel.s=sizes[0];
  document.getElementById('pd').innerHTML=`<div class="pic" id="pdPic">${garment(p.t,sel.c)}</div>
  <div>
@@ -650,7 +705,56 @@ document.getElementById('lines').addEventListener('click',e=>{const r=e.target.c
 document.getElementById('bagBtn').onclick=()=>openBag(true);
 document.getElementById('closeBag').onclick=()=>openBag(false);
 document.getElementById('scrim').onclick=()=>openBag(false);
-document.getElementById('checkout').onclick=()=>{document.getElementById('coMsg').textContent=t('coMsg')};
+document.getElementById('checkout').onclick=()=>{if(!bag.length)return;if(CHECKOUT===false){document.getElementById('coMsg').textContent=t('coErrSoon');return}location.hash='checkout'};
+
+/* ---------- checkout ---------- */
+let CHECKOUT=null,SHIP={fee:0,over:100000},order=null;
+fetch('/api/config').then(r=>r.ok?r.json():null).then(c=>{if(c){CHECKOUT=!!c.checkout;SHIP={fee:c.shippingFee||0,over:c.freeShippingOver||100000}}else CHECKOUT=false}).catch(()=>{CHECKOUT=false});
+const subtotalAg=()=>bag.reduce((a,l)=>a+P.find(x=>x.id===l.id).p*100*l.q,0);
+const ag=v=>nis(v/100);
+function renderCheckout(){
+ const sub=subtotalAg(),ship=sub>=SHIP.over?0:SHIP.fee;
+ document.getElementById('coLines').innerHTML=bag.map(l=>{const p=P.find(x=>x.id===l.id);return `<div class="line"><div class="pic">${garment(p.t,l.c)}</div><div><div>${tx(p.n)}</div><small>${tx(C[l.c][0])} · ${sizeLabel(l.s)} · ${t('qty')} ${l.q}</small></div><div>${nis(p.p*l.q)}</div></div>`}).join('');
+ document.getElementById('coSub').textContent=ag(sub);
+ document.getElementById('coShipV').textContent=ship?ag(ship):t('free');
+ document.getElementById('coTot').textContent=ag(order?order.total:sub+ship);
+}
+function showPay(on){document.getElementById('coForm').hidden=on;document.getElementById('payBox').hidden=!on}
+function loadEmbed(){return new Promise((ok,no)=>{if(window.RetzefEmbed)return ok();const sc=document.createElement('script');sc.src='https://retsef.co.il/embed.js?v=1';sc.async=true;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+document.getElementById('coForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const v=id=>document.getElementById(id).value.trim();
+ const err=document.getElementById('coErr'),go=document.getElementById('coGo');err.textContent='';
+ const customer={name:v('kName'),email:v('kMail'),phone:v('kPhone'),address:v('kAddr'),city:v('kCity')};
+ if(!customer.name||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(customer.email)||customer.phone.replace(/\D/g,'').length<9||!customer.address||!customer.city){err.textContent=t('coErrFields');return}
+ if(CHECKOUT===false){err.textContent=t('coErrSoon');return}
+ try{localStorage.setItem('peacock-customer',JSON.stringify(customer))}catch(x){}
+ go.disabled=true;go.textContent=t('coPaying');
+ try{
+  const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:bag.map(({id,c,s,q})=>({id,c,s,q})),customer,lang:L})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){err.textContent=t(d.error==='bad_customer'?'coErrFields':d.error==='checkout_not_configured'?'coErrSoon':'coErrGeneric');return}
+  order=d;renderCheckout();
+  await loadEmbed();
+  const m=document.getElementById('payMount');
+  m.innerHTML=`<div data-retzef-pay="${d.slug}" data-session="${d.session}" data-lang="${L}" data-height="560" data-bg="transparent"></div>`;
+  showPay(true);window.RetzefEmbed&&window.RetzefEmbed.init();
+ }catch(x){err.textContent=t('coErrGeneric')}
+ finally{go.disabled=false;go.textContent=t('coPay')}
+});
+document.getElementById('payMount').addEventListener('retzef:success',e=>{
+ const d=e.detail||{};
+ try{sessionStorage.setItem('peacock-last',JSON.stringify({ref:d.ref||(order&&order.ref),doc:d.documentNumber||''}))}catch(x){}
+ bag=[];saveBag();order=null;document.getElementById('payMount').innerHTML='';showPay(false);location.hash='thanks';
+});
+document.getElementById('payMount').addEventListener('retzef:failure',()=>{document.getElementById('coErr').textContent=t('coFail')});
+document.getElementById('payMount').addEventListener('retzef:cancel',()=>{order=null;document.getElementById('payMount').innerHTML='';showPay(false);renderCheckout()});
+document.getElementById('coEdit').onclick=()=>{order=null;document.getElementById('payMount').innerHTML='';showPay(false);renderCheckout()};
+(()=>{try{const c=JSON.parse(localStorage.getItem('peacock-customer')||'null');if(c){[['kName','name'],['kMail','email'],['kPhone','phone'],['kAddr','address'],['kCity','city']].forEach(([i,k])=>{document.getElementById(i).value=c[k]||''})}}catch(x){}})();
+function renderThanks(){let l={};try{l=JSON.parse(sessionStorage.getItem('peacock-last')||'{}')}catch(x){}
+ document.getElementById('tyRef').textContent=l.ref?`${t('tyOrder')} ${l.ref}`:'';
+ document.getElementById('tyDoc').textContent=l.doc?`${t('tyDoc')} ${l.doc}`:'';}
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openBag(false)});
 
 /* ---------- forms ---------- */
@@ -668,6 +772,7 @@ function applyLang(){
  document.querySelectorAll('.flag').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L));
  ['formMsg','newsMsg','coMsg'].forEach(i=>document.getElementById(i).textContent='');
  renderHome();renderBag();
+ if(location.hash==='#checkout')renderCheckout();if(location.hash==='#thanks')renderThanks();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('.flag');if(!b||b.dataset.lang===L)return;
@@ -681,6 +786,8 @@ function route(keep){
  const h=location.hash.slice(1)||'home';
  let v=h;
  if(h.startsWith('product-')){v='product';renderProduct(h.slice(8),keep)}
+ else if(h==='checkout'){if(!bag.length&&!order){location.replace('#collection');return}renderCheckout()}
+ else if(h==='thanks'){renderThanks()}
  else if(h==='new'||h.startsWith('collection')){v='collection';onlyNew=h==='new';cat=h.startsWith('collection-')&&CAT[h.slice(11)]?h.slice(11):'all';renderList()}
  if(!document.getElementById('v-'+v))v='home';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
