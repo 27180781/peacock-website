@@ -246,6 +246,22 @@ test("hidden products disappear from the site and cannot be bought; colors in us
   assert.equal((await adm("DELETE", "products/p99", cookie)).status, 200);
 });
 
+test("a color/size the product is not made in is hidden on the site and refused at checkout", async () => {
+  const cookie = await login();
+  const d = await (await adm("GET", "data", cookie)).json();
+  const p4 = d.products.find((p) => p.id === "p4");
+  const c = p4.colors[0];
+  const r = await adm("PUT", "products/p4", cookie, { ...p4, na: [`${c}|XXL`, "bogus|X"] });
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).na, [`${c}|XXL`]);
+  const cat = await (await fetch(base + "/catalog.js")).text();
+  const pub = JSON.parse(cat.replace(/^window\.PEACOCK_CATALOG=/, "").replace(/;$/, "")).products.find((p) => p.id === "p4");
+  assert.deepEqual(pub.na, [`${c}|XXL`]);
+  assert.ok(!pub.oos.includes(`${c}|XXL`));
+  assert.equal((await post("/api/checkout", { items: [{ id: "p4", c, s: "XXL", q: 1 }], customer })).status, 422);
+  assert.equal((await post("/api/checkout", { items: [{ id: "p4", c, s: "XL", q: 1 }], customer })).status, 201);
+});
+
 test("image upload accepts only images and serves them back", async () => {
   const cookie = await login();
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");

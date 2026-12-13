@@ -71,15 +71,18 @@ export async function createStore({ databaseUrl, seedFile, attempts = 10 }) {
     get data() { return data; },
     product: (id) => data.products.find((p) => p.id === id),
     sizesOf: (p) => (p.sizes?.length ? p.sizes : data.sizes[p.type] || []),
-    stockOf: (p, c, s) => (p.trackStock ? Number(p.stock?.[`${c}|${s}`] || 0) : Infinity),
+    // A color/size combination the product is not made in at all (as opposed to sold out).
+    offered: (p, c, s) => !(p.na || []).includes(`${c}|${s}`),
+    stockOf: (p, c, s) => (!api.offered(p, c, s) ? 0 : p.trackStock ? Number(p.stock?.[`${c}|${s}`] || 0) : Infinity),
     close: () => db?.end(),
 
     publicCatalog() {
       const products = data.products.filter((p) => p.active !== false).map((p) => {
         const sizes = api.sizesOf(p);
-        const oos = p.trackStock ? p.colors.flatMap((c) => sizes.filter((s) => api.stockOf(p, c, s) <= 0).map((s) => `${c}|${s}`)) : [];
+        const na = (p.na || []).filter((k) => p.colors.includes(k.split("|")[0]) && sizes.includes(k.split("|")[1]));
+        const oos = p.trackStock ? p.colors.flatMap((c) => sizes.filter((s) => api.offered(p, c, s) && api.stockOf(p, c, s) <= 0).map((s) => `${c}|${s}`)) : [];
         return { id: p.id, name: p.name, desc: p.desc, type: p.type, shape: data.categories[p.type]?.shape || p.type,
-          price: p.price, colors: p.colors, sizes, isNew: !!p.isNew, images: p.images || [], oos };
+          price: p.price, colors: p.colors, sizes, isNew: !!p.isNew, images: p.images || [], oos, na };
       });
       const categories = Object.fromEntries(Object.entries(data.categories).map(([k, v]) => [k, { en: v.en, he: v.he, shape: v.shape }]));
       return { currency: "ILS", sizes: data.sizes, categories, colors: data.colors, products };
@@ -188,13 +191,13 @@ function seed(seedFile) {
   const categories = Object.fromEntries(Object.entries(c.categories).map(([k, v]) => [k, { en: v.en, he: v.he, shape: SHAPES.includes(k) ? k : "coat" }]));
   return {
     version: 1, categories, sizes: c.sizes, colors: c.colors,
-    products: c.products.map((p) => ({ ...p, sizes: [], active: true, images: [], trackStock: false, stock: {} })),
+    products: c.products.map((p) => ({ ...p, sizes: [], active: true, images: [], trackStock: false, stock: {}, na: [] })),
     orders: [],
   };
 }
 function migrate(d) {
   d.version ??= 1; d.orders ??= []; d.products ??= []; d.colors ??= {}; d.categories ??= {}; d.sizes ??= {};
-  for (const p of d.products) { p.images ??= []; p.stock ??= {}; p.trackStock ??= false; p.active ??= true; p.sizes ??= []; }
+  for (const p of d.products) { p.images ??= []; p.stock ??= {}; p.trackStock ??= false; p.active ??= true; p.sizes ??= []; p.na ??= []; }
   return d;
 }
 
@@ -217,8 +220,11 @@ export function validateProduct(p, data) {
   const sizes = [...new Set((p.sizes || []).map((s) => txt(s, 12)).filter(Boolean))];
   const allSizes = sizes.length ? sizes : data.sizes[p.type] || [];
   if (!allSizes.length) throw new Error("bad_sizes");
+  const combos = new Set(colors.flatMap((c) => allSizes.map((s) => `${c}|${s}`)));
+  const na = [...new Set((p.na || []).map(String))].filter((k) => combos.has(k));
   const stock = {};
   for (const c of colors) for (const s of allSizes) {
+    if (na.includes(`${c}|${s}`)) continue;
     const n = Math.max(0, Math.min(100000, Math.floor(Number(p.stock?.[`${c}|${s}`] || 0))));
     stock[`${c}|${s}`] = n;
   }
@@ -229,7 +235,7 @@ export function validateProduct(p, data) {
     return { url, color };
   });
   return { id, name: bi(p.name, 120, true), desc: bi(p.desc, 2000, false), type: p.type, price, colors,
-    sizes, isNew: !!p.isNew, active: p.active !== false, trackStock: !!p.trackStock, stock, images };
+    sizes, isNew: !!p.isNew, active: p.active !== false, trackStock: !!p.trackStock, stock, na, images };
 }
 export function validateColors(colors, data) {
   const out = {};

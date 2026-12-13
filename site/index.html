@@ -554,9 +554,10 @@ const CATALOG=window.PEACOCK_CATALOG;
 const C=Object.fromEntries(Object.entries(CATALOG.colors).map(([k,v])=>[k,[v.name,v.hex]]));
 const CAT=CATALOG.categories;
 const P=CATALOG.products.map(p=>({id:p.id,n:p.name,t:p.type,sh:p.shape||(CATALOG.categories[p.type]||{}).shape||p.type,p:p.price/100,c:p.colors,nw:p.isNew?1:0,d:p.desc,
- sz:p.sizes||CATALOG.sizes[p.type]||[],im:p.images||[],oos:new Set(p.oos||[])}));
+ sz:p.sizes||CATALOG.sizes[p.type]||[],im:p.images||[],oos:new Set(p.oos||[]),na:new Set(p.na||[])}));
+const sizesFor=(p,c)=>p.sz.filter(s=>!p.na.has(c+'|'+s));
 const isOut=(p,c,s)=>p.oos.has(c+'|'+s);
-const colorOut=(p,c)=>p.sz.every(s=>isOut(p,c,s));
+const colorOut=(p,c)=>sizesFor(p,c).every(s=>isOut(p,c,s));
 const allOut=p=>p.c.every(c=>colorOut(p,c));
 /* product picture: the photo for this colour (or a general one), else the drawing */
 function pic(p,c){const im=p.im.find(i=>i.color===c)||p.im.find(i=>!i.color);return im?`<img class="ph" src="${im.url}" alt="${tx(p.n).replace(/"/g,'&quot;')}" loading="lazy">`:garment(p.sh,c)}
@@ -675,8 +676,8 @@ function renderProduct(id,keep){
  const p=P.find(x=>x.id===id)||P[0];
  if(!p){location.replace('#collection');return}
  if(!keep||sel.id!==p.id)sel={id:p.id,c:p.c.find(c=>!colorOut(p,c))||p.c[0],s:null};
- const sizes=p.sz;
- if(sel.s&&isOut(p,sel.c,sel.s))sel.s=null;
+ const sizes=sizesFor(p,sel.c);
+ if(sel.s&&(isOut(p,sel.c,sel.s)||!sizes.includes(sel.s)))sel.s=null;
  if(sizes.length===1&&!isOut(p,sel.c,sizes[0]))sel.s=sizes[0];
  const out=colorOut(p,sel.c);
  document.getElementById('pd').innerHTML=`<div class="pic" id="pdPic">${pic(p,sel.c)}</div>
@@ -712,7 +713,7 @@ document.getElementById('pd').addEventListener('click',e=>{
 
 /* ---------- bag ---------- */
 let bag=[];
-try{bag=JSON.parse(localStorage.getItem('peacock-bag')||'[]').map(l=>l.s==='מידה אחת'?{...l,s:'one'}:l).filter(l=>{const p=P.find(x=>x.id===l.id);return p&&p.c.includes(l.c)&&p.sz.includes(l.s)})}catch(e){bag=[]}
+try{bag=JSON.parse(localStorage.getItem('peacock-bag')||'[]').map(l=>l.s==='מידה אחת'?{...l,s:'one'}:l).filter(l=>{const p=P.find(x=>x.id===l.id);return p&&p.c.includes(l.c)&&sizesFor(p,l.c).includes(l.s)})}catch(e){bag=[]}
 function saveBag(){try{localStorage.setItem('peacock-bag',JSON.stringify(bag))}catch(e){}renderBag()}
 function renderBag(){
  document.getElementById('count').textContent=bag.reduce((a,l)=>a+l.q,0);
