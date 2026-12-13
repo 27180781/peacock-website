@@ -1,0 +1,27 @@
+name: Deploy to CapRover
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pack source
+        run: tar -cf deploy.tar --exclude=.git --exclude=.github --exclude=deploy.tar .
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Deploy
+        run: |
+          npx --yes caprover@2 deploy \
+            --caproverUrl "${{ secrets.CAPROVER_SERVER }}" \
+            --appName "${{ secrets.CAPROVER_APP_NAME }}" \
+            --appToken "${{ secrets.CAPROVER_APP_TOKEN }}" \
+            --tarFile deploy.tar

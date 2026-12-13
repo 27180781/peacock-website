@@ -13,3 +13,10 @@
 - `Dockerfile`, `nginx.conf`, `captain-definition` – פריסה.
 
 הפריטים, המחירים ופרטי הקשר הם תוכן לדוגמה.
+
+## פריסה אוטומטית מ-GitHub
+כל דחיפה ל-`main` נפרסת ל-CapRover דרך GitHub Actions (`.github/workflows/deploy.yml`).
+יש להגדיר ב-Settings → Secrets and variables → Actions:
+- `CAPROVER_SERVER` – כתובת לוח הבקרה, למשל `https://captain.example.com`
+- `CAPROVER_APP_NAME` – שם האפליקציה ב-CapRover
+- `CAPROVER_APP_TOKEN` – מ-CapRover: האפליקציה → Deployment → Enable App Token
