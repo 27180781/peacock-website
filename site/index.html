@@ -1,18 +1,20 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PEACOCK פיקוק | אופנת יוקרה</title>
-<meta name="description" content="פיקוק PEACOCK: בגדים שנתפרים בסבלנות מבדים נבחרים, בגוונים שנלקחו מנוצת הטווס. מעילים, ז'קטים, סריגים וקולקציית חורף 2026.">
+<script>try{if(localStorage.getItem('peacock-lang')==='he'){document.documentElement.lang='he';document.documentElement.dir='rtl'}}catch(e){}</script>
+<title>PEACOCK | Luxury Fashion</title>
+<meta name="description" content="PEACOCK: garments made with patience from chosen fabrics, in colours taken from the peacock feather. Coats, jackets, knitwear and the Winter 2026 collection.">
 <meta name="theme-color" content="#0b2f3a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="he_IL">
-<meta property="og:site_name" content="PEACOCK פיקוק">
-<meta property="og:title" content="PEACOCK פיקוק | אופנת יוקרה">
-<meta property="og:description" content="בגדים שנתפרים בסבלנות מבדים נבחרים, בגוונים שנלקחו מנוצת הטווס.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="he_IL">
+<meta property="og:site_name" content="PEACOCK">
+<meta property="og:title" content="PEACOCK | Luxury Fashion">
+<meta property="og:description" content="Garments made with patience from chosen fabrics, in colours taken from the peacock feather.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Assistant:wght@300;400;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -177,25 +179,122 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 .empty{color:var(--mute);padding:30px 0}
 .view{display:none}.view.on{display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- v3 refinements, after luxury-house patterns ---- */
+:root{--tile:light-dark(#ede5d6,#0c2933);--ease:cubic-bezier(.25,.1,.25,1)}
+.band{padding-block:clamp(56px,8vw,128px)}
+.bar{font-size:12px;padding:7px 16px;letter-spacing:.02em}
+[lang=en] .bar{text-transform:uppercase;letter-spacing:.14em;font-size:11px}
+header .wrap{padding-block:10px}
+header.scrolled{box-shadow:0 1px 0 var(--line)}
+[lang=en] nav.main{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.14em;gap:30px}
+[lang=he] nav.main{font-size:15px}
+nav.main a{transition:border-color .4s var(--ease)}
+.icon svg{width:20px;height:20px}
+/* eyebrows */
+.kicker,.eyebrow{font-size:13px}
+[lang=en] .kicker,[lang=en] .eyebrow{text-transform:uppercase;letter-spacing:.2em;font-size:11px}
+/* headings: light */
+h1,h2{font-weight:300}
+[lang=en] h1,[lang=en] h2{font-weight:400}
+/* text-link CTAs */
+.link{display:inline-block;padding:6px 0;border-bottom:1px solid currentColor;font-size:15px;background-image:linear-gradient(var(--gold),var(--gold));background-size:0 1px;background-repeat:no-repeat;background-position:100% 100%;transition:background-size .5s var(--ease),color .3s}
+.link:hover{background-size:100% 1px;background-position:0 100%}
+[lang=en] .link,[lang=en] .btn,[lang=en] .head a,[lang=en] .chip{text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:500}
+.hero .link{color:var(--cream);border-color:var(--gold)}
+.hero .link:hover{color:var(--gold)}
+.btn{min-height:50px;border-radius:0}
+.head a{font-size:15px}
+/* category tiles */
+.cat span{font-size:22px;padding:22px 24px}
+[lang=en] .cat span{font:500 12px Assistant,sans-serif;text-transform:uppercase;letter-spacing:.2em}
+/* product cards */
+.grid{gap:clamp(28px,3vw,44px) clamp(10px,1.4vw,20px)}
+.card .pic{aspect-ratio:4/5;background:var(--tile);overflow:hidden}
+.card .pic svg{height:76%;transition:transform .7s var(--ease)}
+.card:hover .pic svg{transform:scale(1.04) translateY(-4px)}
+.card .tag{background:none;font-size:12px;color:var(--mute);padding:0;top:14px;inset-inline-start:14px}
+[lang=en] .card .tag{text-transform:uppercase;letter-spacing:.16em;font-size:10px}
+.card h3{font-size:17px;margin-top:16px;line-height:1.3}
+.card .price{color:var(--ink);font-size:14px;margin-top:4px}
+.card .dots{gap:5px;margin-top:10px;opacity:0;transition:opacity .4s var(--ease)}
+.card:hover .dots,.card:focus-visible .dots{opacity:1}
+@media(hover:none){.card .dots{opacity:1}}
+.dot{width:10px;height:10px}
+/* collection */
+.chip{min-height:40px;border-color:transparent;border-bottom:1px solid transparent;padding:0 4px;margin-inline-end:14px}
+.chip:hover{border-bottom-color:var(--line)}
+.chip.on{background:none;color:var(--ink);border-color:transparent;border-bottom-color:var(--gold)}
+/* product page */
+@media(min-width:861px){.pd{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.pd .pic{background:var(--tile)}
+.pd>div:last-child{position:sticky;top:96px}
+@media(max-width:860px){.pd>div:last-child{position:static}}
+.pd h1{font-size:clamp(32px,3.4vw,44px)}
+.pd .price{font-size:18px}
+[lang=en] .lbl,[lang=en] summary,[lang=en] .crumbs{text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+.size{min-height:44px;border-color:#b7b7b7;border-color:light-dark(#c9c2b4,#2c5360)}
+.size:hover{border-color:var(--ink)}
+.pd .btn.solid{min-height:52px}
+/* footer */
+[lang=en] footer h4{font:500 11px Assistant,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:#fff}
+footer ul{font-size:15px}
+.news input{border:0;border-bottom:1px solid #2f5a5c;padding-inline:0;min-height:44px}
+.news .btn{border:0;border-bottom:1px solid #2f5a5c;padding:0 8px;min-height:44px;font-size:22px!important;letter-spacing:0!important;color:var(--gold)}
+.news .btn:hover{color:#fff}
+/* reveal */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}}
+
+/* language */
+.langs{display:flex;align-items:center;gap:2px;margin-inline-end:6px}
+.flag{width:40px;height:40px;border:0;background:none;cursor:pointer;font-size:24px;line-height:1;border-radius:50%;display:grid;place-items:center;opacity:.45;filter:grayscale(.5);transition:opacity .2s,filter .2s,background .2s;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.flag:hover{opacity:.85;filter:none}
+.flag[aria-pressed=true]{opacity:1;filter:none;background:var(--soft);box-shadow:inset 0 0 0 1px var(--gold)}
+.count{left:auto;inset-inline-end:2px}
+footer .logo{justify-content:flex-end}
+[dir=ltr] footer .logo{justify-content:flex-start}
+[dir=rtl] .news .btn{transform:scaleX(-1)}
+[dir=ltr] .drawer{left:auto;right:0;transform:translateX(100%)}
+[dir=ltr] body.cart .drawer{transform:none}
+[lang=en] h1,[lang=en] h2,[lang=en] h3,[lang=en] .card h3{font-family:"Cormorant Garamond",Garamond,Georgia,serif;font-weight:500;letter-spacing:.01em}
+[lang=en] h1{font-size:clamp(40px,5.6vw,64px)}
+[lang=en] .card h3{font-size:20px}
+.barLangs{display:none}
+.sizes{display:flex;flex-wrap:wrap;gap:8px}.size{min-width:56px;padding:0 14px;white-space:nowrap}
+@media(max-width:640px){
+ .tools .langs{display:none}
+ .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 12px;text-align:start}
+ .bar>span{flex:1;font-size:11px;line-height:1.35}
+ .barLangs{display:flex;margin:0}
+ .barLangs .flag{width:34px;height:34px;font-size:20px}
+ .barLangs .flag[aria-pressed=true]{background:rgba(255,255,255,.1)}
+}
 </style>
 </head>
 <body>
-<div class="bar">משלוח חינם בהזמנה מעל 1,000 ₪ · החלפה והחזרה עד 30 יום</div>
+<div class="bar"><span data-t="bar">Free shipping on orders over ₪1,000 · Exchanges and returns within 30 days</span>
+ <div class="langs barLangs" role="group" data-ta="lang" aria-label="Language"><button class="flag" data-lang="en" lang="en" aria-label="English" title="English">🇺🇸</button><button class="flag" data-lang="he" lang="he" aria-label="עברית" title="עברית">🇮🇱</button></div></div>
 <header>
  <div class="wrap">
   <div style="display:flex;align-items:center;gap:8px">
-   <button class="icon menuBtn" id="menuBtn" aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+   <button class="icon menuBtn" id="menuBtn" data-ta="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
    <nav class="main" id="nav">
-    <a href="#collection" data-r="collection">קולקציות</a>
-    <a href="#new" data-r="new">חדש בפיקוק</a>
-    <a href="#about" data-r="about">סיפור המותג</a>
-    <a href="#contact" data-r="contact">צור קשר</a>
+    <a href="#collection" data-r="collection" data-t="navCol">Collections</a>
+    <a href="#new" data-r="new" data-t="navNew">New In</a>
+    <a href="#about" data-r="about" data-t="navAbout">Our Story</a>
+    <a href="#contact" data-r="contact" data-t="navContact">Contact</a>
    </nav>
   </div>
-  <a class="logo" href="#home" aria-label="פיקוק, עמוד הבית"><span class="ros" data-ros></span><span class="wm"><b>PEACOCK</b><small>פיקוק</small></span></a>
+  <a class="logo" href="#home" data-ta="home" aria-label="PEACOCK, home"><span class="ros" data-ros></span><span class="wm"><b>PEACOCK</b><small>פיקוק</small></span></a>
   <div class="tools">
-   <a class="icon" href="#collection" aria-label="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></a>
-   <button class="icon" id="bagBtn" aria-label="סל הקניות"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="count">0</span></button>
+   <div class="langs" role="group" data-ta="lang" aria-label="Language">
+    <button class="flag" data-lang="en" lang="en" aria-label="English" title="English">🇺🇸</button>
+    <button class="flag" data-lang="he" lang="he" aria-label="עברית" title="עברית">🇮🇱</button>
+   </div>
+   <a class="icon" href="#collection" data-ta="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></a>
+   <button class="icon" id="bagBtn" data-ta="bag" aria-label="Shopping bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="count">0</span></button>
   </div>
  </div>
 </header>
@@ -205,32 +304,32 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 <section class="view" id="v-home">
  <div class="hero">
   <div class="copy">
-   <div class="kicker">קולקציית חורף 2026</div>
-   <h1>צבעים עמוקים,<br>גזרות מדויקות</h1>
-   <p>בגדים שנתפרים בסבלנות מבדים נבחרים, בגוונים שנלקחו מנוצת הטווס: כחול לילה, טורקיז וזהב.</p>
-   <a class="btn light" href="#collection">לגלות את הקולקציה</a>
+   <div class="kicker" data-t="kicker">Winter Collection 2026</div>
+   <h1 data-t="heroH">Deep colours,<br>precise cuts</h1>
+   <p data-t="heroP">Garments made with patience from chosen fabrics, in shades taken from the peacock feather: midnight blue, turquoise and gold.</p>
+   <a class="link" href="#collection" data-t="heroBtn">Discover the collection</a>
   </div>
   <div class="art" id="heroArt"></div>
  </div>
 
  <div class="band"><div class="wrap">
-  <div class="head"><h2>לפי קטגוריה</h2><a href="#collection">לכל הפריטים</a></div>
+  <div class="head"><h2 data-t="byCat">Shop by category</h2><a href="#collection" data-t="allItems">View all</a></div>
   <div class="cats" id="cats"></div>
  </div></div>
 
  <div class="band" style="padding-top:0"><div class="wrap">
-  <div class="head"><h2>נבחרי העונה</h2><a href="#new">חדש בפיקוק</a></div>
+  <div class="head"><h2 data-t="season">Season highlights</h2><a href="#new" data-t="navNew">New In</a></div>
   <div class="grid" id="featured"></div>
-  <div class="note">הפריטים, המחירים והטקסטים באתר הם תוכן לדוגמה ויוחלפו בפרטי המותג.</div>
+  <div class="note" data-t="sample">Items, prices and copy on this site are sample content and will be replaced with the brand's details.</div>
  </div></div>
 
  <div class="story">
   <div class="art" id="storyArt"></div>
   <div class="copy">
-   <div style="color:var(--gold);margin-bottom:14px">סיפור המותג</div>
-   <h2>היופי שבפרט הקטן</h2>
-   <p>הטווס לא ממהר. כל נוצה שלו בנויה מאלפי פרטים זעירים שיוצרים יחד שלמות אחת. כך אנחנו ניגשים לכל בגד: בחירת הבד, מדידת הגזרה, התפר האחרון.</p>
-   <a class="btn" href="#about" style="margin-top:14px">לקרוא עוד</a>
+   <div class="eyebrow" style="color:var(--gold);margin-bottom:14px" data-t="navAbout">Our Story</div>
+   <h2 data-t="storyH">Beauty in the smallest detail</h2>
+   <p data-t="storyP">The peacock is never in a hurry. Each of its feathers is made of thousands of tiny details that together form one whole. That is how we approach every garment: choosing the fabric, measuring the cut, the final stitch.</p>
+   <a class="link" href="#about" style="margin-top:14px" data-t="readMore">Read more</a>
   </div>
  </div>
 
@@ -240,18 +339,18 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 <!-- COLLECTION -->
 <section class="view" id="v-collection">
  <div class="pagehead"><div class="wrap band" style="padding-block:0">
-  <h1 id="colTitle">הקולקציה</h1>
-  <p id="colSub">מעילים, ז'קטים, חולצות וסריגים לחורף 2026. כל פריט זמין במספר גוונים ובמידות מלאות.</p>
+  <h1 id="colTitle">The Collection</h1>
+  <p data-t="colSub">Coats, jackets, shirts and knitwear for Winter 2026. Every piece comes in several shades and a full size range.</p>
  </div></div>
  <div class="band"><div class="wrap">
   <div class="filters">
    <div class="chips" id="chips"></div>
-   <select id="sort" aria-label="מיון">
-    <option value="feat">מומלצים</option><option value="low">מחיר: מהנמוך לגבוה</option><option value="high">מחיר: מהגבוה לנמוך</option>
+   <select id="sort" data-ta="sort" aria-label="Sort">
+    <option value="feat" data-t="sFeat">Featured</option><option value="low" data-t="sLow">Price: low to high</option><option value="high" data-t="sHigh">Price: high to low</option>
    </select>
   </div>
   <div class="grid" id="list"></div>
-  <div class="note">תוכן לדוגמה.</div>
+  <div class="note" data-t="sampleShort">Sample content.</div>
  </div></div>
 </section>
 
@@ -260,13 +359,13 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 
 <!-- ABOUT -->
 <section class="view" id="v-about">
- <div class="pagehead"><div class="wrap band" style="padding-block:0"><h1>סיפור המותג</h1><p>פיקוק נולד מתוך אהבה לבגד עשוי היטב, כזה שמלווה שנים ולא עונה אחת.</p></div></div>
+ <div class="pagehead"><div class="wrap band" style="padding-block:0"><h1 data-t="navAbout">Our Story</h1><p data-t="aboutSub">PEACOCK was born from a love of well-made clothing, the kind that stays with you for years, not for one season.</p></div></div>
  <div class="band"><div class="wrap cols">
   <div class="prose">
-   <h2>מלאכה, לא מהירות</h2>
-   <p>אנחנו עובדים עם מספר קטן של בתי אריגה ומתפרות, ובוחרים כל בד במגע יד. כל גזרה עוברת כמה סבבי מדידה לפני שהיא נכנסת לקולקציה.</p>
-   <p>השם פיקוק, טווס, מבטא את מה שחשוב לנו: הדר שבא מתוך פרטים קטנים, צבע עמוק שמשתנה באור, ותחושת ביטחון שקטה של מי שלובש בגד טוב.</p>
-   <p>אנחנו מאמינים בפחות פריטים ויותר איכות, בגוונים שמשתלבים זה בזה, ובשירות אישי לפני הקנייה ואחריה.</p>
+   <h2 data-t="aboutH">Craft, not speed</h2>
+   <p data-t="aboutP1">We work with a small number of weavers and workshops, and choose every fabric by hand. Each cut goes through several rounds of fittings before it joins the collection.</p>
+   <p data-t="aboutP2">The name PEACOCK says what matters to us: splendour that comes from small details, deep colour that shifts in the light, and the quiet confidence of wearing a good garment.</p>
+   <p data-t="aboutP3">We believe in fewer pieces and more quality, in shades that work together, and in personal service before and after the purchase.</p>
   </div>
   <div style="background:var(--deep);min-height:420px;position:relative;overflow:hidden" id="aboutArt"></div>
  </div></div>
@@ -275,25 +374,25 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 
 <!-- CONTACT -->
 <section class="view" id="v-contact">
- <div class="pagehead"><div class="wrap band" style="padding-block:0"><h1>צור קשר</h1><p>צוות השירות שלנו ישמח לעזור בבחירת מידה, בתיאום פגישת סטיילינג אישית או בכל שאלה.</p></div></div>
+ <div class="pagehead"><div class="wrap band" style="padding-block:0"><h1 data-t="navContact">Contact</h1><p data-t="contactSub">Our client service team will be glad to help with sizing, a personal styling appointment or any question.</p></div></div>
  <div class="band"><div class="wrap cols">
   <form id="form" novalidate>
-   <div class="f"><label for="cName">שם מלא</label><input id="cName" required autocomplete="name"></div>
-   <div class="f"><label for="cMail">דוא"ל</label><input id="cMail" type="email" required autocomplete="email"></div>
-   <div class="f"><label for="cTopic">נושא</label><select id="cTopic" style="width:100%"><option>שאלה על מוצר</option><option>הזמנה קיימת</option><option>פגישת סטיילינג אישית</option><option>אחר</option></select></div>
-   <div class="f"><label for="cMsg">הודעה</label><textarea id="cMsg" required></textarea></div>
-   <button class="btn solid" type="submit">שליחה</button>
+   <div class="f"><label for="cName" data-t="fName">Full name</label><input id="cName" required autocomplete="name"></div>
+   <div class="f"><label for="cMail" data-t="fMail">Email</label><input id="cMail" type="email" required autocomplete="email"></div>
+   <div class="f"><label for="cTopic" data-t="fTopic">Subject</label><select id="cTopic" style="width:100%"><option data-t="t1">Product question</option><option data-t="t2">Existing order</option><option data-t="t3">Personal styling appointment</option><option data-t="t4">Other</option></select></div>
+   <div class="f"><label for="cMsg" data-t="fMsg">Message</label><textarea id="cMsg" required></textarea></div>
+   <button class="btn solid" type="submit" data-t="send">Send</button>
    <div class="msg" id="formMsg" role="status"></div>
   </form>
   <div class="info">
-   <h2 style="margin-bottom:24px">הבוטיק</h2>
+   <h2 style="margin-bottom:24px" data-t="boutique">The Boutique</h2>
    <dl>
-    <dt>כתובת</dt><dd>רחוב הדוגמה 1, תל אביב</dd>
-    <dt>טלפון</dt><dd>03-555-0100</dd>
-    <dt>דוא"ל</dt><dd>hello@peacock.example</dd>
-    <dt>שעות</dt><dd>א׳–ה׳ 10:00–20:00<br>ו׳ 9:30–13:30</dd>
+    <dt data-t="addrL">Address</dt><dd data-t="addr">1 Example Street, Tel Aviv</dd>
+    <dt data-t="phoneL">Phone</dt><dd dir="ltr">03-555-0100</dd>
+    <dt data-t="fMail">Email</dt><dd>hello@peacock.example</dd>
+    <dt data-t="hoursL">Hours</dt><dd data-t="hours">Sun–Thu 10:00–20:00<br>Fri 9:30–13:30</dd>
    </dl>
-   <div class="note">פרטי קשר לדוגמה.</div>
+   <div class="note" data-t="sampleContact">Sample contact details.</div>
   </div>
  </div></div>
 </section>
@@ -301,45 +400,104 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 
 <footer class="band"><div class="wrap">
  <div>
-  <div class="logo" style="justify-content:flex-end"><span class="ros" data-ros></span><span class="wm"><b style="color:var(--cream)">PEACOCK</b><small style="color:#9fbcb8">פיקוק</small></span></div>
-  <p style="max-width:36ch">הצטרפו לרשימת הדיוור וקבלו גישה מוקדמת לקולקציות חדשות.</p>
-  <form class="news" id="news"><input id="newsMail" type="email" placeholder='כתובת דוא"ל' aria-label='כתובת דוא"ל'><button class="btn" type="submit">הרשמה</button></form>
+  <div class="logo"><span class="ros" data-ros></span><span class="wm"><b style="color:var(--cream)">PEACOCK</b><small style="color:#9fbcb8">פיקוק</small></span></div>
+  <p style="max-width:36ch" data-t="newsP">Join our mailing list for early access to new collections.</p>
+  <form class="news" id="news"><input id="newsMail" type="email" data-tp="newsPh" data-ta="newsPh" placeholder="Email address" aria-label="Email address"><button class="btn" type="submit" data-ta="subscribe" aria-label="Subscribe">→</button></form>
   <div class="msg" id="newsMsg" style="color:var(--gold)" role="status"></div>
  </div>
- <div><h4>קנייה</h4><ul><li><a href="#collection">כל הקולקציה</a></li><li><a href="#new">חדש בפיקוק</a></li><li><a href="#collection-coat">מעילים</a></li><li><a href="#collection-knit">סריגים</a></li></ul></div>
- <div><h4>שירות</h4><ul><li><a href="#contact">צור קשר</a></li><li><a href="#contact">משלוחים והחזרות</a></li><li><a href="#contact">מדריך מידות</a></li></ul></div>
- <div><h4>המותג</h4><ul><li><a href="#about">סיפור המותג</a></li><li><a href="#about">מלאכת התפירה</a></li></ul></div>
+ <div><h4 data-t="shop">Shop</h4><ul><li><a href="#collection" data-t="allCol">The full collection</a></li><li><a href="#new" data-t="navNew">New In</a></li><li><a href="#collection-coat" data-t="catCoat">Coats</a></li><li><a href="#collection-knit" data-t="catKnit">Knitwear</a></li></ul></div>
+ <div><h4 data-t="service">Service</h4><ul><li><a href="#contact" data-t="navContact">Contact</a></li><li><a href="#contact" data-t="ship">Shipping and returns</a></li><li><a href="#contact" data-t="sizeGuide">Size guide</a></li></ul></div>
+ <div><h4 data-t="brand">The Brand</h4><ul><li><a href="#about" data-t="navAbout">Our Story</a></li><li><a href="#about" data-t="craft">The tailoring craft</a></li></ul></div>
 </div>
-<div class="wrap legal"><span>© 2026 פיקוק. כל הזכויות שמורות.</span><span>גרסה 2 · זהות המותג · 13.12.2026</span></div>
+<div class="wrap legal"><span data-t="rights">© 2026 PEACOCK. All rights reserved.</span><span data-t="ver">Version 3 · English and Hebrew · 13.12.2026</span></div>
 </footer>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="סל הקניות">
- <header><h3>סל הקניות</h3><button class="icon" id="closeBag" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<aside class="drawer" id="drawer" data-ta="bag" aria-label="Shopping bag">
+ <header><h3 data-t="bag">Shopping bag</h3><button class="icon" id="closeBag" data-ta="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
  <div class="lines" id="lines"></div>
- <div class="sum"><div class="row"><span>סה״כ</span><span id="total">0 ₪</span></div><button class="btn solid" style="width:100%" id="checkout">למעבר לתשלום</button><div class="msg" id="coMsg"></div></div>
+ <div class="sum"><div class="row"><span data-t="total">Total</span><span id="total">₪0</span></div><button class="btn solid" style="width:100%" id="checkout" data-t="checkout">Proceed to checkout</button><div class="msg" id="coMsg"></div></div>
 </aside>
 
 <script>
 {
-const C={teal:['טורקיז עמוק','#145a63'],char:['פחם','#33393b'],ivory:['שנהב','#e9e3d6'],camel:['קאמל','#b58a5a'],sap:['ספיר','#24396f'],bottle:['ירוק בקבוק','#1f4635'],white:['לבן','#f5f5f2'],sky:['תכלת','#b9ccd9'],gold:['זהב עתיק','#a8854a']};
-const CAT={coat:'מעילים',jacket:"ז'קטים וחליפות",shirt:'חולצות',knit:'סריגים',trousers:'מכנסיים',scarf:'צעיפים'};
+/* ---------- language ---------- */
+const T={
+ title:['PEACOCK | Luxury Fashion','PEACOCK פיקוק | אופנת יוקרה'],
+ bar:['Free shipping on orders over ₪1,000 · Exchanges and returns within 30 days','משלוח חינם בהזמנה מעל 1,000 ₪ · החלפה והחזרה עד 30 יום'],
+ menu:['Menu','תפריט'],home:['PEACOCK, home','פיקוק, עמוד הבית'],lang:['Language','שפה'],search:['Search','חיפוש'],bag:['Shopping bag','סל הקניות'],close:['Close','סגירה'],
+ navCol:['Collections','קולקציות'],navNew:['New In','חדש בפיקוק'],navAbout:['Our Story','סיפור המותג'],navContact:['Contact','צור קשר'],
+ kicker:['Winter Collection 2026','קולקציית חורף 2026'],
+ heroH:['Deep colours,<br>precise cuts','צבעים עמוקים,<br>גזרות מדויקות'],
+ heroP:['Garments made with patience from chosen fabrics, in shades taken from the peacock feather: midnight blue, turquoise and gold.','בגדים שנתפרים בסבלנות מבדים נבחרים, בגוונים שנלקחו מנוצת הטווס: כחול לילה, טורקיז וזהב.'],
+ heroBtn:['Discover the collection','לגלות את הקולקציה'],
+ byCat:['Shop by category','לפי קטגוריה'],allItems:['View all','לכל הפריטים'],season:['Season highlights','נבחרי העונה'],
+ sample:["Items, prices and copy on this site are sample content and will be replaced with the brand's details.",'הפריטים, המחירים והטקסטים באתר הם תוכן לדוגמה ויוחלפו בפרטי המותג.'],
+ storyH:['Beauty in the smallest detail','היופי שבפרט הקטן'],
+ storyP:['The peacock is never in a hurry. Each of its feathers is made of thousands of tiny details that together form one whole. That is how we approach every garment: choosing the fabric, measuring the cut, the final stitch.','הטווס לא ממהר. כל נוצה שלו בנויה מאלפי פרטים זעירים שיוצרים יחד שלמות אחת. כך אנחנו ניגשים לכל בגד: בחירת הבד, מדידת הגזרה, התפר האחרון.'],
+ readMore:['Read more','לקרוא עוד'],
+ colTitle:['The Collection','הקולקציה'],
+ colSub:['Coats, jackets, shirts and knitwear for Winter 2026. Every piece comes in several shades and a full size range.',"מעילים, ז'קטים, חולצות וסריגים לחורף 2026. כל פריט זמין במספר גוונים ובמידות מלאות."],
+ sort:['Sort','מיון'],sFeat:['Featured','מומלצים'],sLow:['Price: low to high','מחיר: מהנמוך לגבוה'],sHigh:['Price: high to low','מחיר: מהגבוה לנמוך'],
+ sampleShort:['Sample content.','תוכן לדוגמה.'],all:['All','הכול'],empty:['No items in this category right now.','אין פריטים בקטגוריה זו כרגע.'],nw:['New','חדש'],
+ aboutSub:['PEACOCK was born from a love of well-made clothing, the kind that stays with you for years, not for one season.','פיקוק נולד מתוך אהבה לבגד עשוי היטב, כזה שמלווה שנים ולא עונה אחת.'],
+ aboutH:['Craft, not speed','מלאכה, לא מהירות'],
+ aboutP1:['We work with a small number of weavers and workshops, and choose every fabric by hand. Each cut goes through several rounds of fittings before it joins the collection.','אנחנו עובדים עם מספר קטן של בתי אריגה ומתפרות, ובוחרים כל בד במגע יד. כל גזרה עוברת כמה סבבי מדידה לפני שהיא נכנסת לקולקציה.'],
+ aboutP2:['The name PEACOCK says what matters to us: splendour that comes from small details, deep colour that shifts in the light, and the quiet confidence of wearing a good garment.','השם פיקוק, טווס, מבטא את מה שחשוב לנו: הדר שבא מתוך פרטים קטנים, צבע עמוק שמשתנה באור, ותחושת ביטחון שקטה של מי שלובש בגד טוב.'],
+ aboutP3:['We believe in fewer pieces and more quality, in shades that work together, and in personal service before and after the purchase.','אנחנו מאמינים בפחות פריטים ויותר איכות, בגוונים שמשתלבים זה בזה, ובשירות אישי לפני הקנייה ואחריה.'],
+ contactSub:['Our client service team will be glad to help with sizing, a personal styling appointment or any question.','צוות השירות שלנו ישמח לעזור בבחירת מידה, בתיאום פגישת סטיילינג אישית או בכל שאלה.'],
+ fName:['Full name','שם מלא'],fMail:['Email','דוא"ל'],fTopic:['Subject','נושא'],fMsg:['Message','הודעה'],
+ t1:['Product question','שאלה על מוצר'],t2:['Existing order','הזמנה קיימת'],t3:['Personal styling appointment','פגישת סטיילינג אישית'],t4:['Other','אחר'],
+ send:['Send','שליחה'],boutique:['The Boutique','הבוטיק'],addrL:['Address','כתובת'],addr:['1 Example Street, Tel Aviv','רחוב הדוגמה 1, תל אביב'],phoneL:['Phone','טלפון'],hoursL:['Hours','שעות'],
+ hours:['Sun–Thu 10:00–20:00<br>Fri 9:30–13:30','א׳–ה׳ 10:00–20:00<br>ו׳ 9:30–13:30'],
+ sampleContact:['Sample contact details.','פרטי קשר לדוגמה.'],
+ newsP:['Join our mailing list for early access to new collections.','הצטרפו לרשימת הדיוור וקבלו גישה מוקדמת לקולקציות חדשות.'],
+ newsPh:['Email address','כתובת דוא"ל'],subscribe:['Subscribe','הרשמה'],
+ shop:['Shop','קנייה'],allCol:['The full collection','כל הקולקציה'],catCoat:['Coats','מעילים'],catKnit:['Knitwear','סריגים'],
+ service:['Service','שירות'],ship:['Shipping and returns','משלוחים והחזרות'],sizeGuide:['Size guide','מדריך מידות'],
+ brand:['The Brand','המותג'],craft:['The tailoring craft','מלאכת התפירה'],
+ rights:['© 2026 PEACOCK. All rights reserved.','© 2026 פיקוק. כל הזכויות שמורות.'],
+ ver:['Version 3 · English and Hebrew · 13.12.2026','גרסה 3 · עברית ואנגלית · 13.12.2026'],
+ total:['Total','סה״כ'],checkout:['Proceed to checkout','למעבר לתשלום'],
+ colour:['Colour','צבע'],size:['Size','מידה'],oneSize:['One size','מידה אחת'],add:['Add to bag','הוספה לסל'],
+ pickSize:['Please select a size','נא לבחור מידה'],added:['Added to your bag','הפריט נוסף לסל'],
+ details:['Details and fabric','פרטים ובד'],made:['Made in Europe. Dry clean only.','תוצרת אירופה. ניקוי יבש בלבד.'],
+ shipP:['Free shipping on orders over ₪1,000, within 3 business days. Exchanges and returns within 30 days.','משלוח חינם בהזמנה מעל 1,000 ₪, עד 3 ימי עסקים. החלפה והחזרה עד 30 יום.'],
+ alter:['Alterations','התאמה אישית'],alterP:['Tailoring alterations can be arranged at the boutique. Reach us through the contact page.','ניתן לתאם התאמות תפירה בבוטיק. פנו אלינו דרך עמוד צור קשר.'],
+ qty:['Qty','כמות'],remove:['Remove','הסרה'],bagEmpty:['Your bag is empty.','הסל ריק כרגע.'],
+ coMsg:['This is a preview. Payment will be connected in the next stage.','זו תצוגה מקדימה. מערכת התשלום תחובר בשלב הבא.'],
+ formOk:["This is a preview: the message was not sent. The form will be connected to the brand's mailbox later.",'זו תצוגה מקדימה: ההודעה לא נשלחה. הטופס יחובר לתיבת הדואר של המותג בהמשך.'],
+ formErr:['Please fill in name, email and message.','נא למלא שם, דוא"ל והודעה.'],
+ newsMsg:['Preview: sign-up will be connected to the mailing system later.','תצוגה מקדימה: ההרשמה תחובר למערכת הדיוור בהמשך.'],
+ pillH1:['Chosen fabrics','בדים נבחרים'],pillP1:['Wool, cashmere, silk and cotton from long-established mills, chosen by hand.','צמר, קשמיר, משי וכותנה מבתי אריגה ותיקים, שנבחרים במגע יד.'],
+ pillH2:['A precise cut','גזרה מדויקת'],pillP2:['Every design goes through several rounds of fittings until it sits exactly right.','כל דגם עובר כמה סבבי מדידה עד שהוא יושב בדיוק כמו שצריך.'],
+ pillH3:['Personal service','שירות אישי'],pillP3:['Sizing advice, styling appointments and tailoring alterations at the boutique.','ייעוץ מידות, פגישת סטיילינג והתאמות תפירה בבוטיק.']
+};
+let L='en';try{L=localStorage.getItem('peacock-lang')==='he'?'he':'en'}catch(e){}
+const I=()=>L==='he'?1:0;
+const t=k=>(T[k]||[k,k])[I()];
+const tx=o=>o[L]||o.en;
+
+/* ---------- data ---------- */
+const C={teal:[{en:'Deep turquoise',he:'טורקיז עמוק'},'#145a63'],char:[{en:'Charcoal',he:'פחם'},'#33393b'],ivory:[{en:'Ivory',he:'שנהב'},'#e9e3d6'],camel:[{en:'Camel',he:'קאמל'},'#b58a5a'],sap:[{en:'Sapphire',he:'ספיר'},'#24396f'],bottle:[{en:'Bottle green',he:'ירוק בקבוק'},'#1f4635'],white:[{en:'White',he:'לבן'},'#f5f5f2'],sky:[{en:'Sky blue',he:'תכלת'},'#b9ccd9'],gold:[{en:'Antique gold',he:'זהב עתיק'},'#a8854a']};
+const CAT={coat:{en:'Coats',he:'מעילים'},jacket:{en:'Jackets & Suits',he:"ז'קטים וחליפות"},shirt:{en:'Shirts',he:'חולצות'},knit:{en:'Knitwear',he:'סריגים'},trousers:{en:'Trousers',he:'מכנסיים'},scarf:{en:'Scarves',he:'צעיפים'}};
 const P=[
- {id:'p1',n:'מעיל צמר כפול',t:'coat',p:2890,c:['teal','char','camel'],nw:1,d:'מעיל ארוך בגזרה מחויטת מצמר כבשים ממוחזר, עם רכיסה כפולה ובטנה משי.'},
- {id:'p2',n:"ז'קט מחויט קלאסי",t:'jacket',p:1960,c:['sap','char'],d:"ז'קט בגזרה רכה עם כתפיים טבעיות, דש מחודד וכיסי פתח."},
- {id:'p3',n:'חולצת כותנה פופלין',t:'shirt',p:490,c:['white','sky'],nw:1,d:'חולצה מכותנה מצרית ארוכת סיב, צווארון מחוזק וכפתורי אם הפנינה.'},
- {id:'p4',n:'סוודר קשמיר',t:'knit',p:1240,c:['bottle','camel','char'],d:'סריג קשמיר רך בסריגה עדינה, צווארון עגול ושוליים מצולעים.'},
- {id:'p5',n:'מכנסי צמר מחויטים',t:'trousers',p:890,c:['char','sap'],d:'מכנסיים בגזרה ישרה עם קפל קדמי וחגורה פנימית מתכווננת.'},
- {id:'p6',n:'צעיף צמר משי',t:'scarf',p:420,c:['teal','gold'],nw:1,d:'צעיף ארוג בתערובת צמר ומשי, בדוגמת נוצה עדינה ופרנזים קשורים ביד.'},
- {id:'p7',n:'מעיל קאר',t:'coat',p:2450,c:['camel','bottle'],d:'מעיל קצר יותר באורך הירך, מצמר דחוס עם כיסים חתוכים.'},
- {id:'p8',n:'סריג רכיסה',t:'knit',p:980,c:['sap','ivory'],nw:1,d:'קרדיגן מצמר מרינו עם כפתורי קרן טבעית.'},
- {id:'p9',n:"ז'קט קורדרוי",t:'jacket',p:1390,c:['bottle','camel'],d:"ז'קט כפרי מקורדרוי רך, בטנה חלקית וכתפיים ללא ריפוד."},
- {id:'p10',n:'חולצת פלנל',t:'shirt',p:560,c:['teal','char'],d:'חולצת פלנל מוברשת, חמה ונעימה, לשכבות של החורף.'},
- {id:'p11',n:'מכנסי פלנל',t:'trousers',p:820,c:['char','ivory'],nw:1,d:'מכנסי פלנל צמר בגזרה מתחדדת קלות.'},
- {id:'p12',n:'צעיף קשמיר',t:'scarf',p:690,c:['sap','ivory'],d:'צעיף קשמיר טהור, רך וקל, בגימור מוברש.'}
+ {id:'p1',n:{en:'Double-breasted wool coat',he:'מעיל צמר כפול'},t:'coat',p:2890,c:['teal','char','camel'],nw:1,d:{en:'A long, tailored coat in recycled sheep\'s wool, with a double-breasted front and silk lining.',he:'מעיל ארוך בגזרה מחויטת מצמר כבשים ממוחזר, עם רכיסה כפולה ובטנה משי.'}},
+ {id:'p2',n:{en:'Classic tailored jacket',he:"ז'קט מחויט קלאסי"},t:'jacket',p:1960,c:['sap','char'],d:{en:'A soft-structured jacket with natural shoulders, peak lapels and jetted pockets.',he:"ז'קט בגזרה רכה עם כתפיים טבעיות, דש מחודד וכיסי פתח."}},
+ {id:'p3',n:{en:'Cotton poplin shirt',he:'חולצת כותנה פופלין'},t:'shirt',p:490,c:['white','sky'],nw:1,d:{en:'A shirt in long-staple Egyptian cotton, with a reinforced collar and mother-of-pearl buttons.',he:'חולצה מכותנה מצרית ארוכת סיב, צווארון מחוזק וכפתורי אם הפנינה.'}},
+ {id:'p4',n:{en:'Cashmere sweater',he:'סוודר קשמיר'},t:'knit',p:1240,c:['bottle','camel','char'],d:{en:'A soft, fine-gauge cashmere knit with a crew neck and ribbed trims.',he:'סריג קשמיר רך בסריגה עדינה, צווארון עגול ושוליים מצולעים.'}},
+ {id:'p5',n:{en:'Tailored wool trousers',he:'מכנסי צמר מחויטים'},t:'trousers',p:890,c:['char','sap'],d:{en:'Straight-leg trousers with a front pleat and an adjustable inner waistband.',he:'מכנסיים בגזרה ישרה עם קפל קדמי וחגורה פנימית מתכווננת.'}},
+ {id:'p6',n:{en:'Wool and silk scarf',he:'צעיף צמר משי'},t:'scarf',p:420,c:['teal','gold'],nw:1,d:{en:'A scarf woven in a wool and silk blend, with a delicate feather motif and hand-knotted fringe.',he:'צעיף ארוג בתערובת צמר ומשי, בדוגמת נוצה עדינה ופרנזים קשורים ביד.'}},
+ {id:'p7',n:{en:'Car coat',he:'מעיל קאר'},t:'coat',p:2450,c:['camel','bottle'],d:{en:'A shorter, hip-length coat in dense wool with slash pockets.',he:'מעיל קצר יותר באורך הירך, מצמר דחוס עם כיסים חתוכים.'}},
+ {id:'p8',n:{en:'Button-front cardigan',he:'סריג רכיסה'},t:'knit',p:980,c:['sap','ivory'],nw:1,d:{en:'A merino wool cardigan with natural horn buttons.',he:'קרדיגן מצמר מרינו עם כפתורי קרן טבעית.'}},
+ {id:'p9',n:{en:'Corduroy jacket',he:"ז'קט קורדרוי"},t:'jacket',p:1390,c:['bottle','camel'],d:{en:'A country jacket in soft corduroy, half-lined, with unpadded shoulders.',he:"ז'קט כפרי מקורדרוי רך, בטנה חלקית וכתפיים ללא ריפוד."}},
+ {id:'p10',n:{en:'Flannel shirt',he:'חולצת פלנל'},t:'shirt',p:560,c:['teal','char'],d:{en:'A brushed flannel shirt, warm and soft, for winter layering.',he:'חולצת פלנל מוברשת, חמה ונעימה, לשכבות של החורף.'}},
+ {id:'p11',n:{en:'Flannel trousers',he:'מכנסי פלנל'},t:'trousers',p:820,c:['char','ivory'],nw:1,d:{en:'Wool flannel trousers with a gently tapered leg.',he:'מכנסי פלנל צמר בגזרה מתחדדת קלות.'}},
+ {id:'p12',n:{en:'Cashmere scarf',he:'צעיף קשמיר'},t:'scarf',p:690,c:['sap','ivory'],d:{en:'A pure cashmere scarf, soft and light, with a brushed finish.',he:'צעיף קשמיר טהור, רך וקל, בגימור מוברש.'}}
 ];
-const nis=v=>v.toLocaleString('he-IL')+' ₪';
+const nis=v=>L==='he'?v.toLocaleString('he-IL')+' ₪':'₪'+v.toLocaleString('en-US');
 const sh=(hex,a)=>{const n=parseInt(hex.slice(1),16),f=x=>Math.max(0,Math.min(255,Math.round(x*a)));return'#'+[n>>16,(n>>8)&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')};
+const sizeLabel=s=>(s==='one'||s==='מידה אחת')?t('oneSize'):s;
 
 /* garment drawings */
 function garment(t,col){
@@ -409,81 +567,82 @@ function pattern(w,h,step,op){
  return `<svg class="tile" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" opacity="${op}">${g}</svg>`;
 }
 
-/* static content */
-const pill=[
- ['<path d="M8 32 L32 8 M12 36 L36 12 M4 28 L28 4"/>','בדים נבחרים','צמר, קשמיר, משי וכותנה מבתי אריגה ותיקים, שנבחרים במגע יד.'],
- ['<circle cx="20" cy="20" r="14"/><path d="M20 6 V34 M6 20 H34"/>','גזרה מדויקת','כל דגם עובר כמה סבבי מדידה עד שהוא יושב בדיוק כמו שצריך.'],
- ['<path d="M6 20 Q20 4 34 20 Q20 36 6 20 Z"/><circle cx="20" cy="20" r="5"/>','שירות אישי','ייעוץ מידות, פגישת סטיילינג והתאמות תפירה בבוטיק.']
-].map(([i,h,p])=>`<div><svg viewBox="0 0 40 40">${i}</svg><h3>${h}</h3><p>${p}</p></div>`).join('');
-document.getElementById('pillars').innerHTML=pill;
-document.getElementById('pillars2').innerHTML=pill;
+
+
+/* ---------- static art ---------- */
 document.getElementById('heroArt').innerHTML=rosette();
 document.getElementById('storyArt').innerHTML=pattern(700,500,170,.35)+`<div style="position:absolute;inset:18%;display:grid;place-items:center">${rosette()}</div>`;
 document.getElementById('aboutArt').innerHTML=pattern(600,600,150,.5);
 document.querySelectorAll('[data-ros]').forEach(e=>e.innerHTML=rosette({glow:false,sw:9,dots:true}));
-document.getElementById('cats').innerHTML=[['coat','teal','#d7e3e0'],['jacket','sap','#dfe3ec'],['knit','camel','#ece5da']].map(([t,c,bg])=>`<a class="cat" href="#collection-${t}"><div class="pic" style="background:${bg}">${garment(t,c)}</div><span>${CAT[t]}</span></a>`).join('');
 
-const card=p=>`<a class="card" href="#product-${p.id}"><div class="pic">${garment(p.t,p.c[0])}${p.nw?'<span class="tag">חדש</span>':''}</div><h3>${p.n}</h3><div class="price">${nis(p.p)}</div><div class="dots">${p.c.map(c=>`<span class="dot" style="background:${C[c][1]}" title="${C[c][0]}"></span>`).join('')}</div></a>`;
-document.getElementById('featured').innerHTML=['p1','p4','p3','p6'].map(id=>card(P.find(p=>p.id===id))).join('');
+const PILL_ICONS=['<path d="M8 32 L32 8 M12 36 L36 12 M4 28 L28 4"/>','<circle cx="20" cy="20" r="14"/><path d="M20 6 V34 M6 20 H34"/>','<path d="M6 20 Q20 4 34 20 Q20 36 6 20 Z"/><circle cx="20" cy="20" r="5"/>'];
+const card=p=>`<a class="card" href="#product-${p.id}"><div class="pic">${garment(p.t,p.c[0])}${p.nw?`<span class="tag">${t('nw')}</span>`:''}</div><h3>${tx(p.n)}</h3><div class="price">${nis(p.p)}</div><div class="dots">${p.c.map(c=>`<span class="dot" style="background:${C[c][1]}" title="${tx(C[c][0])}"></span>`).join('')}</div></a>`;
+function renderHome(){
+ const pill=PILL_ICONS.map((i,n)=>`<div><svg viewBox="0 0 40 40">${i}</svg><h3>${t('pillH'+(n+1))}</h3><p>${t('pillP'+(n+1))}</p></div>`).join('');
+ document.getElementById('pillars').innerHTML=pill;
+ document.getElementById('pillars2').innerHTML=pill;
+ document.getElementById('cats').innerHTML=[['coat','teal','#d7e3e0'],['jacket','sap','#dfe3ec'],['knit','camel','#ece5da']].map(([k,c,bg])=>`<a class="cat" href="#collection-${k}"><div class="pic" style="background:${bg}">${garment(k,c)}</div><span>${tx(CAT[k])}</span></a>`).join('');
+ document.getElementById('featured').innerHTML=['p1','p4','p3','p6'].map(id=>card(P.find(p=>p.id===id))).join('');
+}
 
-/* collection */
+/* ---------- collection ---------- */
 let cat='all',onlyNew=false;
 const chips=document.getElementById('chips'),sort=document.getElementById('sort');
 function renderList(){
- chips.innerHTML=[['all','הכול'],...Object.entries(CAT)].map(([k,v])=>`<button class="chip${k===cat?' on':''}" data-c="${k}">${v}</button>`).join('');
+ chips.innerHTML=[['all',t('all')],...Object.entries(CAT).map(([k,v])=>[k,tx(v)])].map(([k,v])=>`<button class="chip${k===cat?' on':''}" data-c="${k}">${v}</button>`).join('');
  let l=P.filter(p=>(cat==='all'||p.t===cat)&&(!onlyNew||p.nw));
  if(sort.value==='low')l=[...l].sort((a,b)=>a.p-b.p);
  if(sort.value==='high')l=[...l].sort((a,b)=>b.p-a.p);
- document.getElementById('list').innerHTML=l.map(card).join('')||'<p class="empty">אין פריטים בקטגוריה זו כרגע.</p>';
- document.getElementById('colTitle').textContent=onlyNew?'חדש בפיקוק':cat==='all'?'הקולקציה':CAT[cat];
+ document.getElementById('list').innerHTML=l.map(card).join('')||`<p class="empty">${t('empty')}</p>`;
+ document.getElementById('colTitle').textContent=onlyNew?t('navNew'):cat==='all'?t('colTitle'):tx(CAT[cat]);
 }
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;renderList()});
 sort.addEventListener('change',renderList);
 
-/* product */
+/* ---------- product ---------- */
 let sel={};
-function renderProduct(id){
+function renderProduct(id,keep){
  const p=P.find(x=>x.id===id)||P[0];
- sel={id:p.id,c:p.c[0],s:null};
- const sizes=p.t==='scarf'?['מידה אחת']:p.t==='trousers'?['44','46','48','50','52','54']:['XS','S','M','L','XL','XXL'];
+ if(!keep||sel.id!==p.id)sel={id:p.id,c:p.c[0],s:null};
+ const sizes=p.t==='scarf'?['one']:p.t==='trousers'?['44','46','48','50','52','54']:['XS','S','M','L','XL','XXL'];
  if(sizes.length===1)sel.s=sizes[0];
  document.getElementById('pd').innerHTML=`<div class="pic" id="pdPic">${garment(p.t,sel.c)}</div>
  <div>
-  <div class="crumbs"><a href="#collection">הקולקציה</a> / <a href="#collection-${p.t}">${CAT[p.t]}</a></div>
-  <h1>${p.n}</h1>
+  <div class="crumbs"><a href="#collection">${t('colTitle')}</a> / <a href="#collection-${p.t}">${tx(CAT[p.t])}</a></div>
+  <h1>${tx(p.n)}</h1>
   <div class="price">${nis(p.p)}</div>
-  <p class="desc">${p.d}</p>
-  <div class="lbl">צבע: <span id="cName2">${C[sel.c][0]}</span></div>
-  <div class="swatches">${p.c.map(c=>`<button class="sw${c===sel.c?' on':''}" data-c="${c}" style="background:${C[c][1]}" aria-label="${C[c][0]}"></button>`).join('')}</div>
-  <div class="lbl">מידה</div>
-  <div class="sizes">${sizes.map(s=>`<button class="size${s===sel.s?' on':''}" data-s="${s}">${s}</button>`).join('')}</div>
-  <button class="btn solid" id="add">הוספה לסל</button>
+  <p class="desc">${tx(p.d)}</p>
+  <div class="lbl">${t('colour')}: <span id="cName2">${tx(C[sel.c][0])}</span></div>
+  <div class="swatches">${p.c.map(c=>`<button class="sw${c===sel.c?' on':''}" data-c="${c}" style="background:${C[c][1]}" aria-label="${tx(C[c][0])}"></button>`).join('')}</div>
+  <div class="lbl">${t('size')}</div>
+  <div class="sizes">${sizes.map(s=>`<button class="size${s===sel.s?' on':''}" data-s="${s}">${sizeLabel(s)}</button>`).join('')}</div>
+  <button class="btn solid" id="add">${t('add')}</button>
   <div class="msg" id="addMsg" role="status"></div>
-  <details open><summary>פרטים ובד</summary><p>${p.d} תוצרת אירופה. ניקוי יבש בלבד.</p></details>
-  <details><summary>משלוחים והחזרות</summary><p>משלוח חינם בהזמנה מעל 1,000 ₪, עד 3 ימי עסקים. החלפה והחזרה עד 30 יום.</p></details>
-  <details><summary>התאמה אישית</summary><p>ניתן לתאם התאמות תפירה בבוטיק. פנו אלינו דרך עמוד צור קשר.</p></details>
+  <details open><summary>${t('details')}</summary><p>${tx(p.d)} ${t('made')}</p></details>
+  <details><summary>${t('ship')}</summary><p>${t('shipP')}</p></details>
+  <details><summary>${t('alter')}</summary><p>${t('alterP')}</p></details>
  </div>`;
 }
 document.getElementById('pd').addEventListener('click',e=>{
  const sw=e.target.closest('.sw'),sz=e.target.closest('.size');
  const p=P.find(x=>x.id===sel.id);
- if(sw){sel.c=sw.dataset.c;document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b===sw));document.getElementById('pdPic').innerHTML=garment(p.t,sel.c);document.getElementById('cName2').textContent=C[sel.c][0]}
+ if(sw){sel.c=sw.dataset.c;document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b===sw));document.getElementById('pdPic').innerHTML=garment(p.t,sel.c);document.getElementById('cName2').textContent=tx(C[sel.c][0])}
  if(sz){sel.s=sz.dataset.s;document.querySelectorAll('.size').forEach(b=>b.classList.toggle('on',b===sz))}
  if(e.target.id==='add'){
   const m=document.getElementById('addMsg');
-  if(!sel.s){m.textContent='נא לבחור מידה';return}
+  if(!sel.s){m.textContent=t('pickSize');return}
   const ex=bag.find(l=>l.id===sel.id&&l.c===sel.c&&l.s===sel.s);
-  ex?ex.q++:bag.push({...sel,q:1});saveBag();m.textContent='הפריט נוסף לסל';openBag(true);
+  ex?ex.q++:bag.push({...sel,q:1});saveBag();m.textContent=t('added');openBag(true);
  }
 });
 
-/* bag */
+/* ---------- bag ---------- */
 let bag=[];
-try{bag=JSON.parse(localStorage.getItem('peacock-bag')||'[]')}catch(e){bag=[]}
+try{bag=JSON.parse(localStorage.getItem('peacock-bag')||'[]').map(l=>l.s==='מידה אחת'?{...l,s:'one'}:l).filter(l=>P.some(p=>p.id===l.id)&&C[l.c])}catch(e){bag=[]}
 function saveBag(){try{localStorage.setItem('peacock-bag',JSON.stringify(bag))}catch(e){}renderBag()}
 function renderBag(){
  document.getElementById('count').textContent=bag.reduce((a,l)=>a+l.q,0);
- document.getElementById('lines').innerHTML=bag.length?bag.map((l,i)=>{const p=P.find(x=>x.id===l.id);return `<div class="line"><div class="pic">${garment(p.t,l.c)}</div><div><div>${p.n}</div><small>${C[l.c][0]} · ${l.s} · כמות ${l.q}</small><button class="rm" data-i="${i}">הסרה</button></div><div>${nis(p.p*l.q)}</div></div>`}).join(''):'<p class="empty">הסל ריק כרגע.</p>';
+ document.getElementById('lines').innerHTML=bag.length?bag.map((l,i)=>{const p=P.find(x=>x.id===l.id);return `<div class="line"><div class="pic">${garment(p.t,l.c)}</div><div><div>${tx(p.n)}</div><small>${tx(C[l.c][0])} · ${sizeLabel(l.s)} · ${t('qty')} ${l.q}</small><button class="rm" data-i="${i}">${t('remove')}</button></div><div>${nis(p.p*l.q)}</div></div>`}).join(''):`<p class="empty">${t('bagEmpty')}</p>`;
  document.getElementById('total').textContent=nis(bag.reduce((a,l)=>a+P.find(x=>x.id===l.id).p*l.q,0));
 }
 function openBag(o){document.body.classList.toggle('cart',o)}
@@ -491,29 +650,55 @@ document.getElementById('lines').addEventListener('click',e=>{const r=e.target.c
 document.getElementById('bagBtn').onclick=()=>openBag(true);
 document.getElementById('closeBag').onclick=()=>openBag(false);
 document.getElementById('scrim').onclick=()=>openBag(false);
-document.getElementById('checkout').onclick=()=>{document.getElementById('coMsg').textContent='זו תצוגה מקדימה. מערכת התשלום תחובר בשלב הבא.'};
+document.getElementById('checkout').onclick=()=>{document.getElementById('coMsg').textContent=t('coMsg')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openBag(false)});
 
-/* forms */
-document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const ok=['cName','cMail','cMsg'].every(i=>document.getElementById(i).value.trim());document.getElementById('formMsg').textContent=ok?'זו תצוגה מקדימה: ההודעה לא נשלחה. הטופס יחובר לתיבת הדואר של המותג בהמשך.':'נא למלא שם, דוא"ל והודעה.'});
-document.getElementById('news').addEventListener('submit',e=>{e.preventDefault();document.getElementById('newsMsg').textContent='תצוגה מקדימה: ההרשמה תחובר למערכת הדיוור בהמשך.'});
+/* ---------- forms ---------- */
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const ok=['cName','cMail','cMsg'].every(i=>document.getElementById(i).value.trim());document.getElementById('formMsg').textContent=ok?t('formOk'):t('formErr')});
+document.getElementById('news').addEventListener('submit',e=>{e.preventDefault();document.getElementById('newsMsg').textContent=t('newsMsg')});
 document.getElementById('menuBtn').onclick=()=>document.getElementById('nav').classList.toggle('open');
 
-/* router */
-function route(){
+/* ---------- apply language ---------- */
+function applyLang(){
+ const r=document.documentElement;r.lang=L;r.dir=L==='he'?'rtl':'ltr';
+ document.title=t('title');
+ document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=t(e.dataset.t));
+ document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
+ document.querySelectorAll('[data-tp]').forEach(e=>e.setAttribute('placeholder',t(e.dataset.tp)));
+ document.querySelectorAll('.flag').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L));
+ ['formMsg','newsMsg','coMsg'].forEach(i=>document.getElementById(i).textContent='');
+ renderHome();renderBag();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.flag');if(!b||b.dataset.lang===L)return;
+ L=b.dataset.lang;try{localStorage.setItem('peacock-lang',L)}catch(e){}
+ applyLang();route(true);
+});
+
+/* ---------- router ---------- */
+function route(keep){
+ keep=keep===true;
  const h=location.hash.slice(1)||'home';
  let v=h;
- if(h.startsWith('product-')){v='product';renderProduct(h.slice(8))}
+ if(h.startsWith('product-')){v='product';renderProduct(h.slice(8),keep)}
  else if(h==='new'||h.startsWith('collection')){v='collection';onlyNew=h==='new';cat=h.startsWith('collection-')&&CAT[h.slice(11)]?h.slice(11):'all';renderList()}
  if(!document.getElementById('v-'+v))v='home';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('nav.main a').forEach(a=>a.classList.toggle('on',a.dataset.r===(h==='new'?'new':v)));
  document.getElementById('nav').classList.remove('open');
- openBag(false);
- window.scrollTo(0,0);
+ if(!keep){openBag(false);window.scrollTo(0,0)}
+ requestAnimationFrame(reveal);
 }
-window.addEventListener('hashchange',route);
-renderBag();route();
+window.addEventListener('hashchange',()=>route());
+const hdr=document.querySelector('body>header');
+addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>8),{passive:true});
+let io=null;
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ document.documentElement.classList.add('js');
+ io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+}
+function reveal(){if(!io)return;document.querySelectorAll('.view.on .head,.view.on .cat,.view.on .card,.view.on .pillars>div,.view.on .story .copy,.view.on .prose,.view.on form,.view.on .info').forEach(e=>{if(!e.classList.contains('rv')){e.classList.add('rv');io.observe(e)}})}
+applyLang();route();
 }
 </script>
 </body>
