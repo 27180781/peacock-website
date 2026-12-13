@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אתר פיקוק</title>
+<meta name="claude:search" content="אתר אופנה יוקרתי בעברית למותג בגדים בשם פיקוק, עם עמוד בית, קולקציה עם סינון, עמוד מוצר, סיפור המותג וצור קשר. עיצוב בגווני טורקיז עמוק של נוצת טווס, לבן וזהב, עם איורי בגדים על קולבים. דומה לאתרי בתי אופנה בינלאומיים עם סל קניות צדדי.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Assistant:wght@300;400;600&family=Bodoni+Moda:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1517);--ink:light-dark(#121a1b,#eef2f1);--mute:light-dark(#5c6869,#9fb0b0);
+--deep:#0d3b3f;--deep2:#0a2e31;--teal:#1f6f6b;--gold:#c2a15f;--sap:#23408e;
+--line:light-dark(#e3e7e6,#1f3033);--soft:light-dark(#f4f6f5,#0f1f22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(36px,5.2vw,58px)}h2{font-size:clamp(30px,3.6vw,44px)}h3{font-size:22px}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+img,svg{max-width:100%;display:block}
+.band{padding-block:clamp(40px,6vw,96px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 30px;border:1px solid currentColor;background:none;cursor:pointer;letter-spacing:.04em;transition:background .25s,color .25s}
+.btn.solid{background:var(--deep);border-color:var(--deep);color:#fff}
+.btn.solid:hover{background:var(--teal);border-color:var(--teal)}
+.btn.light{color:#fff}.btn.light:hover{background:#fff;color:var(--deep)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* header */
+.bar{background:var(--deep2);color:#d9e6e3;text-align:center;font-size:14px;padding:8px 16px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px max(5vw,16px);max-width:none}
+nav.main{display:flex;gap:28px;flex-wrap:wrap;font-size:16px}
+nav.main a{padding-block:10px;border-bottom:1px solid transparent}
+nav.main a.on,nav.main a:hover{border-color:var(--gold)}
+.logo{text-align:center;line-height:1}
+.logo b{display:block;font:500 clamp(22px,2.6vw,30px) "Bodoni Moda",Didot,serif;letter-spacing:.32em;margin-inline-end:-.32em}
+.logo small{font:300 13px "Frank Ruhl Libre",serif;letter-spacing:.2em;color:var(--mute)}
+.tools{display:flex;justify-content:flex-end;gap:6px}
+.icon{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;cursor:pointer;position:relative}
+.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4}
+.count{position:absolute;top:4px;left:2px;background:var(--gold);color:#111;font-size:12px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
+.menuBtn{display:none}
+@media(max-width:860px){nav.main{display:none}.menuBtn{display:grid}
+ nav.main.open{display:flex;flex-direction:column;position:absolute;top:100%;inset-inline:0;background:var(--bg);padding:12px max(5vw,16px) 20px;border-bottom:1px solid var(--line);gap:4px}}
+
+/* hero */
+.hero{background:radial-gradient(120% 90% at 20% 40%,#14545a 0%,var(--deep) 45%,var(--deep2) 100%);color:#f3f6f4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:min(82vh,760px);overflow:hidden}
+.hero .copy{align-self:center;padding:clamp(40px,6vw,90px) max(5vw,16px);max-width:620px}
+.hero p{font-size:19px;color:#cfe0dc;max-width:46ch;margin:22px 0 34px}
+.hero .kicker{color:var(--gold);font-size:16px;margin-bottom:18px}
+.hero .art{position:relative}
+.hero .art svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:860px){.hero{grid-template-columns:1fr;min-height:0}.hero .art{height:56vw;min-height:280px;order:-1}}
+
+/* tiles */
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.cat{position:relative;display:block;aspect-ratio:4/5;overflow:hidden}
+.cat .pic{position:absolute;inset:0;display:grid;place-items:center;transition:transform .6s}
+.cat:hover .pic{transform:scale(1.04)}
+.cat .pic svg{height:78%}
+.cat span{position:absolute;bottom:0;inset-inline:0;padding:18px 22px;font:400 24px "Frank Ruhl Libre",serif;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.35))}
+@media(max-width:700px){.cats{grid-template-columns:1fr 1fr}.cats .cat:first-child{grid-column:1/-1;aspect-ratio:16/11}}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:clamp(24px,3vw,40px)}
+.head a{border-bottom:1px solid var(--gold);padding-bottom:4px}
+
+/* product grid */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,28px) clamp(12px,1.6vw,22px)}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{display:block;cursor:pointer}
+.card .pic{aspect-ratio:3/4;display:grid;place-items:center;background:var(--soft);transition:background .3s;position:relative}
+.card .pic svg{height:80%;transition:transform .5s}
+.card:hover .pic svg{transform:translateY(-6px)}
+.card .tag{position:absolute;top:12px;inset-inline-start:12px;font-size:13px;background:var(--bg);padding:2px 10px}
+.card h3{font:400 18px "Frank Ruhl Libre",serif;margin-top:14px}
+.card .price{color:var(--mute);font-size:16px}
+.card .dots{display:flex;gap:6px;margin-top:8px}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+.note{font-size:14px;color:var(--mute);margin-top:22px}
+
+/* story band */
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--soft)}
+.story .art{background:var(--deep);min-height:440px;position:relative;overflow:hidden}
+.story .art svg{position:absolute;inset:0;width:100%;height:100%}
+.story .copy{padding:clamp(40px,6vw,96px) max(5vw,16px);align-self:center;max-width:640px}
+.story p{color:var(--mute);font-size:18px}
+@media(max-width:860px){.story{grid-template-columns:1fr}.story .art{min-height:300px}}
+
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,60px);border-top:1px solid var(--line);padding-top:40px}
+.pillars h3{margin-bottom:10px}.pillars p{color:var(--mute);margin:0}
+.pillars svg{width:40px;height:40px;stroke:var(--gold);fill:none;stroke-width:1.2;margin-bottom:18px}
+@media(max-width:760px){.pillars{grid-template-columns:1fr}}
+
+/* collection */
+.pagehead{background:var(--deep);color:#f3f6f4;padding-block:clamp(40px,6vw,80px)}
+.pagehead p{color:#cfe0dc;max-width:56ch;margin:14px 0 0}
+.filters{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:30px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 18px;border:1px solid var(--line);background:none;cursor:pointer}
+.chip.on{background:var(--deep);border-color:var(--deep);color:#fff}
+select{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+
+/* product page */
+.pd{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:start}
+.pd .pic{background:var(--soft);aspect-ratio:4/5;display:grid;place-items:center;position:sticky;top:90px}
+.pd .pic svg{height:82%}
+@media(max-width:860px){.pd{grid-template-columns:1fr}.pd .pic{position:static}}
+.crumbs{font-size:14px;color:var(--mute);margin-bottom:18px}
+.crumbs a{border-bottom:1px solid var(--line)}
+.pd .price{font-size:22px;margin:14px 0 26px}
+.pd p.desc{color:var(--mute)}
+.lbl{font-size:15px;margin:24px 0 10px}
+.swatches{display:flex;gap:10px}
+.sw{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0;outline-offset:3px}
+.sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink)}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.size{min-height:48px;border:1px solid var(--line);background:none;cursor:pointer}
+.size.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.pd .btn{width:100%;margin-top:28px}
+.msg{min-height:24px;font-size:15px;color:var(--teal);margin-top:10px}
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-size:17px;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";color:var(--gold)}details[open] summary::after{content:"−"}
+details p{color:var(--mute);margin:10px 0 0}
+
+/* about & contact */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px)}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.prose p{font-size:18px;color:var(--mute);max-width:62ch}
+.prose h2{margin:0 0 20px}
+form .f{margin-bottom:18px}
+form label{display:block;font-size:15px;margin-bottom:6px}
+input,textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+textarea{min-height:130px;resize:vertical}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:12px 24px;margin:0}
+.info dt{color:var(--mute)}.info dd{margin:0}
+
+/* footer */
+footer{background:var(--deep2);color:#cfe0dc}
+footer .wrap{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:32px}
+footer h4{font:400 18px "Frank Ruhl Libre",serif;color:#fff;margin:0 0 14px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+footer a:hover{color:#fff}
+.news{display:flex;gap:0;margin-top:14px}
+.news input{background:transparent;border-color:#2f5a5c;color:#fff}
+.news .btn{border-color:var(--gold);color:var(--gold);flex:none}
+.legal{border-top:1px solid #1d4447;margin-top:40px;padding-top:20px;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:860px){footer .wrap{grid-template-columns:1fr 1fr}footer .wrap>div:first-child{grid-column:1/-1}}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(5,20,22,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(420px,100%);background:var(--bg);z-index:41;transform:translateX(-100%);transition:transform .35s;display:flex;flex-direction:column}
+body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
+.drawer header{position:static;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;background:none;backdrop-filter:none}
+.lines{flex:1;overflow:auto;padding:0 22px}
+.line{display:grid;grid-template-columns:80px 1fr auto;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+.line .pic{background:var(--soft);aspect-ratio:3/4;display:grid;place-items:center}.line .pic svg{height:80%}
+.line small{color:var(--mute);display:block}
+.rm{border:0;background:none;color:var(--mute);cursor:pointer;min-height:44px;text-decoration:underline}
+.sum{padding:22px;border-top:1px solid var(--line)}
+.sum .row{display:flex;justify-content:space-between;margin-bottom:14px;font-size:18px}
+.empty{color:var(--mute);padding:30px 0}
+.view{display:none}.view.on{display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">משלוח חינם בהזמנה מעל 1,000 ₪ · החלפה והחזרה עד 30 יום</div>
+<header>
+ <div class="wrap">
+  <div style="display:flex;align-items:center;gap:8px">
+   <button class="icon menuBtn" id="menuBtn" aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+   <nav class="main" id="nav">
+    <a href="#collection" data-r="collection">קולקציות</a>
+    <a href="#new" data-r="new">חדש בפיקוק</a>
+    <a href="#about" data-r="about">סיפור המותג</a>
+    <a href="#contact" data-r="contact">צור קשר</a>
+   </nav>
+  </div>
+  <a class="logo" href="#home" aria-label="פיקוק, עמוד הבית"><b>PEACOCK</b><small>פיקוק</small></a>
+  <div class="tools">
+   <a class="icon" href="#collection" aria-label="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></a>
+   <button class="icon" id="bagBtn" aria-label="סל הקניות"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="count">0</span></button>
+  </div>
+ </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+ <div class="hero">
+  <div class="copy">
+   <div class="kicker">קולקציית חורף 2026</div>
+   <h1>צבעים עמוקים,<br>גזרות מדויקות</h1>
+   <p>בגדים שנתפרים בסבלנות מבדים נבחרים, בגוונים שנלקחו מנוצת הטווס: טורקיז לילי, ספיר וזהב שקט.</p>
+   <a class="btn light" href="#collection">לגלות את הקולקציה</a>
+  </div>
+  <div class="art" id="heroArt"></div>
+ </div>
+
+ <div class="band"><div class="wrap">
+  <div class="head"><h2>לפי קטגוריה</h2><a href="#collection">לכל הפריטים</a></div>
+  <div class="cats" id="cats"></div>
+ </div></div>
+
+ <div class="band" style="padding-top:0"><div class="wrap">
+  <div class="head"><h2>נבחרי העונה</h2><a href="#new">חדש בפיקוק</a></div>
+  <div class="grid" id="featured"></div>
+  <div class="note">הפריטים, המחירים והטקסטים באתר הם תוכן לדוגמה ויוחלפו בפרטי המותג.</div>
+ </div></div>
+
+ <div class="story">
+  <div class="art" id="storyArt"></div>
+  <div class="copy">
+   <div style="color:var(--gold);margin-bottom:14px">סיפור המותג</div>
+   <h2>היופי שבפרט הקטן</h2>
+   <p>הטווס לא ממהר. כל נוצה שלו בנויה מאלפי פרטים זעירים שיוצרים יחד שלמות אחת. כך אנחנו ניגשים לכל בגד: בחירת הבד, מדידת הגזרה, התפר האחרון.</p>
+   <a class="btn" href="#about" style="margin-top:14px">לקרוא עוד</a>
+  </div>
+ </div>
+
+ <div class="band"><div class="wrap pillars" id="pillars"></div></div>
+</section>
+
+<!-- COLLECTION -->
+<section class="view" id="v-collection">
+ <div class="pagehead"><div class="wrap band" style="padding-block:0">
+  <h1 id="colTitle">הקולקציה</h1>
+  <p id="colSub">מעילים, ז'קטים, חולצות וסריגים לחורף 2026. כל פריט זמין במספר גוונים ובמידות מלאות.</p>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="filters">
+   <div class="chips" id="chips"></div>
+   <select id="sort" aria-label="מיון">
+    <option value="feat">מומלצים</option><option value="low">מחיר: מהנמוך לגבוה</option><option value="high">מחיר: מהגבוה לנמוך</option>
+   </select>
+  </div>
+  <div class="grid" id="list"></div>
+  <div class="note">תוכן לדוגמה.</div>
+ </div></div>
+</section>
+
+<!-- PRODUCT -->
+<section class="view" id="v-product"><div class="band"><div class="wrap pd" id="pd"></div></div></section>
+
+<!-- ABOUT -->
+<section class="view" id="v-about">
+ <div class="pagehead"><div class="wrap band" style="padding-block:0"><h1>סיפור המותג</h1><p>פיקוק נולד מתוך אהבה לבגד עשוי היטב, כזה שמלווה שנים ולא עונה אחת.</p></div></div>
+ <div class="band"><div class="wrap cols">
+  <div class="prose">
+   <h2>מלאכה, לא מהירות</h2>
+   <p>אנחנו עובדים עם מספר קטן של בתי אריגה ומתפרות, ובוחרים כל בד במגע יד. כל גזרה עוברת כמה סבבי מדידה לפני שהיא נכנסת לקולקציה.</p>
+   <p>השם פיקוק, טווס, מבטא את מה שחשוב לנו: הדר שבא מתוך פרטים קטנים, צבע עמוק שמשתנה באור, ותחושת ביטחון שקטה של מי שלובש בגד טוב.</p>
+   <p>אנחנו מאמינים בפחות פריטים ויותר איכות, בגוונים שמשתלבים זה בזה, ובשירות אישי לפני הקנייה ואחריה.</p>
+  </div>
+  <div style="background:var(--deep);min-height:420px;position:relative;overflow:hidden" id="aboutArt"></div>
+ </div></div>
+ <div class="band" style="padding-top:0"><div class="wrap pillars" id="pillars2"></div></div>
+</section>
+
+<!-- CONTACT -->
+<section class="view" id="v-contact">
+ <div class="pagehead"><div class="wrap band" style="padding-block:0"><h1>צור קשר</h1><p>צוות השירות שלנו ישמח לעזור בבחירת מידה, בתיאום פגישת סטיילינג אישית או בכל שאלה.</p></div></div>
+ <div class="band"><div class="wrap cols">
+  <form id="form" novalidate>
+   <div class="f"><label for="cName">שם מלא</label><input id="cName" required autocomplete="name"></div>
+   <div class="f"><label for="cMail">דוא"ל</label><input id="cMail" type="email" required autocomplete="email"></div>
+   <div class="f"><label for="cTopic">נושא</label><select id="cTopic" style="width:100%"><option>שאלה על מוצר</option><option>הזמנה קיימת</option><option>פגישת סטיילינג אישית</option><option>אחר</option></select></div>
+   <div class="f"><label for="cMsg">הודעה</label><textarea id="cMsg" required></textarea></div>
+   <button class="btn solid" type="submit">שליחה</button>
+   <div class="msg" id="formMsg" role="status"></div>
+  </form>
+  <div class="info">
+   <h2 style="margin-bottom:24px">הבוטיק</h2>
+   <dl>
+    <dt>כתובת</dt><dd>רחוב הדוגמה 1, תל אביב</dd>
+    <dt>טלפון</dt><dd>03-555-0100</dd>
+    <dt>דוא"ל</dt><dd>hello@peacock.example</dd>
+    <dt>שעות</dt><dd>א׳–ה׳ 10:00–20:00<br>ו׳ 9:30–13:30</dd>
+   </dl>
+   <div class="note">פרטי קשר לדוגמה.</div>
+  </div>
+ </div></div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">
+ <div>
+  <div class="logo" style="text-align:start"><b style="color:#fff">PEACOCK</b><small style="color:#9fbcb8">פיקוק</small></div>
+  <p style="max-width:36ch">הצטרפו לרשימת הדיוור וקבלו גישה מוקדמת לקולקציות חדשות.</p>
+  <form class="news" id="news"><input id="newsMail" type="email" placeholder='כתובת דוא"ל' aria-label='כתובת דוא"ל'><button class="btn" type="submit">הרשמה</button></form>
+  <div class="msg" id="newsMsg" style="color:var(--gold)" role="status"></div>
+ </div>
+ <div><h4>קנייה</h4><ul><li><a href="#collection">כל הקולקציה</a></li><li><a href="#new">חדש בפיקוק</a></li><li><a href="#collection-coat">מעילים</a></li><li><a href="#collection-knit">סריגים</a></li></ul></div>
+ <div><h4>שירות</h4><ul><li><a href="#contact">צור קשר</a></li><li><a href="#contact">משלוחים והחזרות</a></li><li><a href="#contact">מדריך מידות</a></li></ul></div>
+ <div><h4>המותג</h4><ul><li><a href="#about">סיפור המותג</a></li><li><a href="#about">מלאכת התפירה</a></li></ul></div>
+</div>
+<div class="wrap legal"><span>© 2026 פיקוק. כל הזכויות שמורות.</span><span>תצוגה מקדימה, גרסה ראשונה</span></div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="סל הקניות">
+ <header><h3>סל הקניות</h3><button class="icon" id="closeBag" aria-label="סגירה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+ <div class="lines" id="lines"></div>
+ <div class="sum"><div class="row"><span>סה״כ</span><span id="total">0 ₪</span></div><button class="btn solid" style="width:100%" id="checkout">למעבר לתשלום</button><div class="msg" id="coMsg"></div></div>
+</aside>
+
+<script>
+{
+const C={teal:['טורקיז עמוק','#1d5c5e'],char:['פחם','#33393b'],ivory:['שנהב','#e9e3d6'],camel:['קאמל','#b58a5a'],sap:['ספיר','#24396f'],bottle:['ירוק בקבוק','#1f4635'],white:['לבן','#f5f5f2'],sky:['תכלת','#b9ccd9'],gold:['זהב עתיק','#a8854a']};
+const CAT={coat:'מעילים',jacket:"ז'קטים וחליפות",shirt:'חולצות',knit:'סריגים',trousers:'מכנסיים',scarf:'צעיפים'};
+const P=[
+ {id:'p1',n:'מעיל צמר כפול',t:'coat',p:2890,c:['teal','char','camel'],nw:1,d:'מעיל ארוך בגזרה מחויטת מצמר כבשים ממוחזר, עם רכיסה כפולה ובטנה משי.'},
+ {id:'p2',n:"ז'קט מחויט קלאסי",t:'jacket',p:1960,c:['sap','char'],d:"ז'קט בגזרה רכה עם כתפיים טבעיות, דש מחודד וכיסי פתח."},
+ {id:'p3',n:'חולצת כותנה פופלין',t:'shirt',p:490,c:['white','sky'],nw:1,d:'חולצה מכותנה מצרית ארוכת סיב, צווארון מחוזק וכפתורי אם הפנינה.'},
+ {id:'p4',n:'סוודר קשמיר',t:'knit',p:1240,c:['bottle','camel','char'],d:'סריג קשמיר רך בסריגה עדינה, צווארון עגול ושוליים מצולעים.'},
+ {id:'p5',n:'מכנסי צמר מחויטים',t:'trousers',p:890,c:['char','sap'],d:'מכנסיים בגזרה ישרה עם קפל קדמי וחגורה פנימית מתכווננת.'},
+ {id:'p6',n:'צעיף צמר משי',t:'scarf',p:420,c:['teal','gold'],nw:1,d:'צעיף ארוג בתערובת צמר ומשי, בדוגמת נוצה עדינה ופרנזים קשורים ביד.'},
+ {id:'p7',n:'מעיל קאר',t:'coat',p:2450,c:['camel','bottle'],d:'מעיל קצר יותר באורך הירך, מצמר דחוס עם כיסים חתוכים.'},
+ {id:'p8',n:'סריג רכיסה',t:'knit',p:980,c:['sap','ivory'],nw:1,d:'קרדיגן מצמר מרינו עם כפתורי קרן טבעית.'},
+ {id:'p9',n:"ז'קט קורדרוי",t:'jacket',p:1390,c:['bottle','camel'],d:"ז'קט כפרי מקורדרוי רך, בטנה חלקית וכתפיים ללא ריפוד."},
+ {id:'p10',n:'חולצת פלנל',t:'shirt',p:560,c:['teal','char'],d:'חולצת פלנל מוברשת, חמה ונעימה, לשכבות של החורף.'},
+ {id:'p11',n:'מכנסי פלנל',t:'trousers',p:820,c:['char','ivory'],nw:1,d:'מכנסי פלנל צמר בגזרה מתחדדת קלות.'},
+ {id:'p12',n:'צעיף קשמיר',t:'scarf',p:690,c:['sap','ivory'],d:'צעיף קשמיר טהור, רך וקל, בגימור מוברש.'}
+];
+const nis=v=>v.toLocaleString('he-IL')+' ₪';
+const sh=(hex,a)=>{const n=parseInt(hex.slice(1),16),f=x=>Math.max(0,Math.min(255,Math.round(x*a)));return'#'+[n>>16,(n>>8)&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')};
+
+/* garment drawings */
+function garment(t,col){
+ const k=C[col][1],dk=sh(k,.78),lt=sh(k,1.12);
+ const hook='<path d="M100 34 v-10 a9 9 0 1 1 9 -9" fill="none" stroke="#8a8a86" stroke-width="2.4" stroke-linecap="round"/>';
+ const hanger='<path d="M56 54 L100 34 L144 54" fill="none" stroke="#7b5a3a" stroke-width="5" stroke-linecap="round"/>';
+ const shadow='<ellipse cx="100" cy="258" rx="60" ry="5" fill="#000" opacity=".08"/>';
+ let b='';
+ const btn=(y)=>`<circle cx="100" cy="${y}" r="2.6" fill="${sh(k,.55)}"/>`;
+ if(t==='coat'||t==='jacket'){
+  const L=t==='coat'?246:196,S=t==='coat'?206:180;
+  b=`<path d="M68 52 L100 42 L132 52 L152 64 L162 ${S} L146 ${S+2} L140 116 L140 ${L} L60 ${L} L60 116 L54 ${S+2} L38 ${S} L48 64 Z" fill="${k}"/>
+  <path d="M100 42 L132 52 L152 64 L162 ${S} L146 ${S+2} L140 116 L140 ${L} L100 ${L} Z" fill="#000" opacity=".1"/>
+  <path d="M100 42 L86 50 L94 120 L100 132 L106 120 L114 50 Z" fill="${dk}"/>
+  <path d="M86 50 L78 74 L92 80 L94 120 M114 50 L122 74 L108 80 L106 120" fill="none" stroke="${sh(k,.6)}" stroke-width="1.4"/>
+  <path d="M100 132 V${L}" stroke="${sh(k,.6)}" stroke-width="1"/>
+  <path d="M66 ${L-60} h22 M112 ${L-60} h22" stroke="${sh(k,.6)}" stroke-width="1.6"/>
+  <path d="M48 64 L60 116" stroke="${lt}" stroke-width="1.2" opacity=".6"/>
+  ${btn(150)}${btn(176)}${t==='coat'?btn(202):''}`;
+ } else if(t==='shirt'){
+  b=`<path d="M70 52 L100 44 L130 52 L150 64 L160 196 L146 198 L138 112 L138 222 Q100 232 62 222 L62 112 L54 198 L40 196 L50 64 Z" fill="${k}"/>
+  <path d="M100 44 L130 52 L150 64 L160 196 L146 198 L138 112 L138 222 Q120 228 100 229 Z" fill="#000" opacity=".07"/>
+  <path d="M86 48 L100 64 L114 48 L108 44 L100 52 L92 44 Z" fill="${lt}" stroke="${sh(k,.7)}" stroke-width="1"/>
+  <path d="M100 64 V228" stroke="${sh(k,.75)}" stroke-width="1.2"/>
+  ${[90,114,138,162,186,210].map(y=>`<circle cx="100" cy="${y}" r="1.8" fill="${sh(k,.65)}"/>`).join('')}
+  <path d="M146 198 l14 -2 M40 196 l14 2" stroke="${sh(k,.7)}" stroke-width="5"/>`;
+ } else if(t==='knit'){
+  b=`<path d="M70 54 Q100 46 130 54 L154 70 Q162 140 160 200 L144 202 L138 120 L138 218 L62 218 L62 120 L56 202 L40 200 Q38 140 46 70 Z" fill="${k}"/>
+  <path d="M100 50 Q130 54 130 54 L154 70 Q162 140 160 200 L144 202 L138 120 L138 218 L100 218 Z" fill="#000" opacity=".09"/>
+  <path d="M82 52 Q100 66 118 52" fill="none" stroke="${dk}" stroke-width="6"/>
+  ${Array.from({length:9},(_,i)=>`<path d="M${66+i*8.5} 206 V218" stroke="${dk}" stroke-width="1.4"/>`).join('')}
+  <path d="M40 192 l16 2 M144 194 l16 -2" stroke="${dk}" stroke-width="6"/>
+  ${Array.from({length:5},(_,i)=>`<path d="M${74+i*13} 90 v100" stroke="${lt}" stroke-width=".8" opacity=".5"/>`).join('')}`;
+ } else if(t==='trousers'){
+  b=`<path d="M64 56 H136 L142 78 L128 248 L106 248 L100 120 L94 248 L72 248 L58 78 Z" fill="${k}"/>
+  <path d="M100 56 H136 L142 78 L128 248 L106 248 L100 120 Z" fill="#000" opacity=".1"/>
+  <path d="M64 56 H136 V68 H64 Z" fill="${dk}"/>
+  <path d="M82 70 L84 246 M118 70 L116 246" stroke="${lt}" stroke-width="1" opacity=".55"/>
+  <path d="M100 68 V112" stroke="${sh(k,.6)}" stroke-width="1"/>
+  <path d="M62 56 h76" stroke="#8a8a86" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 200 264" aria-hidden="true">${hook}<path d="M66 56 L100 34 L134 56" fill="none" stroke="#8a8a86" stroke-width="2"/>${shadow}${b}</svg>`;
+ } else {
+  const fr=(x,y)=>Array.from({length:7},(_,i)=>`<path d="M${x+i*4} ${y} v12" stroke="${dk}" stroke-width="1.4"/>`).join('');
+  b=`<path d="M74 52 L98 52 L96 236 L72 236 Z" fill="${k}"/>
+  <path d="M102 52 L126 52 L130 206 L106 206 Z" fill="${dk}"/>
+  ${[90,130,170].map(y=>`<path d="M74 ${y} h22" stroke="${lt}" stroke-width="2" opacity=".7"/><path d="M104 ${y-16} h23" stroke="${C.gold[1]}" stroke-width="1.4" opacity=".7"/>`).join('')}
+  ${fr(72,236)}${fr(105,206)}`;
+ }
+ return `<svg viewBox="0 0 200 264" aria-hidden="true">${hook}${shadow}${b}${hanger}</svg>`;
+}
+
+/* peacock feather art */
+function feather(w,h,opts={}){
+ const {x=w*.55,y=h*.42,s=1,rot=-18,op=1}=opts;
+ let barbs='';
+ for(let i=0;i<46;i++){
+  const t=i/45,yy=-150+t*520,len=(1-t)*120+20;
+  barbs+=`<path d="M0 ${yy} q${len*.6} ${-26} ${len} ${-60}" stroke="url(#bg${i%2})" stroke-width="1.1" fill="none" opacity="${.85-t*.5}"/><path d="M0 ${yy} q${-len*.6} ${-26} ${-len} ${-60}" stroke="url(#bg${(i+1)%2})" stroke-width="1.1" fill="none" opacity="${.85-t*.5}"/>`;
+ }
+ return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="bg0" x1="0" x2="1"><stop offset="0" stop-color="#2c8a7c"/><stop offset="1" stop-color="#7fc3a6"/></linearGradient>
+  <linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#1c5e70"/><stop offset="1" stop-color="#4aa39a"/></linearGradient>
+  <radialGradient id="eye" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#0b1a4a"/><stop offset=".45" stop-color="#20409a"/><stop offset=".62" stop-color="#2a8a86"/><stop offset=".78" stop-color="#c2a15f"/><stop offset=".9" stop-color="#4c7d3c"/><stop offset="1" stop-color="#1d5a52" stop-opacity="0"/></radialGradient>
+ </defs>
+ <g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" opacity="${op}">
+  ${barbs}
+  <path d="M0 -200 Q6 120 0 420" stroke="#d8c48e" stroke-width="2.4" fill="none"/>
+  <ellipse cx="0" cy="-150" rx="96" ry="118" fill="url(#eye)"/>
+  <ellipse cx="0" cy="-138" rx="30" ry="40" fill="#0a1640"/>
+  <ellipse cx="-8" cy="-152" rx="7" ry="10" fill="#6fa0d8" opacity=".55"/>
+ </g></svg>`;
+}
+
+/* static content */
+const pill=[
+ ['<path d="M8 32 L32 8 M12 36 L36 12 M4 28 L28 4"/>','בדים נבחרים','צמר, קשמיר, משי וכותנה מבתי אריגה ותיקים, שנבחרים במגע יד.'],
+ ['<circle cx="20" cy="20" r="14"/><path d="M20 6 V34 M6 20 H34"/>','גזרה מדויקת','כל דגם עובר כמה סבבי מדידה עד שהוא יושב בדיוק כמו שצריך.'],
+ ['<path d="M6 20 Q20 4 34 20 Q20 36 6 20 Z"/><circle cx="20" cy="20" r="5"/>','שירות אישי','ייעוץ מידות, פגישת סטיילינג והתאמות תפירה בבוטיק.']
+].map(([i,h,p])=>`<div><svg viewBox="0 0 40 40">${i}</svg><h3>${h}</h3><p>${p}</p></div>`).join('');
+document.getElementById('pillars').innerHTML=pill;
+document.getElementById('pillars2').innerHTML=pill;
+document.getElementById('heroArt').innerHTML=feather(700,700,{x:380,y:300,s:1.05,rot:-22});
+document.getElementById('storyArt').innerHTML=feather(700,500,{x:300,y:260,s:.8,rot:24,op:.9});
+document.getElementById('aboutArt').innerHTML=feather(600,600,{x:330,y:280,s:.85,rot:-10});
+document.getElementById('cats').innerHTML=[['coat','teal','#d7e3e0'],['jacket','sap','#dfe3ec'],['knit','camel','#ece5da']].map(([t,c,bg])=>`<a class="cat" href="#collection-${t}"><div class="pic" style="background:${bg}">${garment(t,c)}</div><span>${CAT[t]}</span></a>`).join('');
+
+const card=p=>`<a class="card" href="#product-${p.id}"><div class="pic">${garment(p.t,p.c[0])}${p.nw?'<span class="tag">חדש</span>':''}</div><h3>${p.n}</h3><div class="price">${nis(p.p)}</div><div class="dots">${p.c.map(c=>`<span class="dot" style="background:${C[c][1]}" title="${C[c][0]}"></span>`).join('')}</div></a>`;
+document.getElementById('featured').innerHTML=['p1','p4','p3','p6'].map(id=>card(P.find(p=>p.id===id))).join('');
+
+/* collection */
+let cat='all',onlyNew=false;
+const chips=document.getElementById('chips'),sort=document.getElementById('sort');
+function renderList(){
+ chips.innerHTML=[['all','הכול'],...Object.entries(CAT)].map(([k,v])=>`<button class="chip${k===cat?' on':''}" data-c="${k}">${v}</button>`).join('');
+ let l=P.filter(p=>(cat==='all'||p.t===cat)&&(!onlyNew||p.nw));
+ if(sort.value==='low')l=[...l].sort((a,b)=>a.p-b.p);
+ if(sort.value==='high')l=[...l].sort((a,b)=>b.p-a.p);
+ document.getElementById('list').innerHTML=l.map(card).join('')||'<p class="empty">אין פריטים בקטגוריה זו כרגע.</p>';
+ document.getElementById('colTitle').textContent=onlyNew?'חדש בפיקוק':cat==='all'?'הקולקציה':CAT[cat];
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;renderList()});
+sort.addEventListener('change',renderList);
+
+/* product */
+let sel={};
+function renderProduct(id){
+ const p=P.find(x=>x.id===id)||P[0];
+ sel={id:p.id,c:p.c[0],s:null};
+ const sizes=p.t==='scarf'?['מידה אחת']:p.t==='trousers'?['44','46','48','50','52','54']:['XS','S','M','L','XL','XXL'];
+ if(sizes.length===1)sel.s=sizes[0];
+ document.getElementById('pd').innerHTML=`<div class="pic" id="pdPic">${garment(p.t,sel.c)}</div>
+ <div>
+  <div class="crumbs"><a href="#collection">הקולקציה</a> / <a href="#collection-${p.t}">${CAT[p.t]}</a></div>
+  <h1>${p.n}</h1>
+  <div class="price">${nis(p.p)}</div>
+  <p class="desc">${p.d}</p>
+  <div class="lbl">צבע: <span id="cName2">${C[sel.c][0]}</span></div>
+  <div class="swatches">${p.c.map(c=>`<button class="sw${c===sel.c?' on':''}" data-c="${c}" style="background:${C[c][1]}" aria-label="${C[c][0]}"></button>`).join('')}</div>
+  <div class="lbl">מידה</div>
+  <div class="sizes">${sizes.map(s=>`<button class="size${s===sel.s?' on':''}" data-s="${s}">${s}</button>`).join('')}</div>
+  <button class="btn solid" id="add">הוספה לסל</button>
+  <div class="msg" id="addMsg" role="status"></div>
+  <details open><summary>פרטים ובד</summary><p>${p.d} תוצרת אירופה. ניקוי יבש בלבד.</p></details>
+  <details><summary>משלוחים והחזרות</summary><p>משלוח חינם בהזמנה מעל 1,000 ₪, עד 3 ימי עסקים. החלפה והחזרה עד 30 יום.</p></details>
+  <details><summary>התאמה אישית</summary><p>ניתן לתאם התאמות תפירה בבוטיק. פנו אלינו דרך עמוד צור קשר.</p></details>
+ </div>`;
+}
+document.getElementById('pd').addEventListener('click',e=>{
+ const sw=e.target.closest('.sw'),sz=e.target.closest('.size');
+ const p=P.find(x=>x.id===sel.id);
+ if(sw){sel.c=sw.dataset.c;document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b===sw));document.getElementById('pdPic').innerHTML=garment(p.t,sel.c);document.getElementById('cName2').textContent=C[sel.c][0]}
+ if(sz){sel.s=sz.dataset.s;document.querySelectorAll('.size').forEach(b=>b.classList.toggle('on',b===sz))}
+ if(e.target.id==='add'){
+  const m=document.getElementById('addMsg');
+  if(!sel.s){m.textContent='נא לבחור מידה';return}
+  const ex=bag.find(l=>l.id===sel.id&&l.c===sel.c&&l.s===sel.s);
+  ex?ex.q++:bag.push({...sel,q:1});saveBag();m.textContent='הפריט נוסף לסל';openBag(true);
+ }
+});
+
+/* bag */
+let bag=[];
+try{bag=JSON.parse(localStorage.getItem('peacock-bag')||'[]')}catch(e){bag=[]}
+function saveBag(){try{localStorage.setItem('peacock-bag',JSON.stringify(bag))}catch(e){}renderBag()}
+function renderBag(){
+ document.getElementById('count').textContent=bag.reduce((a,l)=>a+l.q,0);
+ document.getElementById('lines').innerHTML=bag.length?bag.map((l,i)=>{const p=P.find(x=>x.id===l.id);return `<div class="line"><div class="pic">${garment(p.t,l.c)}</div><div><div>${p.n}</div><small>${C[l.c][0]} · ${l.s} · כמות ${l.q}</small><button class="rm" data-i="${i}">הסרה</button></div><div>${nis(p.p*l.q)}</div></div>`}).join(''):'<p class="empty">הסל ריק כרגע.</p>';
+ document.getElementById('total').textContent=nis(bag.reduce((a,l)=>a+P.find(x=>x.id===l.id).p*l.q,0));
+}
+function openBag(o){document.body.classList.toggle('cart',o)}
+document.getElementById('lines').addEventListener('click',e=>{const r=e.target.closest('.rm');if(r){bag.splice(+r.dataset.i,1);saveBag()}});
+document.getElementById('bagBtn').onclick=()=>openBag(true);
+document.getElementById('closeBag').onclick=()=>openBag(false);
+document.getElementById('scrim').onclick=()=>openBag(false);
+document.getElementById('checkout').onclick=()=>{document.getElementById('coMsg').textContent='זו תצוגה מקדימה. מערכת התשלום תחובר בשלב הבא.'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openBag(false)});
+
+/* forms */
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const ok=['cName','cMail','cMsg'].every(i=>document.getElementById(i).value.trim());document.getElementById('formMsg').textContent=ok?'זו תצוגה מקדימה: ההודעה לא נשלחה. הטופס יחובר לתיבת הדואר של המותג בהמשך.':'נא למלא שם, דוא"ל והודעה.'});
+document.getElementById('news').addEventListener('submit',e=>{e.preventDefault();document.getElementById('newsMsg').textContent='תצוגה מקדימה: ההרשמה תחובר למערכת הדיוור בהמשך.'});
+document.getElementById('menuBtn').onclick=()=>document.getElementById('nav').classList.toggle('open');
+
+/* router */
+function route(){
+ const h=location.hash.slice(1)||'home';
+ let v=h;
+ if(h.startsWith('product-')){v='product';renderProduct(h.slice(8))}
+ else if(h==='new'||h.startsWith('collection')){v='collection';onlyNew=h==='new';cat=h.startsWith('collection-')&&CAT[h.slice(11)]?h.slice(11):'all';renderList()}
+ if(!document.getElementById('v-'+v))v='home';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('nav.main a').forEach(a=>a.classList.toggle('on',a.dataset.r===(h==='new'?'new':v)));
+ document.getElementById('nav').classList.remove('open');
+ openBag(false);
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+renderBag();route();
+}
+</script>
+</body>
+</html>
