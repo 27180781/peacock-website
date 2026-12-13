@@ -44,6 +44,8 @@ label.f>span{display:block;margin-bottom:4px}
 .tag.off{background:#f3dcd6;color:var(--red)}.tag.new{background:#e1f2ec;color:var(--ok)}.tag.low{background:#fbefd5;color:#8a5a00}
 .stock td,.stock th{text-align:center;padding:6px}.stock input{width:70px;text-align:center}
 .stock input.zero{background:#fbeae6}
+.stock td.na{background:#f1efea}
+.lnk{background:none;border:0;padding:2px 0;color:var(--mute);font-size:12px;text-decoration:underline;cursor:pointer}
 .imgs{display:flex;flex-wrap:wrap;gap:12px}
 .imgs figure{margin:0;width:140px;border:1px solid var(--line);background:#fff}
 .imgs img{width:140px;height:175px;object-fit:cover;display:block}
@@ -163,11 +165,13 @@ function renderEditor(){
   <label class="f"><span>מידות למוצר הזה, מופרדות בפסיק. השאירו ריק כדי להשתמש במידות של הקטגוריה (${esc((D.sizes[p.type]||[]).join(", "))})</span>
   <input type="text" dir="ltr" id="sizes" value="${esc((p.sizes||[]).join(", "))}"></label></div>
 
-  <div class="card"><h2 style="margin-top:0">מלאי</h2>
+  <div class="card"><h2 style="margin-top:0">מלאי ומידות לפי צבע</h2>
   <label class="chk"><input type="checkbox" data-k="trackStock" ${p.trackStock?"checked":""}> לנהל מלאי למוצר הזה (בלי סימון: אין הגבלת כמות)</label>
-  ${p.trackStock?(p.colors.length?`<div style="overflow-x:auto;margin-top:12px"><table class="stock"><thead><tr><th>צבע \\ מידה</th>${sizes.map(s=>`<th>${esc(s==="one"?"מידה אחת":s)}</th>`).join("")}</tr></thead><tbody>
-  ${p.colors.map(c=>`<tr><th><span class="sw" style="background:${D.colors[c]?.hex}"></span> ${esc(D.colors[c]?.name.he||c)}</th>${sizes.map(s=>{const v=Number(p.stock?.[c+"|"+s]||0);return `<td><input type="number" min="0" class="st ${v?"":"zero"}" data-cs="${esc(c+"|"+s)}" value="${v}"></td>`}).join("")}</tr>`).join("")}
-  </tbody></table></div><p class="muted">המלאי יורד אוטומטית בכל הזמנה ששולמה. מידה שהמלאי שלה 0 מופיעה באתר כ"אזלה".</p>`:`<p class="muted">בחרו צבעים כדי לראות את טבלת המלאי.</p>`):""}
+  ${p.colors.length?`<div style="overflow-x:auto;margin-top:12px"><table class="stock"><thead><tr><th>צבע \\ מידה</th>${sizes.map(s=>`<th>${esc(s==="one"?"מידה אחת":s)}</th>`).join("")}</tr></thead><tbody>
+  ${p.colors.map(c=>`<tr><th><span class="sw" style="background:${D.colors[c]?.hex}"></span> ${esc(D.colors[c]?.name.he||c)}</th>${sizes.map(s=>{const k=c+"|"+s;if((p.na||[]).includes(k))return `<td class="na"><span class="muted">לא קיים</span><br><button type="button" class="lnk natog" data-cs="${esc(k)}">החזרה</button></td>`;
+    if(!p.trackStock)return `<td><span class="muted">קיים</span><br><button type="button" class="lnk natog" data-cs="${esc(k)}">לא קיים</button></td>`;
+    const v=Number(p.stock?.[k]||0);return `<td><input type="number" min="0" class="st ${v?"":"zero"}" data-cs="${esc(k)}" value="${v}"><br><button type="button" class="lnk natog" data-cs="${esc(k)}">לא קיים</button></td>`}).join("")}</tr>`).join("")}
+  </tbody></table></div><p class="muted">המלאי יורד אוטומטית בכל הזמנה ששולמה. מידה שהמלאי שלה 0 מופיעה באתר מחוקה כ"אזלה". אם הצבע לא מיוצר בכלל במידה מסוימת, לחצו "לא קיים", והמידה לא תופיע באתר בצבע הזה.</p>`:`<p class="muted">בחרו צבעים כדי לראות את הטבלה.</p>`}
   </div>
 
   <div class="card"><h2 style="margin-top:0">תמונות</h2>
@@ -192,6 +196,7 @@ function renderEditor(){
   $$(".col,[data-k=type],[data-k=trackStock]").forEach(el=>el.onchange=()=>{sync();renderEditor()});
   $("#sizes").onchange=()=>{sync();renderEditor()};
   $$(".st").forEach(el=>el.oninput=()=>el.classList.toggle("zero",!Number(el.value)));
+  $$(".natog").forEach(b=>b.onclick=()=>{sync();const k=b.dataset.cs,na=new Set(p.na||[]);na.has(k)?na.delete(k):na.add(k);p.na=[...na];renderEditor()});
   $$(".imdel").forEach(b=>b.onclick=()=>{sync();p.images.splice(b.dataset.i,1);renderEditor()});
   $$(".imup").forEach(b=>b.onclick=()=>{sync();const i=+b.dataset.i;[p.images[i-1],p.images[i]]=[p.images[i],p.images[i-1]];renderEditor()});
   $("#up").onchange=async e=>{sync();const files=[...e.target.files];$("#upm").textContent="מעלה...";

@@ -48,7 +48,7 @@ function priceOrder(items) {
     const p = store.product(String(it?.id));
     const q = Number(it?.q);
     const c = String(it?.c ?? ""), s = String(it?.s ?? "") === "מידה אחת" ? "one" : String(it?.s ?? "");
-    if (!p || p.active === false || !p.colors.includes(c) || !store.sizesOf(p).includes(s) || !Number.isInteger(q) || q < 1 || q > 10)
+    if (!p || p.active === false || !p.colors.includes(c) || !store.sizesOf(p).includes(s) || !store.offered(p, c, s) || !Number.isInteger(q) || q < 1 || q > 10)
       throw new HttpError(422, "bad_items");
     const k = `${p.id}|${c}|${s}`; want.set(k, (want.get(k) || 0) + q);
     if (want.get(k) > store.stockOf(p, c, s)) throw new HttpError(409, "out_of_stock");
