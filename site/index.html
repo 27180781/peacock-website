@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>אתר פיקוק</title>
-<meta name="claude:search" content="אתר אופנה יוקרתי בעברית למותג בגדים בשם פיקוק, עם עמוד בית, קולקציה עם סינון, עמוד מוצר, סיפור המותג וצור קשר. עיצוב בגווני טורקיז עמוק של נוצת טווס, לבן וזהב, עם איורי בגדים על קולבים. דומה לאתרי בתי אופנה בינלאומיים עם סל קניות צדדי.">
+<meta name="claude:search" content="אתר אופנה יוקרתי בעברית למותג בגדים בשם פיקוק, עם עמוד בית, קולקציה עם סינון, עמוד מוצר, סיפור המותג וצור קשר. עיצוב בכחול-ירקרק כהה, שמנת וזהב סביב סמל רוזטה של נוצות טווס, עם איורי בגדים על קולבים. דומה לאתרי בתי אופנה בינלאומיים עם סל קניות צדדי.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Assistant:wght@300;400;600&family=Bodoni+Moda:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Assistant:wght@300;400;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0a1517);--ink:light-dark(#121a1b,#eef2f1);--mute:light-dark(#5c6869,#9fb0b0);
---deep:#0d3b3f;--deep2:#0a2e31;--teal:#1f6f6b;--gold:#c2a15f;--sap:#23408e;
---line:light-dark(#e3e7e6,#1f3033);--soft:light-dark(#f4f6f5,#0f1f22)}
+--bg:light-dark(#fbf8f2,#071f27);--ink:light-dark(#0b2f3a,#f4eee2);--mute:light-dark(#4f6670,#a9bcc0);
+--deep:#0b2f3a;--deep2:#082530;--cream:#f4eee2;--teal:#1d8f8a;--blue:#4c8df6;--turq:#2cd3b0;--cyan:#22b8d1;--gold:#d9a93f;
+--line:light-dark(#e4ddcf,#173f4b);--soft:light-dark(#f4eee2,#0c2933)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px}
@@ -25,19 +25,20 @@ img,svg{max-width:100%;display:block}
 .wrap{max-width:1240px;margin-inline:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 30px;border:1px solid currentColor;background:none;cursor:pointer;letter-spacing:.04em;transition:background .25s,color .25s}
 .btn.solid{background:var(--deep);border-color:var(--deep);color:#fff}
-.btn.solid:hover{background:var(--teal);border-color:var(--teal)}
-.btn.light{color:#fff}.btn.light:hover{background:#fff;color:var(--deep)}
+.btn.solid:hover{background:#0f4150;border-color:var(--turq)}
+.btn.light{color:var(--cream);border-color:var(--gold)}.btn.light:hover{background:var(--gold);color:var(--deep)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
 /* header */
-.bar{background:var(--deep2);color:#d9e6e3;text-align:center;font-size:14px;padding:8px 16px}
+.bar{background:var(--deep2);color:var(--cream);text-align:center;font-size:14px;padding:8px 16px}
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px max(5vw,16px);max-width:none}
 nav.main{display:flex;gap:28px;flex-wrap:wrap;font-size:16px}
 nav.main a{padding-block:10px;border-bottom:1px solid transparent}
 nav.main a.on,nav.main a:hover{border-color:var(--gold)}
 .logo{text-align:center;line-height:1}
-.logo b{display:block;font:500 clamp(22px,2.6vw,30px) "Bodoni Moda",Didot,serif;letter-spacing:.32em;margin-inline-end:-.32em}
+.logo{display:flex;align-items:center;gap:12px;direction:ltr}.logo .ros{width:40px;height:40px;flex:none}.logo .wm{text-align:center}
+.logo b{display:block;font:500 clamp(20px,2.4vw,28px) "Cormorant Garamond",Garamond,serif;letter-spacing:.34em;margin-inline-end:-.34em}
 .logo small{font:300 13px "Frank Ruhl Libre",serif;letter-spacing:.2em;color:var(--mute)}
 .tools{display:flex;justify-content:flex-end;gap:6px}
 .icon{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;cursor:pointer;position:relative}
@@ -48,12 +49,12 @@ nav.main a.on,nav.main a:hover{border-color:var(--gold)}
  nav.main.open{display:flex;flex-direction:column;position:absolute;top:100%;inset-inline:0;background:var(--bg);padding:12px max(5vw,16px) 20px;border-bottom:1px solid var(--line);gap:4px}}
 
 /* hero */
-.hero{background:radial-gradient(120% 90% at 20% 40%,#14545a 0%,var(--deep) 45%,var(--deep2) 100%);color:#f3f6f4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:min(82vh,760px);overflow:hidden}
+.hero{background:radial-gradient(90% 90% at 25% 50%,#0f3f4d 0%,var(--deep) 55%,var(--deep2) 100%);color:var(--cream);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:min(82vh,760px);overflow:hidden}
 .hero .copy{align-self:center;padding:clamp(40px,6vw,90px) max(5vw,16px);max-width:620px}
 .hero p{font-size:19px;color:#cfe0dc;max-width:46ch;margin:22px 0 34px}
 .hero .kicker{color:var(--gold);font-size:16px;margin-bottom:18px}
 .hero .art{position:relative}
-.hero .art svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .art svg{position:absolute;inset:6%;width:88%;height:88%}
 @media(max-width:860px){.hero{grid-template-columns:1fr;min-height:0}.hero .art{height:56vw;min-height:280px;order:-1}}
 
 /* tiles */
@@ -86,6 +87,7 @@ nav.main a.on,nav.main a:hover{border-color:var(--gold)}
 .story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--soft)}
 .story .art{background:var(--deep);min-height:440px;position:relative;overflow:hidden}
 .story .art svg{position:absolute;inset:0;width:100%;height:100%}
+.tile{position:absolute;inset:0}
 .story .copy{padding:clamp(40px,6vw,96px) max(5vw,16px);align-self:center;max-width:640px}
 .story p{color:var(--mute);font-size:18px}
 @media(max-width:860px){.story{grid-template-columns:1fr}.story .art{min-height:300px}}
@@ -141,7 +143,7 @@ textarea{min-height:130px;resize:vertical}
 .info dt{color:var(--mute)}.info dd{margin:0}
 
 /* footer */
-footer{background:var(--deep2);color:#cfe0dc}
+footer{background:var(--deep);color:#c9d6d6}
 footer .wrap{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:32px}
 footer h4{font:400 18px "Frank Ruhl Libre",serif;color:#fff;margin:0 0 14px}
 footer ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -182,7 +184,7 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
     <a href="#contact" data-r="contact">צור קשר</a>
    </nav>
   </div>
-  <a class="logo" href="#home" aria-label="פיקוק, עמוד הבית"><b>PEACOCK</b><small>פיקוק</small></a>
+  <a class="logo" href="#home" aria-label="פיקוק, עמוד הבית"><span class="ros" data-ros></span><span class="wm"><b>PEACOCK</b><small>פיקוק</small></span></a>
   <div class="tools">
    <a class="icon" href="#collection" aria-label="חיפוש"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></a>
    <button class="icon" id="bagBtn" aria-label="סל הקניות"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="count">0</span></button>
@@ -197,7 +199,7 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
   <div class="copy">
    <div class="kicker">קולקציית חורף 2026</div>
    <h1>צבעים עמוקים,<br>גזרות מדויקות</h1>
-   <p>בגדים שנתפרים בסבלנות מבדים נבחרים, בגוונים שנלקחו מנוצת הטווס: טורקיז לילי, ספיר וזהב שקט.</p>
+   <p>בגדים שנתפרים בסבלנות מבדים נבחרים, בגוונים שנלקחו מנוצת הטווס: כחול לילה, טורקיז וזהב.</p>
    <a class="btn light" href="#collection">לגלות את הקולקציה</a>
   </div>
   <div class="art" id="heroArt"></div>
@@ -291,7 +293,7 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 
 <footer class="band"><div class="wrap">
  <div>
-  <div class="logo" style="text-align:start"><b style="color:#fff">PEACOCK</b><small style="color:#9fbcb8">פיקוק</small></div>
+  <div class="logo" style="justify-content:flex-end"><span class="ros" data-ros></span><span class="wm"><b style="color:var(--cream)">PEACOCK</b><small style="color:#9fbcb8">פיקוק</small></span></div>
   <p style="max-width:36ch">הצטרפו לרשימת הדיוור וקבלו גישה מוקדמת לקולקציות חדשות.</p>
   <form class="news" id="news"><input id="newsMail" type="email" placeholder='כתובת דוא"ל' aria-label='כתובת דוא"ל'><button class="btn" type="submit">הרשמה</button></form>
   <div class="msg" id="newsMsg" style="color:var(--gold)" role="status"></div>
@@ -300,7 +302,7 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
  <div><h4>שירות</h4><ul><li><a href="#contact">צור קשר</a></li><li><a href="#contact">משלוחים והחזרות</a></li><li><a href="#contact">מדריך מידות</a></li></ul></div>
  <div><h4>המותג</h4><ul><li><a href="#about">סיפור המותג</a></li><li><a href="#about">מלאכת התפירה</a></li></ul></div>
 </div>
-<div class="wrap legal"><span>© 2026 פיקוק. כל הזכויות שמורות.</span><span>תצוגה מקדימה, גרסה ראשונה</span></div>
+<div class="wrap legal"><span>© 2026 פיקוק. כל הזכויות שמורות.</span><span>גרסה 2 · זהות המותג · 13.12.2026</span></div>
 </footer>
 
 <div class="scrim" id="scrim"></div>
@@ -312,7 +314,7 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 
 <script>
 {
-const C={teal:['טורקיז עמוק','#1d5c5e'],char:['פחם','#33393b'],ivory:['שנהב','#e9e3d6'],camel:['קאמל','#b58a5a'],sap:['ספיר','#24396f'],bottle:['ירוק בקבוק','#1f4635'],white:['לבן','#f5f5f2'],sky:['תכלת','#b9ccd9'],gold:['זהב עתיק','#a8854a']};
+const C={teal:['טורקיז עמוק','#145a63'],char:['פחם','#33393b'],ivory:['שנהב','#e9e3d6'],camel:['קאמל','#b58a5a'],sap:['ספיר','#24396f'],bottle:['ירוק בקבוק','#1f4635'],white:['לבן','#f5f5f2'],sky:['תכלת','#b9ccd9'],gold:['זהב עתיק','#a8854a']};
 const CAT={coat:'מעילים',jacket:"ז'קטים וחליפות",shirt:'חולצות',knit:'סריגים',trousers:'מכנסיים',scarf:'צעיפים'};
 const P=[
  {id:'p1',n:'מעיל צמר כפול',t:'coat',p:2890,c:['teal','char','camel'],nw:1,d:'מעיל ארוך בגזרה מחויטת מצמר כבשים ממוחזר, עם רכיסה כפולה ובטנה משי.'},
@@ -381,27 +383,22 @@ function garment(t,col){
  return `<svg viewBox="0 0 200 264" aria-hidden="true">${hook}${shadow}${b}${hanger}</svg>`;
 }
 
-/* peacock feather art */
-function feather(w,h,opts={}){
- const {x=w*.55,y=h*.42,s=1,rot=-18,op=1}=opts;
- let barbs='';
- for(let i=0;i<46;i++){
-  const t=i/45,yy=-150+t*520,len=(1-t)*120+20;
-  barbs+=`<path d="M0 ${yy} q${len*.6} ${-26} ${len} ${-60}" stroke="url(#bg${i%2})" stroke-width="1.1" fill="none" opacity="${.85-t*.5}"/><path d="M0 ${yy} q${-len*.6} ${-26} ${-len} ${-60}" stroke="url(#bg${(i+1)%2})" stroke-width="1.1" fill="none" opacity="${.85-t*.5}"/>`;
- }
- return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <defs>
-  <linearGradient id="bg0" x1="0" x2="1"><stop offset="0" stop-color="#2c8a7c"/><stop offset="1" stop-color="#7fc3a6"/></linearGradient>
-  <linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#1c5e70"/><stop offset="1" stop-color="#4aa39a"/></linearGradient>
-  <radialGradient id="eye" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#0b1a4a"/><stop offset=".45" stop-color="#20409a"/><stop offset=".62" stop-color="#2a8a86"/><stop offset=".78" stop-color="#c2a15f"/><stop offset=".9" stop-color="#4c7d3c"/><stop offset="1" stop-color="#1d5a52" stop-opacity="0"/></radialGradient>
- </defs>
- <g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" opacity="${op}">
-  ${barbs}
-  <path d="M0 -200 Q6 120 0 420" stroke="#d8c48e" stroke-width="2.4" fill="none"/>
-  <ellipse cx="0" cy="-150" rx="96" ry="118" fill="url(#eye)"/>
-  <ellipse cx="0" cy="-138" rx="30" ry="40" fill="#0a1640"/>
-  <ellipse cx="-8" cy="-152" rx="7" ry="10" fill="#6fa0d8" opacity=".55"/>
- </g></svg>`;
+/* brand rosette */
+let rid=0;
+function rosette(o={}){
+ const {glow=true,dots=true,sw=5,op=1}=o,id='r'+(rid++);
+ const G=[['#2cd3b0','#4c8df6'],['#4c8df6','#22b8d1'],['#22b8d1','#2cd3b0']];
+ const D=['#4c8df6','#22b8d1','#2cd3b0'];
+ const drop='M0 -34 C6 -60 22 -88 22 -112 A22 22 0 1 0 -22 -112 C-22 -88 -6 -60 0 -34 Z';
+ const defs=G.map((g,i)=>`<linearGradient id="${id}g${i}" gradientUnits="userSpaceOnUse" x1="0" y1="-34" x2="0" y2="-134"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient>`).join('');
+ const ring=Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30})"><path d="${drop}" fill="none" stroke="url(#${id}g${i%3})" stroke-width="${sw}" stroke-linejoin="round"/>${dots?`<circle cy="-112" r="8" fill="${D[i%3]}"/>`:''}</g>`).join('');
+ return `<svg viewBox="-150 -150 300 300" aria-hidden="true" opacity="${op}"><defs>${defs}${glow?`<filter id="${id}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>`:''}</defs>
+ ${glow?`<g filter="url(#${id}f)" opacity=".55">${ring}</g>`:''}<g>${ring}</g><circle r="14" fill="#d9a93f"/>${glow?`<circle r="24" fill="#d9a93f" opacity=".18"/>`:''}</svg>`;
+}
+function pattern(w,h,step,op){
+ let g='';const one=rosette({glow:false,sw:4});
+ for(let y=0,r=0;y<h+step;y+=step*.87,r++)for(let x=(r%2)*step/2;x<w+step;x+=step)g+=`<svg x="${x-step*.4}" y="${y-step*.4}" width="${step*.8}" height="${step*.8}" viewBox="-150 -150 300 300">${one.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
+ return `<svg class="tile" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" opacity="${op}">${g}</svg>`;
 }
 
 /* static content */
@@ -412,9 +409,10 @@ const pill=[
 ].map(([i,h,p])=>`<div><svg viewBox="0 0 40 40">${i}</svg><h3>${h}</h3><p>${p}</p></div>`).join('');
 document.getElementById('pillars').innerHTML=pill;
 document.getElementById('pillars2').innerHTML=pill;
-document.getElementById('heroArt').innerHTML=feather(700,700,{x:380,y:300,s:1.05,rot:-22});
-document.getElementById('storyArt').innerHTML=feather(700,500,{x:300,y:260,s:.8,rot:24,op:.9});
-document.getElementById('aboutArt').innerHTML=feather(600,600,{x:330,y:280,s:.85,rot:-10});
+document.getElementById('heroArt').innerHTML=rosette();
+document.getElementById('storyArt').innerHTML=pattern(700,500,170,.35)+`<div style="position:absolute;inset:18%;display:grid;place-items:center">${rosette()}</div>`;
+document.getElementById('aboutArt').innerHTML=pattern(600,600,150,.5);
+document.querySelectorAll('[data-ros]').forEach(e=>e.innerHTML=rosette({glow:false,sw:9,dots:true}));
 document.getElementById('cats').innerHTML=[['coat','teal','#d7e3e0'],['jacket','sap','#dfe3ec'],['knit','camel','#ece5da']].map(([t,c,bg])=>`<a class="cat" href="#collection-${t}"><div class="pic" style="background:${bg}">${garment(t,c)}</div><span>${CAT[t]}</span></a>`).join('');
 
 const card=p=>`<a class="card" href="#product-${p.id}"><div class="pic">${garment(p.t,p.c[0])}${p.nw?'<span class="tag">חדש</span>':''}</div><h3>${p.n}</h3><div class="price">${nis(p.p)}</div><div class="dots">${p.c.map(c=>`<span class="dot" style="background:${C[c][1]}" title="${C[c][0]}"></span>`).join('')}</div></a>`;
