@@ -36,12 +36,18 @@ before(async () => {
     RETZEF_API_BASE: `http://127.0.0.1:${rp}`, RETZEF_API_KEY: "iek_test", RETZEF_BUSINESS_ID: "biz-1",
     RETZEF_PAY_LINK_ID: "link-1", RETZEF_PAY_LINK_SLUG: "peacock", RETZEF_WEBHOOK_SECRET: SECRET,
     MAILER_API_BASE: `http://127.0.0.1:${mp}`, MAILER_API_KEY: "mk_test_x", MAIL_FROM: "orders@peacock.example",
+    DATABASE_URL: process.env.TEST_DATABASE_URL || "", ADMIN_PASSWORD: "test-pass-123",
     OWNER_EMAIL: "owner@peacock.example", SHIPPING_FEE_AGOROT: "3500", FREE_SHIPPING_OVER_AGOROT: "100000",
   });
+  if (process.env.TEST_DATABASE_URL) { // start from an empty database
+    const { default: pg } = await import("pg");
+    const c = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL }); await c.connect();
+    await c.query("DROP TABLE IF EXISTS pk_settings, pk_products, pk_orders, pk_uploads"); await c.end();
+  }
   mod = await import("../server.mjs");
   base = `http://127.0.0.1:${await listen(mod.server)}`;
 });
-after(() => { mod.server.close(); fakeRetzef.close(); fakeMail.close(); });
+after(async () => { await mod.store.close(); mod.server.close(); fakeRetzef.close(); fakeMail.close(); });
 
 const post = (path, data, headers = {}) => fetch(base + path, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: typeof data === "string" ? data : JSON.stringify(data) });
 const customer = { name: "ישראל ישראלי", email: "buyer@example.com", phone: "050-1234567", address: "הרצל 1", city: "תל אביב" };
@@ -158,4 +164,112 @@ test("serves the site and the shared catalog", async () => {
   assert.match(await (await fetch(base + "/catalog.js")).text(), /PEACOCK_CATALOG/);
   assert.equal((await fetch(base + "/../server/server.mjs")).status, 200); // falls back to index, never leaks server files
   assert.doesNotMatch(await (await fetch(base + "/%2e%2e/server/server.mjs")).text(), /createServer/);
+});
+
+// ---------- admin and stock ----------
+const A = { "x-requested-with": "peacock-admin" };
+async function login() {
+  const r = await post("/api/admin/login", { password: "test-pass-123" }, A);
+  assert.equal(r.status, 200);
+  return r.headers.get("set-cookie").split(";")[0];
+}
+const adm = (method, path, cookie, data) => fetch(base + "/api/admin/" + path, {
+  method, headers: { "content-type": "application/json", ...A, cookie }, body: data === undefined ? undefined : JSON.stringify(data) });
+
+test("admin requires a password, the admin header and a valid session", async () => {
+  assert.equal((await post("/api/admin/login", { password: "wrong" }, A)).status, 401);
+  assert.equal((await post("/api/admin/login", { password: "test-pass-123" })).status, 403);
+  assert.equal((await fetch(base + "/api/admin/data")).status, 401);
+  assert.equal((await adm("GET", "data", "pk_admin=9999999999.forged")).status, 401);
+  const cookie = await login();
+  const r = await adm("GET", "data", cookie);
+  assert.equal(r.status, 200);
+  const d = await r.json();
+  assert.equal(d.persistent, !!process.env.TEST_DATABASE_URL);
+  assert.ok(d.products.length >= 12);
+});
+
+test("admin edits flow to the public catalog and checkout, and stock blocks overselling", async () => {
+  const cookie = await login();
+  const d = await (await adm("GET", "data", cookie)).json();
+  const p3 = d.products.find((p) => p.id === "p3");
+  const edited = { ...p3, price: 50000, trackStock: true, stock: { ...p3.stock, "white|M": 1, "sky|S": 5 }, name: { en: "Oxford Shirt", he: "חולצת אוקספורד" } };
+  const r = await adm("PUT", "products/p3", cookie, edited);
+  assert.equal(r.status, 200, await r.clone().text());
+  const cat = await (await fetch(base + "/catalog.js")).text();
+  const C = JSON.parse(cat.replace(/^window\.PEACOCK_CATALOG=/, "").replace(/;$/, ""));
+  const pub = C.products.find((p) => p.id === "p3");
+  assert.equal(pub.price, 50000);
+  assert.ok(pub.oos.includes("white|L"));
+  assert.ok(!pub.oos.includes("white|M"));
+  assert.equal(pub.stock, undefined);
+  // two of a size with one left is refused; one is fine
+  assert.equal((await post("/api/checkout", { items: [{ id: "p3", c: "white", s: "M", q: 2 }], customer })).status, 409);
+  assert.equal((await post("/api/checkout", { items: [{ id: "p3", c: "white", s: "L", q: 1 }], customer })).status, 409);
+  const ok = await post("/api/checkout", { items: [{ id: "p3", c: "white", s: "M", q: 1 }], customer });
+  assert.equal(ok.status, 201);
+  assert.equal((await ok.json()).total, 50000 + 3500);
+  // bad input is refused
+  assert.equal((await adm("PUT", "products/p3", cookie, { ...edited, price: -5 })).status, 422);
+  assert.equal((await adm("PUT", "products/p3", cookie, { ...edited, colors: ["nope"] })).status, 422);
+});
+
+test("a paid order is recorded once and takes the items out of stock", async () => {
+  const cookie = await login();
+  const id = "msg_" + "g".repeat(32);
+  const [raw, h] = signed(paidEvent("PC-66666666 | p3/sky/S*2;ship=0;lang=he", 100000, id));
+  assert.equal((await post("/api/webhooks/retzef", raw, h)).status, 200);
+  const [raw2, h2] = signed(paidEvent("PC-66666666 | p3/sky/S*2;ship=0;lang=he", 100000, id));
+  await post("/api/webhooks/retzef", raw2, h2);
+  const d = await (await adm("GET", "data", cookie)).json();
+  assert.equal(d.products.find((p) => p.id === "p3").stock["sky|S"], 3);
+  const orders = d.orders.filter((o) => o.ref === "PC-66666666");
+  assert.equal(orders.length, 1);
+  assert.equal(orders[0].customer.email, customer.email);
+  const s = await adm("PATCH", "orders/PC-66666666", cookie, { status: "shipped" });
+  assert.equal((await s.json()).status, "shipped");
+});
+
+test("hidden products disappear from the site and cannot be bought; colors in use cannot be removed", async () => {
+  const cookie = await login();
+  const d = await (await adm("GET", "data", cookie)).json();
+  const p1 = d.products.find((p) => p.id === "p1");
+  assert.equal((await adm("PUT", "products/p1", cookie, { ...p1, active: false })).status, 200);
+  const cat = await (await fetch(base + "/catalog.js")).text();
+  assert.ok(!cat.includes('"id":"p1"'));
+  assert.equal((await post("/api/checkout", { items: [{ id: "p1", c: p1.colors[0], s: "M", q: 1 }], customer })).status, 422);
+  const colors = { ...d.colors }; delete colors[p1.colors[0]];
+  assert.equal((await adm("PUT", "colors", cookie, { colors })).status, 422);
+  const created = await adm("POST", "products", cookie, { id: "p99", name: { en: "Test", he: "בדיקה" }, type: "scarf", price: 12000, colors: ["gold"] });
+  assert.equal(created.status, 201, await created.clone().text());
+  assert.equal((await adm("POST", "products", cookie, { id: "p99", name: { en: "T", he: "ב" }, type: "scarf", price: 12000, colors: ["gold"] })).status, 422);
+  assert.equal((await adm("DELETE", "products/p99", cookie)).status, 200);
+});
+
+test("image upload accepts only images and serves them back", async () => {
+  const cookie = await login();
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  const bad = await fetch(base + "/api/admin/upload", { method: "POST", headers: { ...A, cookie, "content-type": "text/html" }, body: "<script>" });
+  assert.equal(bad.status, 415);
+  const r = await fetch(base + "/api/admin/upload", { method: "POST", headers: { ...A, cookie, "content-type": "image/png" }, body: png });
+  assert.equal(r.status, 201);
+  const { url } = await r.json();
+  const g = await fetch(base + url);
+  assert.equal(g.headers.get("content-type"), "image/png");
+  assert.equal(Buffer.compare(Buffer.from(await g.arrayBuffer()), png), 0);
+  assert.equal((await fetch(base + "/uploads/..%2Fstore.json")).status, 404);
+});
+
+test("everything survives a restart: a second store on the same database sees the changes", { skip: !process.env.TEST_DATABASE_URL }, async () => {
+  const { createStore } = await import("../store.mjs");
+  const s2 = await createStore({ databaseUrl: process.env.TEST_DATABASE_URL, seedFile: new URL("../../site/catalog.js", import.meta.url).pathname });
+  try {
+    const p3 = s2.product("p3");
+    assert.equal(p3.price, 50000);
+    assert.equal(p3.stock["sky|S"], 3);
+    assert.equal(s2.product("p1").active, false);
+    assert.equal(s2.data.orders.find((o) => o.ref === "PC-66666666").status, "shipped");
+    const up = s2.data.products.length && await s2.getUpload("missing.png");
+    assert.equal(up, null);
+  } finally { await s2.close(); }
 });

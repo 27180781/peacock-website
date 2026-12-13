@@ -1,0 +1,263 @@
+// Catalog, stock, orders and product images, kept in PostgreSQL (DATABASE_URL).
+// Reads come from an in-memory copy (one app instance); every change is written to the database first,
+// then applied in memory. Without DATABASE_URL the store runs in memory only and says so (admin shows a warning).
+import { readFileSync } from "node:fs";
+import pg from "pg";
+
+export const SHAPES = ["coat", "jacket", "shirt", "knit", "trousers", "scarf"];
+const KEY_RE = /^[a-z0-9][a-z0-9_-]{0,29}$/;
+const MAX_ORDERS_IN_MEMORY = 5000;
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS pk_settings (key text PRIMARY KEY, value jsonb NOT NULL);
+CREATE TABLE IF NOT EXISTS pk_products (id text PRIMARY KEY, pos int NOT NULL, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS pk_orders (event_id text PRIMARY KEY, ref text NOT NULL, at timestamptz NOT NULL, status text NOT NULL, data jsonb NOT NULL);
+CREATE INDEX IF NOT EXISTS pk_orders_at ON pk_orders (at DESC);
+CREATE INDEX IF NOT EXISTS pk_orders_ref ON pk_orders (ref);
+CREATE TABLE IF NOT EXISTS pk_uploads (name text PRIMARY KEY, type text NOT NULL, data bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+`;
+
+async function connect(databaseUrl, attempts) {
+  for (let i = 1; ; i++) {
+    const pool = new pg.Pool({ connectionString: databaseUrl, max: 5, connectionTimeoutMillis: 5000 });
+    try { await pool.query("SELECT 1"); return pool; }
+    catch (e) {
+      await pool.end().catch(() => {});
+      if (i >= attempts) throw e;
+      console.error(`database not reachable (${e.message}), retry ${i}/${attempts}`);
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
+}
+
+export async function createStore({ databaseUrl, seedFile, attempts = 10 }) {
+  const db = databaseUrl ? await connect(databaseUrl, attempts) : null;
+  const memUploads = new Map();
+  let data;
+
+  const tx = async (fn) => {
+    const c = await db.connect();
+    try { await c.query("BEGIN"); const r = await fn(c); await c.query("COMMIT"); return r; }
+    catch (e) { await c.query("ROLLBACK").catch(() => {}); throw e; }
+    finally { c.release(); }
+  };
+  const saveSettings = (q, d) => q.query(
+    "INSERT INTO pk_settings (key, value) VALUES ('catalog', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+    [JSON.stringify({ categories: d.categories, sizes: d.sizes, colors: d.colors })]);
+  const saveProduct = (q, p, pos) => q.query(
+    `INSERT INTO pk_products (id, pos, data) VALUES ($1, $2, $3)
+     ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, pos = EXCLUDED.pos, updated_at = now()`, [p.id, pos, JSON.stringify(p)]);
+  const insertOrder = (q, o) => q.query(
+    "INSERT INTO pk_orders (event_id, ref, at, status, data) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (event_id) DO NOTHING",
+    [o.eventId, o.ref || "", o.at, o.status || "new", JSON.stringify(o)]);
+
+  if (db) {
+    await db.query(SCHEMA);
+    const s = await db.query("SELECT value FROM pk_settings WHERE key = 'catalog'");
+    if (!s.rows.length) {
+      data = seed(seedFile);
+      await tx(async (c) => { await saveSettings(c, data); for (const [i, p] of data.products.entries()) await saveProduct(c, p, i); });
+      console.log("store: database seeded from catalog.js");
+    } else {
+      const prods = await db.query("SELECT data FROM pk_products ORDER BY pos, id");
+      const ords = await db.query("SELECT data, status FROM pk_orders ORDER BY at DESC LIMIT $1", [MAX_ORDERS_IN_MEMORY]);
+      data = { ...s.rows[0].value, products: prods.rows.map((r) => r.data), orders: ords.rows.map((r) => ({ ...r.data, status: r.status })) };
+    }
+  } else data = seed(seedFile);
+  data = migrate(data);
+
+  const api = {
+    persistent: !!db,
+    get data() { return data; },
+    product: (id) => data.products.find((p) => p.id === id),
+    sizesOf: (p) => (p.sizes?.length ? p.sizes : data.sizes[p.type] || []),
+    stockOf: (p, c, s) => (p.trackStock ? Number(p.stock?.[`${c}|${s}`] || 0) : Infinity),
+    close: () => db?.end(),
+
+    publicCatalog() {
+      const products = data.products.filter((p) => p.active !== false).map((p) => {
+        const sizes = api.sizesOf(p);
+        const oos = p.trackStock ? p.colors.flatMap((c) => sizes.filter((s) => api.stockOf(p, c, s) <= 0).map((s) => `${c}|${s}`)) : [];
+        return { id: p.id, name: p.name, desc: p.desc, type: p.type, shape: data.categories[p.type]?.shape || p.type,
+          price: p.price, colors: p.colors, sizes, isNew: !!p.isNew, images: p.images || [], oos };
+      });
+      const categories = Object.fromEntries(Object.entries(data.categories).map(([k, v]) => [k, { en: v.en, he: v.he, shape: v.shape }]));
+      return { currency: "ILS", sizes: data.sizes, categories, colors: data.colors, products };
+    },
+
+    // Apply a paid order once (keyed by the payment event id): record it and take the items out of stock,
+    // in one transaction, with the stock change done by the database itself.
+    async recordOrder(order) {
+      if (data.orders.some((o) => o.eventId === order.eventId)) return false;
+      const tracked = (order.lines || []).filter((l) => api.product(l.id)?.trackStock);
+      const updated = new Map();
+      if (db) {
+        const fresh = await tx(async (c) => {
+          const r = await insertOrder(c, order);
+          if (!r.rowCount) return false;
+          for (const l of tracked) {
+            const k = `${l.c}|${l.s}`;
+            const u = await c.query(
+              `UPDATE pk_products SET data = jsonb_set(data, ARRAY['stock', $2::text], to_jsonb(COALESCE((data->'stock'->>$2)::int, 0) - $3::int)),
+               updated_at = now() WHERE id = $1 RETURNING data`, [l.id, k, l.q]);
+            if (u.rows[0]) updated.set(l.id, u.rows[0].data);
+          }
+          return true;
+        });
+        if (!fresh) return false;
+      } else for (const l of tracked) {
+        const p = structuredClone(updated.get(l.id) || api.product(l.id)), k = `${l.c}|${l.s}`;
+        p.stock[k] = Number(p.stock[k] || 0) - l.q; updated.set(l.id, p);
+      }
+      for (const [id, p] of updated) data.products[data.products.findIndex((x) => x.id === id)] = p;
+      for (const l of tracked) if (api.stockOf(api.product(l.id), l.c, l.s) < 0) order.flags = [...(order.flags || []), `oversold:${l.id}:${l.c}|${l.s}`];
+      if (order.flags && db) await db.query("UPDATE pk_orders SET data = $2 WHERE event_id = $1", [order.eventId, JSON.stringify(order)]);
+      data.orders.unshift(order);
+      if (data.orders.length > MAX_ORDERS_IN_MEMORY) data.orders.length = MAX_ORDERS_IN_MEMORY;
+      return true;
+    },
+
+    async replaceProduct(input, existingId) {
+      const p = validateProduct(input, data);
+      const i = data.products.findIndex((x) => x.id === (existingId || p.id));
+      if (existingId && i < 0) throw new Error("not_found");
+      if (!existingId && i >= 0) throw new Error("id_taken");
+      const next = i >= 0 ? { ...p, id: data.products[i].id } : p;
+      const pos = i >= 0 ? i : data.products.length;
+      if (db) await saveProduct(db, next, pos);
+      if (i >= 0) data.products[i] = next; else data.products.push(next);
+      return next;
+    },
+    async deleteProduct(id) {
+      const i = data.products.findIndex((x) => x.id === id);
+      if (i < 0) throw new Error("not_found");
+      if (db) await db.query("DELETE FROM pk_products WHERE id = $1", [id]);
+      data.products.splice(i, 1);
+    },
+    async setColors(colors) {
+      const next = { ...data, colors: validateColors(colors, data) };
+      if (db) await saveSettings(db, next);
+      data.colors = next.colors;
+    },
+    async setCategories(categories, sizes) {
+      const r = validateCategories(categories, sizes, data);
+      if (db) await saveSettings(db, { ...data, ...r });
+      data.categories = r.categories; data.sizes = r.sizes;
+    },
+    async setOrderStatus(ref, status) {
+      const o = data.orders.find((x) => x.ref === ref);
+      if (!o) throw new Error("not_found");
+      if (!["new", "shipped", "done", "cancelled"].includes(status)) throw new Error("bad_status");
+      if (db) await db.query("UPDATE pk_orders SET status = $2 WHERE event_id = $1", [o.eventId, status]);
+      o.status = status; return o;
+    },
+    // Restore a backup: replaces the catalog (categories, sizes, colors, products); orders in the file are added, never removed.
+    async importAll(next) {
+      const m = migrate(structuredClone(next));
+      validateAll(m);
+      const known = new Set(data.orders.map((o) => o.eventId));
+      const newOrders = (m.orders || []).filter((o) => o?.eventId && !known.has(o.eventId) && o.at);
+      if (db) await tx(async (c) => {
+        await saveSettings(c, m);
+        await c.query("DELETE FROM pk_products");
+        for (const [i, p] of m.products.entries()) await saveProduct(c, p, i);
+        for (const o of newOrders) await insertOrder(c, o);
+      });
+      data = { ...m, orders: [...newOrders, ...data.orders].sort((a, b) => String(b.at).localeCompare(String(a.at))) };
+    },
+
+    // Product images live in the database too, so nothing depends on the container's disk.
+    async putUpload(name, type, buf) {
+      if (db) await db.query("INSERT INTO pk_uploads (name, type, data) VALUES ($1, $2, $3)", [name, type, buf]);
+      else memUploads.set(name, { type, data: buf });
+    },
+    async getUpload(name) {
+      if (!db) return memUploads.get(name) || null;
+      const r = await db.query("SELECT type, data FROM pk_uploads WHERE name = $1", [name]);
+      return r.rows[0] || null;
+    },
+    async deleteUpload(name) {
+      if (db) await db.query("DELETE FROM pk_uploads WHERE name = $1", [name]); else memUploads.delete(name);
+    },
+  };
+  return api;
+}
+
+function seed(seedFile) {
+  const c = JSON.parse(readFileSync(seedFile, "utf8").replace(/^window\.PEACOCK_CATALOG=/, "").replace(/;\s*$/, ""));
+  const categories = Object.fromEntries(Object.entries(c.categories).map(([k, v]) => [k, { en: v.en, he: v.he, shape: SHAPES.includes(k) ? k : "coat" }]));
+  return {
+    version: 1, categories, sizes: c.sizes, colors: c.colors,
+    products: c.products.map((p) => ({ ...p, sizes: [], active: true, images: [], trackStock: false, stock: {} })),
+    orders: [],
+  };
+}
+function migrate(d) {
+  d.version ??= 1; d.orders ??= []; d.products ??= []; d.colors ??= {}; d.categories ??= {}; d.sizes ??= {};
+  for (const p of d.products) { p.images ??= []; p.stock ??= {}; p.trackStock ??= false; p.active ??= true; p.sizes ??= []; }
+  return d;
+}
+
+// ---------- validation ----------
+const txt = (v, max, req) => {
+  const s = String(v ?? "").replace(/[<>]/g, "").trim().slice(0, max);
+  if (req && !s) throw new Error("missing_text");
+  return s;
+};
+const bi = (o, max, req) => ({ en: txt(o?.en, max, req), he: txt(o?.he, max, req) });
+
+export function validateProduct(p, data) {
+  const id = String(p?.id ?? "").trim().toLowerCase();
+  if (!KEY_RE.test(id)) throw new Error("bad_id");
+  if (!data.categories[p.type]) throw new Error("bad_category");
+  const price = Math.round(Number(p.price));
+  if (!Number.isFinite(price) || price < 100 || price > 100_000_00) throw new Error("bad_price");
+  const colors = [...new Set((p.colors || []).map(String))];
+  if (!colors.length || colors.some((c) => !data.colors[c])) throw new Error("bad_colors");
+  const sizes = [...new Set((p.sizes || []).map((s) => txt(s, 12)).filter(Boolean))];
+  const allSizes = sizes.length ? sizes : data.sizes[p.type] || [];
+  if (!allSizes.length) throw new Error("bad_sizes");
+  const stock = {};
+  for (const c of colors) for (const s of allSizes) {
+    const n = Math.max(0, Math.min(100000, Math.floor(Number(p.stock?.[`${c}|${s}`] || 0))));
+    stock[`${c}|${s}`] = n;
+  }
+  const images = (p.images || []).slice(0, 12).map((im) => {
+    const url = String(im?.url || "");
+    if (!/^\/uploads\/[a-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(url)) throw new Error("bad_image");
+    const color = im.color && colors.includes(im.color) ? im.color : null;
+    return { url, color };
+  });
+  return { id, name: bi(p.name, 120, true), desc: bi(p.desc, 2000, false), type: p.type, price, colors,
+    sizes, isNew: !!p.isNew, active: p.active !== false, trackStock: !!p.trackStock, stock, images };
+}
+export function validateColors(colors, data) {
+  const out = {};
+  for (const [k, v] of Object.entries(colors || {})) {
+    if (!KEY_RE.test(k)) throw new Error("bad_key");
+    if (!/^#[0-9a-f]{6}$/i.test(v?.hex || "")) throw new Error("bad_hex");
+    out[k] = { name: bi(v.name, 40, true), hex: v.hex.toLowerCase() };
+  }
+  const used = new Set(data.products.flatMap((p) => p.colors));
+  for (const k of used) if (!out[k]) throw new Error("color_in_use:" + k);
+  return out;
+}
+export function validateCategories(categories, sizes, data) {
+  const cats = {}, sz = {};
+  for (const [k, v] of Object.entries(categories || {})) {
+    if (!KEY_RE.test(k)) throw new Error("bad_key");
+    cats[k] = { ...bi(v, 40, true), shape: SHAPES.includes(v.shape) ? v.shape : "coat" };
+    const list = [...new Set((sizes?.[k] || []).map((s) => txt(s, 12)).filter(Boolean))];
+    if (!list.length) throw new Error("bad_sizes:" + k);
+    sz[k] = list;
+  }
+  const used = new Set(data.products.map((p) => p.type));
+  for (const k of used) if (!cats[k]) throw new Error("category_in_use:" + k);
+  return { categories: cats, sizes: sz };
+}
+function validateAll(d) {
+  validateCategories(d.categories, d.sizes, { products: [] });
+  validateColors(d.colors, { products: [] });
+  d.products = d.products.map((p) => validateProduct(p, d));
+  if (new Set(d.products.map((p) => p.id)).size !== d.products.length) throw new Error("duplicate_id");
+}
