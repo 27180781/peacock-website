@@ -8,6 +8,10 @@
    לחלופין מהמחשב: `caprover deploy -a peacock`.
 3. HTTP Settings: לחבר דומיין ולהפעיל HTTPS כשהדומיין מוכן.
 
+## כתובות
+- זמנית: https://peacock-website.caprover.clicker.co.il/
+- קבועה: תחובר בהמשך (CapRover → HTTP Settings)
+
 ## מבנה
 - `site/index.html` – האתר (בית, קולקציה, מוצר, סיפור המותג, צור קשר).
 - `Dockerfile`, `nginx.conf`, `captain-definition` – פריסה.
