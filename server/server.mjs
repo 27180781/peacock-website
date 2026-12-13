@@ -1,0 +1,254 @@
+// PEACOCK site server: serves the static site and a small checkout API.
+// No dependencies (Node 20+). Secrets come only from environment variables.
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
+import { gzipSync } from "node:zlib";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+import { orderEmail } from "./emails.mjs";
+
+const ROOT = fileURLToPath(new URL("../site/", import.meta.url));
+const env = (k, d = "") => (process.env[k] ?? d).trim();
+const CFG = {
+  port: Number(env("PORT", "80")),
+  retzefBase: env("RETZEF_API_BASE", "https://retsef.co.il/api").replace(/\/$/, ""),
+  retzefKey: env("RETZEF_API_KEY"),            // iek_... business API key (server only)
+  businessId: env("RETZEF_BUSINESS_ID"),
+  payLinkId: env("RETZEF_PAY_LINK_ID"),        // id of an "open amount" payment page with embedding enabled
+  payLinkSlug: env("RETZEF_PAY_LINK_SLUG"),    // its slug (/pay/<slug>)
+  webhookSecret: env("RETZEF_WEBHOOK_SECRET"), // whsec_... of that page's webhook
+  mailerBase: env("MAILER_API_BASE", "https://mail.retsef.co.il").replace(/\/$/, ""),
+  mailerKey: env("MAILER_API_KEY"),            // mk_test_... while testing, mk_live_... in production
+  mailFrom: env("MAIL_FROM"),                  // e.g. orders@peacock.co.il (verified domain; any address with a test key)
+  mailFromName: env("MAIL_FROM_NAME", "PEACOCK"),
+  ownerEmail: env("OWNER_EMAIL"),
+  replyTo: env("MAIL_REPLY_TO"),
+  siteUrl: env("SITE_URL", "https://peacock-website.caprover.clicker.co.il").replace(/\/$/, ""),
+  shippingFee: Number(env("SHIPPING_FEE_AGOROT", "0")),
+  freeShippingOver: Number(env("FREE_SHIPPING_OVER_AGOROT", "100000")),
+  maxInstallments: env("MAX_INSTALLMENTS", ""),
+};
+const checkoutReady = () => !!(CFG.retzefKey && CFG.businessId && CFG.payLinkId && CFG.payLinkSlug);
+const mailReady = () => !!(CFG.mailerKey && CFG.mailFrom);
+
+// ---------- catalog (shared with the site) ----------
+const CATALOG = JSON.parse(readFileSync(join(ROOT, "catalog.js"), "utf8").replace(/^window\.PEACOCK_CATALOG=/, "").replace(/;\s*$/, ""));
+const PRODUCTS = new Map(CATALOG.products.map((p) => [p.id, p]));
+
+function priceOrder(items) {
+  if (!Array.isArray(items) || !items.length || items.length > 20) throw new HttpError(422, "bad_items");
+  const lines = items.map((it) => {
+    const p = PRODUCTS.get(String(it?.id));
+    const q = Number(it?.q);
+    const c = String(it?.c ?? ""), s = String(it?.s ?? "") === "מידה אחת" ? "one" : String(it?.s ?? "");
+    if (!p || !p.colors.includes(c) || !CATALOG.sizes[p.type].includes(s) || !Number.isInteger(q) || q < 1 || q > 10)
+      throw new HttpError(422, "bad_items");
+    return { id: p.id, c, s, q, unit: p.price, total: p.price * q };
+  });
+  const subtotal = lines.reduce((a, l) => a + l.total, 0);
+  const shipping = subtotal >= CFG.freeShippingOver ? 0 : CFG.shippingFee;
+  return { lines, subtotal, shipping, total: subtotal + shipping };
+}
+
+// Compact order description that travels with the payment (provider comment, max 300 chars)
+// and comes back in the signed webhook, so the server needs no database.
+const encodeLines = (o) => `${o.lines.map((l) => `${l.id}/${l.c}/${l.s}*${l.q}`).join(",")};ship=${o.shipping}`;
+function decodeComment(comment) {
+  const m = /^(.*?)(?:;ship=(\d+))?(?:;lang=(he|en))?$/.exec(String(comment || "").split(" | ").pop() || "");
+  if (!m) return null;
+  try {
+    const lines = m[1].split(",").filter(Boolean).map((x) => {
+      const [id, c, rest] = x.split("/"); const [s, q] = rest.split("*");
+      const p = PRODUCTS.get(id); if (!p) throw 0;
+      return { id, c, s, q: Number(q), unit: p.price, total: p.price * Number(q) };
+    });
+    const shipping = Number(m[2] || 0);
+    const subtotal = lines.reduce((a, l) => a + l.total, 0);
+    return { lines, shipping, subtotal, total: subtotal + shipping, lang: m[3] || "he" };
+  } catch { return null; }
+}
+
+// ---------- helpers ----------
+class HttpError extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } }
+const json = (res, status, body, extra = {}) => {
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra });
+  res.end(JSON.stringify(body));
+};
+async function readBody(req, limit = 64 * 1024) {
+  const chunks = []; let size = 0;
+  for await (const ch of req) { size += ch.length; if (size > limit) throw new HttpError(413, "too_large"); chunks.push(ch); }
+  return Buffer.concat(chunks).toString("utf8");
+}
+const clean = (v, max) => String(v ?? "").replace(/[<>]/g, "").trim().slice(0, max);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// simple per-IP rate limit
+const hits = new Map();
+function limited(ip, max = 12, windowMs = 60_000) {
+  const now = Date.now(), h = (hits.get(ip) || []).filter((t) => now - t < windowMs);
+  h.push(now); hits.set(ip, h);
+  if (hits.size > 5000) hits.clear();
+  return h.length > max;
+}
+
+async function retzef(path, body) {
+  const r = await fetch(`${CFG.retzefBase}${path}`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${CFG.retzefKey}`, "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error("retzef error", r.status, data?.code || data?.error); throw new HttpError(502, "payment_unavailable"); }
+  return data;
+}
+
+async function sendMail({ to, subject, html, idempotencyKey, metadata }) {
+  if (!mailReady()) { console.warn("mail not configured, skipped:", subject); return { skipped: true }; }
+  const r = await fetch(`${CFG.mailerBase}/v1/emails`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${CFG.mailerKey}`, "content-type": "application/json", "idempotency-key": idempotencyKey },
+    body: JSON.stringify({
+      from: { email: CFG.mailFrom, name: CFG.mailFromName }, to, subject, html,
+      ...(CFG.replyTo ? { reply_to: CFG.replyTo } : {}), type: "transactional", metadata,
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`mailer ${r.status} ${data?.error?.code || ""}`);
+  return data;
+}
+
+export function verifyWebhook(secret, headers, rawBody, now = Date.now() / 1000) {
+  const id = headers["webhook-id"], ts = Number(headers["webhook-timestamp"]);
+  if (!secret || !id || !Number.isFinite(ts) || Math.abs(now - ts) > 300) return false;
+  const raw = secret.replace(/^whsec_/, "");
+  const key = Buffer.from(raw, "base64");
+  const expected = createHmac("sha256", key).update(`${id}.${ts}.${rawBody}`).digest();
+  return String(headers["webhook-signature"] ?? "").split(" ").some((part) => {
+    const [v, val] = part.split(",");
+    const given = Buffer.from(val ?? "", "base64");
+    return v === "v1" && given.length === expected.length && timingSafeEqual(given, expected);
+  });
+}
+
+// ---------- API ----------
+async function apiCheckout(req, res, ip) {
+  if (limited(ip)) throw new HttpError(429, "rate_limited");
+  if (!checkoutReady()) throw new HttpError(503, "checkout_not_configured");
+  const body = JSON.parse(await readBody(req) || "{}");
+  const order = priceOrder(body.items);
+  const lang = body.lang === "he" ? "he" : "en";
+  const cu = body.customer || {};
+  const customer = {
+    name: clean(cu.name, 100), email: clean(cu.email, 120), phone: clean(cu.phone, 20).replace(/[^\d+]/g, ""),
+    address: clean(cu.address, 100), city: clean(cu.city, 60),
+  };
+  if (!customer.name || !EMAIL_RE.test(customer.email) || customer.phone.length < 9 || !customer.address || !customer.city)
+    throw new HttpError(422, "bad_customer");
+  const ref = "PC-" + randomBytes(4).toString("hex").toUpperCase();
+  const comment = `${ref} | ${encodeLines(order)};lang=${lang}`;
+  if (comment.length > 300) throw new HttpError(422, "too_many_items");
+  const params = {
+    amount: (order.total / 100).toFixed(2).replace(/\.00$/, ""),
+    name: customer.name, email: customer.email, phone: customer.phone,
+    address: customer.address, city: customer.city, ref, comment, lang,
+  };
+  if (CFG.maxInstallments) params.installments = CFG.maxInstallments;
+  const lock = ["amount", "name", "email", "phone", "address", "city", "comment", ...(params.installments ? ["installments"] : [])];
+  const data = await retzef(`/v1/businesses/${CFG.businessId}/payments/links/${CFG.payLinkId}/embed-sessions`, {
+    params, lock, expiresInMinutes: 30,
+  });
+  const s = data.session || {};
+  if (s.amount !== undefined && s.amount !== order.total) throw new HttpError(502, "amount_mismatch");
+  json(res, 201, { ref, total: order.total, subtotal: order.subtotal, shipping: order.shipping, slug: CFG.payLinkSlug, session: s.session, embedUrl: s.embedUrl });
+}
+
+const seenEvents = new Map(); // in-memory dedupe; the mailer's Idempotency-Key covers restarts
+async function apiRetzefWebhook(req, res) {
+  const raw = await readBody(req);
+  const headers = Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k.toLowerCase(), String(v)]));
+  if (!verifyWebhook(CFG.webhookSecret, headers, raw)) return json(res, 401, { error: "bad_signature" });
+  const evt = JSON.parse(raw);
+  json(res, 200, { ok: true }); // answer fast, work after
+  if (evt.type !== "payment_page.paid" && evt.type !== "webhook.test") return;
+  if (seenEvents.has(evt.eventId)) return;
+  seenEvents.set(evt.eventId, Date.now()); if (seenEvents.size > 2000) seenEvents.clear();
+  try { await handlePaid(evt); } catch (e) { console.error("handlePaid failed", evt.eventId, e.message); seenEvents.delete(evt.eventId); }
+}
+
+async function handlePaid(evt) {
+  const d = evt.data || {};
+  const params = d.embed?.params || {};
+  const order = decodeComment(params.comment);
+  const ref = d.embed?.ref || params.ref || "";
+  const paid = d.payment?.amount;
+  const consistent = order && order.total === paid && (d.embed?.signed || evt.test);
+  console.log("paid", evt.eventId, ref, paid, consistent ? "ok" : "CHECK");
+  const ctx = { evt, order, ref, paid, consistent, params, catalog: CATALOG, siteUrl: CFG.siteUrl };
+  const payer = d.payer?.email || params.email;
+  if (payer && order) {
+    const m = orderEmail({ ...ctx, audience: "customer", lang: order.lang });
+    await sendMail({ to: payer, subject: m.subject, html: m.html, idempotencyKey: `${evt.eventId}-customer`, metadata: { ref, event: evt.eventId } });
+  }
+  if (CFG.ownerEmail) {
+    const m = orderEmail({ ...ctx, audience: "owner", lang: "he" });
+    await sendMail({ to: CFG.ownerEmail, subject: m.subject, html: m.html, idempotencyKey: `${evt.eventId}-owner`, metadata: { ref, event: evt.eventId } });
+  }
+}
+
+// ---------- static ----------
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8",
+  ".json": "application/json", ".ico": "image/x-icon", ".woff2": "font/woff2" };
+const SEC = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" };
+const cache = new Map();
+async function serveStatic(req, res, pathname) {
+  if (pathname === "/favicon.ico") { res.writeHead(301, { location: "/favicon.svg" }); return res.end(); }
+  let rel = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, "");
+  let file = join(ROOT, rel);
+  if (!file.startsWith(ROOT)) file = join(ROOT, "index.html");
+  try { const st = await stat(file); if (st.isDirectory()) file = join(file, "index.html"); }
+  catch { file = join(ROOT, "index.html"); }
+  let entry = cache.get(file);
+  if (!entry) {
+    const buf = await readFile(file);
+    const type = TYPES[extname(file)] || "application/octet-stream";
+    entry = { buf, type, gz: /text|javascript|svg|json/.test(type) && buf.length > 1024 ? gzipSync(buf) : null };
+    if (process.env.NODE_ENV === "production") cache.set(file, entry);
+  }
+  const isHtml = entry.type.startsWith("text/html");
+  const headers = { "content-type": entry.type, ...SEC,
+    "cache-control": isHtml || /catalog\.js$|version\.txt$/.test(file) ? "no-cache" : "public, max-age=2592000" };
+  const useGz = entry.gz && /\bgzip\b/.test(req.headers["accept-encoding"] || "");
+  if (useGz) { headers["content-encoding"] = "gzip"; headers.vary = "accept-encoding"; }
+  res.writeHead(200, headers);
+  res.end(req.method === "HEAD" ? undefined : useGz ? entry.gz : entry.buf);
+}
+
+// ---------- server ----------
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url, "http://x");
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+  try {
+    if (url.pathname === "/api/health") return json(res, 200, { ok: true, checkout: checkoutReady(), mail: mailReady() });
+    if (url.pathname === "/api/config" && req.method === "GET")
+      return json(res, 200, { checkout: checkoutReady(), shippingFee: CFG.shippingFee, freeShippingOver: CFG.freeShippingOver });
+    if (url.pathname === "/api/checkout" && req.method === "POST") return await apiCheckout(req, res, ip);
+    if (url.pathname === "/api/webhooks/retzef" && req.method === "POST") return await apiRetzefWebhook(req, res);
+    if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "not_found" });
+    if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { error: "method_not_allowed" });
+    return await serveStatic(req, res, url.pathname);
+  } catch (e) {
+    if (res.headersSent) return;
+    if (e instanceof HttpError) return json(res, e.status, { error: e.code });
+    if (e instanceof SyntaxError) return json(res, 400, { error: "bad_json" });
+    console.error(e); json(res, 500, { error: "server_error" });
+  }
+});
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  server.listen(CFG.port, () => console.log(`peacock on :${CFG.port} checkout=${checkoutReady()} mail=${mailReady()}`));
+}
+export { server, priceOrder, decodeComment, encodeLines, CFG };

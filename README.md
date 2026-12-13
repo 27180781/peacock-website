@@ -1,26 +1,41 @@
 # PEACOCK · פיקוק
 
-אתר המותג פיקוק. אתר סטטי בעברית (RTL), מוגש על ידי nginx בקונטיינר.
+אתר המותג פיקוק, באנגלית (ברירת מחדל) ובעברית, עם רכישה באתר.
+שרת Node קטן בלי תלויות (`server/`) מגיש את האתר (`site/`) ואת ה-API של הקופה.
 
-## פריסה ל-CapRover
-1. ב-CapRover: Apps → Create New App (למשל `peacock`).
-2. Deployment → Method 3: Deploy from GitHub, עם הריפו הזה וענף `main`.
-   לחלופין מהמחשב: `caprover deploy -a peacock`.
-3. HTTP Settings: לחבר דומיין ולהפעיל HTTPS כשהדומיין מוכן.
+## איך עובדת הרכישה
+1. הלקוח ממלא בקופה (`#checkout`) שם, מייל, טלפון וכתובת.
+2. השרת מחשב את הסכום לפי `site/catalog.js` (המחירים באגורות, כולל מע"מ) ומוסיף משלוח לפי ההגדרות.
+3. השרת יוצר ברצף **embed-session** על דף תשלום בסכום פתוח. הסכום, פרטי הלקוח ופירוט ההזמנה נעולים, ו-`ref` הוא מספר ההזמנה (`PC-XXXXXXXX`).
+4. דף התשלום של רצף (נדרים פלוס) נפתח בתוך האתר. פרטי הכרטיס לא עוברים דרך השרת שלנו.
+5. אחרי התשלום רצף מפיקה חשבונית מס / קבלה (320) ושולחת webhook חתום (`payment_page.paid`) ל-`/api/webhooks/retzef`.
+6. השרת מאמת את החתימה ושולח דרך מערכת המיילים (mail.retsef.co.il) אישור הזמנה ללקוח, בשפה שלו, עם קישור לחשבונית, והודעה לבעל העסק. הודעה כפולה לא נשלחת פעמיים (Idempotency-Key לפי `eventId`).
 
-## כתובות
-- זמנית: https://peacock-website.caprover.clicker.co.il/
-- קבועה: תחובר בהמשך (CapRover → HTTP Settings)
+אין בסיס נתונים: פירוט ההזמנה נשמר בהערה של התשלום וחוזר ב-webhook החתום.
+כשהקופה לא מוגדרת, האתר עובד כרגיל וכפתור התשלום מציג "הרכישה תיפתח בקרוב".
 
-## מבנה
-- `site/index.html` – האתר (בית, קולקציה, מוצר, סיפור המותג, צור קשר).
-- `Dockerfile`, `nginx.conf`, `captain-definition` – פריסה.
+## משתני סביבה (CapRover → האפליקציה → App Configs → Environmental Variables)
+| משתנה | מה |
+|---|---|
+| `RETZEF_API_KEY` | מפתח API של העסק ברצף (`iek_...`) |
+| `RETZEF_BUSINESS_ID` | מזהה העסק ברצף |
+| `RETZEF_PAY_LINK_ID` / `RETZEF_PAY_LINK_SLUG` | המזהה וה-slug של דף התשלום (סכום פתוח, הטמעה מופעלת לדומיין האתר) |
+| `RETZEF_WEBHOOK_SECRET` | הסוד (`whsec_...`) של ה-webhook של הדף, שמכוון ל-`https://<האתר>/api/webhooks/retzef` |
+| `MAILER_API_KEY` | `mk_test_...` לבדיקה (לא שולח באמת), `mk_live_...` לייצור |
+| `MAIL_FROM` | כתובת השולח, בדומיין מאומת במערכת המיילים (במפתח בדיקה כל כתובת) |
+| `MAIL_FROM_NAME` | ברירת מחדל `PEACOCK` |
+| `MAIL_REPLY_TO` | לאן הלקוח עונה (לא חובה) |
+| `OWNER_EMAIL` | לאן נשלחת הודעה על כל הזמנה |
+| `SITE_URL` | כתובת האתר, לקישורים במיילים |
+| `SHIPPING_FEE_AGOROT` | דמי משלוח באגורות (ברירת מחדל 0) |
+| `FREE_SHIPPING_OVER_AGOROT` | משלוח חינם מעל (ברירת מחדל 100000 = 1,000 ₪) |
+| `MAX_INSTALLMENTS` | מספר תשלומים מרבי (לא חובה) |
 
-הפריטים, המחירים ופרטי הקשר הם תוכן לדוגמה.
+בדף התשלום ברצף כדאי לכבות את שליחת המסמך למשלם (`payerDocumentEmail: off`) ואת המייל לבעל העסק, כי האתר שולח את שניהם.
 
-## פריסה אוטומטית מ-GitHub
-כל דחיפה ל-`main` נפרסת ל-CapRover דרך GitHub Actions (`.github/workflows/deploy.yml`).
-יש להגדיר ב-Settings → Secrets and variables → Actions:
-- `CAPROVER_SERVER` – כתובת לוח הבקרה, למשל `https://captain.example.com`
-- `CAPROVER_APP_NAME` – שם האפליקציה ב-CapRover
-- `CAPROVER_APP_TOKEN` – מ-CapRover: האפליקציה → Deployment → Enable App Token
+## בדיקות
+`node --test server/test/*.test.mjs`: קופה, משלוח, דחיית פריטים מזויפים, webhook חתום, כפילויות ומיילים, מול גרסאות מדומות של רצף ומערכת המיילים.
+
+## פריסה
+כל דחיפה ל-`main` נפרסת ל-CapRover דרך GitHub Actions (`.github/workflows/deploy.yml`), עם הסודות
+`CAPROVER_SERVER`, `CAPROVER_APP_NAME`, `CAPROVER_APP_TOKEN`. הקונטיינר מאזין בפורט 80.
