@@ -16,7 +16,7 @@
 <meta property="og:title" content="PEACOCK | Luxury Fashion">
 <meta property="og:description" content="Garments made with patience from chosen fabrics, in colours taken from the peacock feather.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Assistant:wght@300;400;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Heebo:wght@300;400;500;700&family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf8f2,#071f27);--ink:light-dark(#0b2f3a,#f4eee2);--mute:light-dark(#4f6670,#a9bcc0);
@@ -25,7 +25,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Assistant,Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "DM Sans",Heebo,Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
 h1{font-size:clamp(36px,5.2vw,58px)}h2{font-size:clamp(30px,3.6vw,44px)}h3{font-size:22px}
 a{color:inherit;text-decoration:none}
@@ -222,7 +222,7 @@ h1,h2{font-weight:300}
 .head a{font-size:15px}
 /* category tiles */
 .cat span{font-size:22px;padding:22px 24px}
-[lang=en] .cat span{font:500 12px Assistant,sans-serif;text-transform:uppercase;letter-spacing:.2em}
+[lang=en] .cat span{font:500 12px "DM Sans",sans-serif;text-transform:uppercase;letter-spacing:.2em}
 /* product cards */
 .grid{gap:clamp(28px,3vw,44px) clamp(10px,1.4vw,20px)}
 .card .pic{aspect-ratio:4/5;background:var(--tile);overflow:hidden}
@@ -256,7 +256,7 @@ h1,h2{font-weight:300}
 .size:hover{border-color:var(--ink)}
 .pd .btn.solid{min-height:52px}
 /* footer */
-[lang=en] footer h4{font:500 11px Assistant,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:#fff}
+[lang=en] footer h4{font:500 11px "DM Sans",sans-serif;text-transform:uppercase;letter-spacing:.2em;color:#fff}
 footer ul{font-size:15px}
 .news input{border:0;border-bottom:1px solid #2f5a5c;padding-inline:0;min-height:44px}
 .news .btn{border:0;border-bottom:1px solid #2f5a5c;padding:0 8px;min-height:44px;font-size:22px!important;letter-spacing:0!important;color:var(--gold)}
@@ -290,6 +290,25 @@ footer .logo{justify-content:flex-end}
  .barLangs .flag{width:34px;height:34px;font-size:20px}
  .barLangs .flag[aria-pressed=true]{background:rgba(255,255,255,.1)}
 }
+
+/* ---- typography: brand font pairing ----
+   EN: Cormorant Garamond (display) + DM Sans (text/UI)
+   HE: Frank Ruhl Libre (display) + Heebo (text/UI)
+   Light weights for large headings; bold only for prices and calls to action. */
+[lang=en] body{font-family:"DM Sans",Heebo,Arial,sans-serif;font-weight:400}
+[lang=he] body{font-family:Heebo,"DM Sans",Arial,sans-serif;font-weight:400}
+[lang=he] h1,[lang=he] h2,[lang=he] h3,[lang=he] .card h3,[lang=he] .cat span,[lang=he] footer h4{font-family:"Frank Ruhl Libre","Cormorant Garamond",Georgia,serif}
+[lang=he] h1,[lang=he] h2{font-weight:300;letter-spacing:.005em}
+[lang=he] h3,[lang=he] .card h3,[lang=he] .cat span{font-weight:400}
+[lang=en] h1,[lang=en] h2{font-weight:400;letter-spacing:.015em}
+[lang=en] h3,[lang=en] .card h3{font-weight:500}
+[lang=he] .kicker,[lang=he] .eyebrow{letter-spacing:.14em;font-weight:400}
+[lang=he] nav.main{font-weight:400;letter-spacing:.02em}
+.price{font-weight:500;font-variant-numeric:lining-nums tabular-nums}
+.pd .price,#total{font-weight:700}
+.btn.solid,#add,#coGo{font-weight:700}
+[lang=he] .btn{letter-spacing:.03em}
+input,select,textarea{font-family:inherit}
 </style>
 </head>
 <body>
