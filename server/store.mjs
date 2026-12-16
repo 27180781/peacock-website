@@ -1,10 +1,11 @@
 // Catalog, stock, orders and product images, kept in PostgreSQL (DATABASE_URL).
 // Reads come from an in-memory copy (one app instance); every change is written to the database first,
 // then applied in memory. Without DATABASE_URL the store runs in memory only and says so (admin shows a warning).
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
 import pg from "pg";
 
-export const SHAPES = ["coat", "jacket", "shirt", "knit", "trousers", "scarf"];
+export const SHAPES = ["coat", "jacket", "shirt", "knit", "trousers", "scarf", "skirt"];
 const KEY_RE = /^[a-z0-9][a-z0-9_-]{0,29}$/;
 const MAX_ORDERS_IN_MEMORY = 5000;
 
@@ -30,7 +31,7 @@ async function connect(databaseUrl, attempts) {
   }
 }
 
-export async function createStore({ databaseUrl, seedFile, attempts = 10 }) {
+export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 10 }) {
   const db = databaseUrl ? await connect(databaseUrl, attempts) : null;
   const memUploads = new Map();
   let data;
@@ -65,6 +66,48 @@ export async function createStore({ databaseUrl, seedFile, attempts = 10 }) {
     }
   } else data = seed(seedFile);
   data = migrate(data);
+  if (packsDir) await applyPacks(packsDir);
+
+  // Product packs (server/packs/<id>/pack.json + images): new products added in code, e.g. a season's collection.
+  // Each pack is applied once and remembered in pk_settings 'packs'. It only adds what is missing
+  // (colors, categories, products, images) and never overwrites anything edited in admin.
+  async function applyPacks(dir) {
+    if (!existsSync(dir)) return;
+    const done = db ? (await db.query("SELECT value FROM pk_settings WHERE key = 'packs'")).rows[0]?.value || [] : [];
+    for (const name of readdirSync(dir).sort()) {
+      const file = join(dir, name, "pack.json");
+      if (!existsSync(file)) continue;
+      const pack = JSON.parse(readFileSync(file, "utf8"));
+      if (done.includes(pack.id)) continue;
+      const next = structuredClone({ categories: data.categories, sizes: data.sizes, colors: data.colors });
+      for (const [k, v] of Object.entries(pack.colors || {})) next.colors[k] ??= v;
+      for (const [k, v] of Object.entries(pack.categories || {})) if (!next.categories[k]) { next.categories[k] = v; next.sizes[k] = pack.sizes[k]; }
+      const ctx = { ...next, products: data.products };
+      const cats = validateCategories(next.categories, next.sizes, ctx);
+      Object.assign(next, cats, { colors: validateColors(next.colors, ctx) });
+      const images = [], products = [];
+      for (const raw of pack.products || []) {
+        if (data.products.some((x) => x.id === raw.id)) continue;
+        const ims = (raw.images || []).map((im) => {
+          images.push({ name: im.file, buf: readFileSync(join(dir, name, im.file)) });
+          return { url: `/uploads/${im.file}`, color: im.color };
+        });
+        products.push(validateProduct({ ...raw, images: ims, active: raw.active !== false, trackStock: false }, next));
+      }
+      const type = (f) => (/\.png$/i.test(f) ? "image/png" : /\.webp$/i.test(f) ? "image/webp" : "image/jpeg");
+      if (db) await tx(async (c) => {
+        await saveSettings(c, next);
+        for (const im of images) await c.query("INSERT INTO pk_uploads (name, type, data) VALUES ($1, $2, $3) ON CONFLICT (name) DO NOTHING", [im.name, type(im.name), im.buf]);
+        for (const [i, p] of products.entries()) await saveProduct(c, p, data.products.length + i);
+        await c.query("INSERT INTO pk_settings (key, value) VALUES ('packs', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify([...done, pack.id])]);
+      });
+      else for (const im of images) memUploads.set(im.name, { type: type(im.name), data: im.buf });
+      done.push(pack.id);
+      Object.assign(data, { categories: next.categories, sizes: next.sizes, colors: next.colors });
+      data.products.push(...products);
+      console.log(`store: pack ${pack.id} applied (${products.length} products)`);
+    }
+  }
 
   const api = {
     persistent: !!db,

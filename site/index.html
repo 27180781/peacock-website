@@ -617,6 +617,14 @@ function garment(t,col){
   ${Array.from({length:9},(_,i)=>`<path d="M${66+i*8.5} 206 V218" stroke="${dk}" stroke-width="1.4"/>`).join('')}
   <path d="M40 192 l16 2 M144 194 l16 -2" stroke="${dk}" stroke-width="6"/>
   ${Array.from({length:5},(_,i)=>`<path d="M${74+i*13} 90 v100" stroke="${lt}" stroke-width=".8" opacity=".5"/>`).join('')}`;
+ } else if(t==='skirt'){
+  b=`<path d="M70 62 H130 L156 246 Q100 254 44 246 Z" fill="${k}"/>
+  <path d="M100 62 H130 L156 246 Q128 251 100 252 Z" fill="#000" opacity=".1"/>
+  <path d="M70 56 H130 V68 H70 Z" fill="${dk}"/>
+  <path d="M88 68 L78 248 M112 68 L122 248" stroke="${lt}" stroke-width="1" opacity=".55"/>
+  <rect x="94" y="57" width="12" height="10" rx="1.5" fill="none" stroke="#a8854a" stroke-width="1.6"/>
+  <path d="M68 56 h64" stroke="#8a8a86" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 200 264" aria-hidden="true">${hook}<path d="M70 56 L100 34 L130 56" fill="none" stroke="#8a8a86" stroke-width="2"/>${shadow}${b}</svg>`;
  } else if(t==='trousers'){
   b=`<path d="M64 56 H136 L142 78 L128 248 L106 248 L100 120 L94 248 L72 248 L58 78 Z" fill="${k}"/>
   <path d="M100 56 H136 L142 78 L128 248 L106 248 L100 120 Z" fill="#000" opacity=".1"/>
