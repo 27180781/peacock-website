@@ -85,9 +85,12 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
       const ctx = { ...next, products: data.products };
       const cats = validateCategories(next.categories, next.sizes, ctx);
       Object.assign(next, cats, { colors: validateColors(next.colors, ctx) });
+      // Earlier products this pack stands in for (e.g. one product per color instead of one with colors).
+      const replaced = (pack.replaces || []).filter((id) => data.products.some((x) => x.id === id));
+      const kept = data.products.filter((x) => !replaced.includes(x.id));
       const images = [], products = [];
       for (const raw of pack.products || []) {
-        if (data.products.some((x) => x.id === raw.id)) continue;
+        if (kept.some((x) => x.id === raw.id)) continue;
         const ims = (raw.images || []).map((im) => {
           images.push({ name: im.file, buf: readFileSync(join(dir, name, im.file)) });
           return { url: `/uploads/${im.file}`, color: im.color };
@@ -97,15 +100,16 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
       const type = (f) => (/\.png$/i.test(f) ? "image/png" : /\.webp$/i.test(f) ? "image/webp" : "image/jpeg");
       if (db) await tx(async (c) => {
         await saveSettings(c, next);
+        if (replaced.length) await c.query("DELETE FROM pk_products WHERE id = ANY($1)", [replaced]);
         for (const im of images) await c.query("INSERT INTO pk_uploads (name, type, data) VALUES ($1, $2, $3) ON CONFLICT (name) DO NOTHING", [im.name, type(im.name), im.buf]);
-        for (const [i, p] of products.entries()) await saveProduct(c, p, data.products.length + i);
+        for (const [i, p] of products.entries()) await saveProduct(c, p, kept.length + i);
         await c.query("INSERT INTO pk_settings (key, value) VALUES ('packs', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify([...done, pack.id])]);
       });
       else for (const im of images) memUploads.set(im.name, { type: type(im.name), data: im.buf });
       done.push(pack.id);
       Object.assign(data, { categories: next.categories, sizes: next.sizes, colors: next.colors });
-      data.products.push(...products);
-      console.log(`store: pack ${pack.id} applied (${products.length} products)`);
+      data.products = [...kept, ...products];
+      console.log(`store: pack ${pack.id} applied (${products.length} products${replaced.length ? `, replaced ${replaced.join(", ")}` : ""})`);
     }
   }
 

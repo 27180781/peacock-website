@@ -1,6 +1,6 @@
 {
- "id": "ss27-skirts",
- "note": "Summer 2027 skirts, from the factory order of 2026-11-16 and the price stickers. Applied once at startup: missing colors, category and products are added; nothing that exists is overwritten, and a product deleted in admin is not brought back.",
+ "id": "ss27-skirts-v2",
+ "note": "Summer 2027 skirts, one product per style and color (person's request 2026-12-16). Applied once at startup: removes the earlier combined products listed in 'replaces', then adds what is missing; nothing else is overwritten.",
  "categories": {
   "skirt": {
    "en": "Skirts",
@@ -57,22 +57,83 @@
  },
  "products": [
   {
-   "id": "skirt-272101",
-   "style": "272101",
+   "id": "skirt-272101a",
+   "style": "272101A",
    "eur": 135,
+   "price": 48000,
    "type": "skirt",
    "isNew": true,
    "name": {
-    "en": "Six-panel A-line skirt with belt",
-    "he": "חצאית A שישה פאנלים עם חגורה"
-   },
-   "desc": {
-    "en": "An A-line skirt cut from six panels, with two pleats on each side, a brown belt with a gold-tone metal buckle, and a cotton lining. Washed black and black denim are lined in black, denim in denim. Style 272101.",
-    "he": "חצאית בגזרת A משישה פאנלים, עם שני קפלים בכל צד, חגורה חומה עם אבזם מתכת בגוון זהב ובטנת כותנה. השחור השטוף והג׳ינס השחור עם בטנה שחורה, הג׳ינס עם בטנת ג׳ינס. דגם 272101."
+    "en": "Six-panel A-line skirt with belt, washed black",
+    "he": "חצאית A שישה פאנלים עם חגורה – שחור שטוף"
    },
    "colors": [
-    "washed-black",
-    "black-denim",
+    "washed-black"
+   ],
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L"
+   ],
+   "na": [],
+   "images": [
+    {
+     "file": "ss27-272101a.jpg",
+     "color": "washed-black"
+    }
+   ],
+   "desc": {
+    "en": "An A-line skirt cut from six panels, with two pleats on each side, a brown belt with a gold-tone metal buckle, and a black cotton lining. Style 272101A.",
+    "he": "חצאית בגזרת A משישה פאנלים, עם שני קפלים בכל צד, חגורה חומה עם אבזם מתכת בגוון זהב ובטנת כותנה שחורה. דגם 272101A."
+   }
+  },
+  {
+   "id": "skirt-272101b",
+   "style": "272101B",
+   "eur": 135,
+   "price": 48000,
+   "type": "skirt",
+   "isNew": true,
+   "name": {
+    "en": "Six-panel A-line skirt with belt, black denim",
+    "he": "חצאית A שישה פאנלים עם חגורה – ג׳ינס שחור"
+   },
+   "colors": [
+    "black-denim"
+   ],
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "2XL"
+   ],
+   "na": [],
+   "images": [
+    {
+     "file": "ss27-272101b.jpg",
+     "color": "black-denim"
+    }
+   ],
+   "desc": {
+    "en": "An A-line skirt cut from six panels in black denim, with two pleats on each side, a brown belt with a gold-tone metal buckle, and a black cotton lining. Style 272101B.",
+    "he": "חצאית בגזרת A משישה פאנלים מג׳ינס שחור, עם שני קפלים בכל צד, חגורה חומה עם אבזם מתכת בגוון זהב ובטנת כותנה שחורה. דגם 272101B."
+   }
+  },
+  {
+   "id": "skirt-272101c",
+   "style": "272101C",
+   "eur": 135,
+   "price": 48000,
+   "type": "skirt",
+   "isNew": true,
+   "name": {
+    "en": "Six-panel A-line skirt with belt, denim",
+    "he": "חצאית A שישה פאנלים עם חגורה – ג׳ינס"
+   },
+   "colors": [
     "denim"
    ],
    "sizes": [
@@ -83,43 +144,31 @@
     "XL",
     "2XL"
    ],
-   "na": [
-    "washed-black|XL",
-    "washed-black|2XL"
-   ],
+   "na": [],
    "images": [
-    {
-     "file": "ss27-272101a.jpg",
-     "color": "washed-black"
-    },
-    {
-     "file": "ss27-272101b.jpg",
-     "color": "black-denim"
-    },
     {
      "file": "ss27-272101c.jpg",
      "color": "denim"
     }
    ],
-   "price": 48000
+   "desc": {
+    "en": "An A-line skirt cut from six panels in denim, with two pleats on each side, a brown belt with a gold-tone metal buckle, and a denim-tone cotton lining. Style 272101C.",
+    "he": "חצאית בגזרת A משישה פאנלים מג׳ינס, עם שני קפלים בכל צד, חגורה חומה עם אבזם מתכת בגוון זהב ובטנת כותנה בגוון ג׳ינס. דגם 272101C."
+   }
   },
   {
-   "id": "skirt-272102",
-   "style": "272102",
+   "id": "skirt-272102a",
+   "style": "272102A",
    "eur": 120,
+   "price": 42000,
    "type": "skirt",
    "isNew": true,
    "name": {
-    "en": "A-line yoke skirt with double belt",
-    "he": "חצאית A עם יוק וחגורה כפולה"
-   },
-   "desc": {
-    "en": "An A-line skirt with a fitted yoke and two 1.5 cm belts with buckles covered in the skirt's own fabric, and a cotton lining. Black is lined in black, denim in denim. Style 272102.",
-    "he": "חצאית בגזרת A עם חלק עליון (יוק) ושתי חגורות ברוחב 1.5 ס\"מ עם אבזם מצופה בד עצמי, ובטנת כותנה. השחור עם בטנה שחורה, הג׳ינס עם בטנת ג׳ינס. דגם 272102."
+    "en": "A-line yoke skirt with double belt, black",
+    "he": "חצאית A עם יוק וחגורה כפולה – שחור"
    },
    "colors": [
-    "black",
-    "denim"
+    "black"
    ],
    "sizes": [
     "XS",
@@ -134,32 +183,60 @@
     {
      "file": "ss27-272102a.jpg",
      "color": "black"
-    },
+    }
+   ],
+   "desc": {
+    "en": "An A-line skirt with a fitted yoke and two 1.5 cm belts with buckles covered in the skirt's own fabric, and a black cotton lining. Style 272102A.",
+    "he": "חצאית בגזרת A עם חלק עליון (יוק) ושתי חגורות ברוחב 1.5 ס\"מ עם אבזם מצופה בד עצמי, ובטנת כותנה שחורה. דגם 272102A."
+   }
+  },
+  {
+   "id": "skirt-272102b",
+   "style": "272102B",
+   "eur": 120,
+   "price": 42000,
+   "type": "skirt",
+   "isNew": true,
+   "name": {
+    "en": "A-line yoke skirt with double belt, denim",
+    "he": "חצאית A עם יוק וחגורה כפולה – ג׳ינס"
+   },
+   "colors": [
+    "denim"
+   ],
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "2XL"
+   ],
+   "na": [],
+   "images": [
     {
      "file": "ss27-272102b.jpg",
      "color": "denim"
     }
    ],
-   "price": 42000
+   "desc": {
+    "en": "An A-line denim skirt with a fitted yoke and two 1.5 cm belts covered in the skirt's own fabric, and a denim-tone cotton lining. Style 272102B.",
+    "he": "חצאית ג׳ינס בגזרת A עם חלק עליון (יוק) ושתי חגורות ברוחב 1.5 ס\"מ מצופות בד עצמי, ובטנת כותנה בגוון ג׳ינס. דגם 272102B."
+   }
   },
   {
-   "id": "skirt-272103",
-   "style": "272103",
+   "id": "skirt-272103a",
+   "style": "272103A",
    "eur": 140,
+   "price": 49000,
    "type": "skirt",
    "isNew": true,
    "name": {
-    "en": "Pleated yoke skirt",
-    "he": "חצאית קפלים עם יוק"
-   },
-   "desc": {
-    "en": "A pleated skirt with a fitted yoke, unlined. Dark denim and black denim are in a 300 g stretch denim; black is in a smooth woven fabric. Style 272103.",
-    "he": "חצאית קפלים עם חלק עליון (יוק), ללא בטנה. הג׳ינס הכהה והג׳ינס השחור מבד ג׳ינס סטרץ׳ 300 גרם, השחור מבד ארוג חלק. דגם 272103."
+    "en": "Pleated yoke skirt, dark denim",
+    "he": "חצאית קפלים עם יוק – ג׳ינס כהה"
    },
    "colors": [
-    "dark-denim",
-    "black-denim",
-    "black"
+    "dark-denim"
    ],
    "sizes": [
     "XS",
@@ -174,17 +251,85 @@
     {
      "file": "ss27-272103a.jpg",
      "color": "dark-denim"
-    },
+    }
+   ],
+   "desc": {
+    "en": "A pleated skirt with a fitted yoke in a 300 g stretch denim, unlined. Style 272103A.",
+    "he": "חצאית קפלים עם חלק עליון (יוק) מבד ג׳ינס סטרץ׳ 300 גרם, ללא בטנה. דגם 272103A."
+   }
+  },
+  {
+   "id": "skirt-272103b",
+   "style": "272103B",
+   "eur": 140,
+   "price": 49000,
+   "type": "skirt",
+   "isNew": true,
+   "name": {
+    "en": "Pleated yoke skirt, black denim",
+    "he": "חצאית קפלים עם יוק – ג׳ינס שחור"
+   },
+   "colors": [
+    "black-denim"
+   ],
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "2XL"
+   ],
+   "na": [],
+   "images": [
     {
      "file": "ss27-272103b.jpg",
      "color": "black-denim"
-    },
+    }
+   ],
+   "desc": {
+    "en": "A pleated skirt with a fitted yoke in a 300 g black stretch denim, unlined. Style 272103B.",
+    "he": "חצאית קפלים עם חלק עליון (יוק) מבד ג׳ינס סטרץ׳ שחור 300 גרם, ללא בטנה. דגם 272103B."
+   }
+  },
+  {
+   "id": "skirt-272103c",
+   "style": "272103C",
+   "eur": 140,
+   "price": 49000,
+   "type": "skirt",
+   "isNew": true,
+   "name": {
+    "en": "Pleated yoke skirt, black",
+    "he": "חצאית קפלים עם יוק – שחור"
+   },
+   "colors": [
+    "black"
+   ],
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "2XL"
+   ],
+   "na": [],
+   "images": [
     {
      "file": "ss27-272103c.jpg",
      "color": "black"
     }
    ],
-   "price": 49000
+   "desc": {
+    "en": "A pleated skirt with a fitted yoke in a smooth black woven fabric, unlined. Style 272103C.",
+    "he": "חצאית קפלים עם חלק עליון (יוק) מבד ארוג שחור חלק, ללא בטנה. דגם 272103C."
+   }
   }
+ ],
+ "replaces": [
+  "skirt-272101",
+  "skirt-272102",
+  "skirt-272103"
  ]
 }
