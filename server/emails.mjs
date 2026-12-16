@@ -9,7 +9,7 @@ const T = {
     subject: (ref) => `Your PEACOCK order ${ref} is confirmed`,
     hello: (n) => `Thank you${n ? ", " + n.split(" ")[0] : ""}.`,
     intro: "We have received your payment and your order is being prepared. We will be in touch when it ships.",
-    order: "Order", item: "Item", qty: "Qty", price: "Price", subtotal: "Subtotal", shipping: "Shipping", free: "Free", total: "Total",
+    order: "Order", item: "Item", qty: "Qty", price: "Price", subtotal: "Subtotal", discount: "Promotion discount", shipping: "Shipping", free: "Free", total: "Total",
     shipTo: "Shipping to", coupon: "Coupon", invoice: "View your tax invoice / receipt", size: "Size", one: "One size",
     footer: "Questions? Simply reply to this email.",
     account: "Your personal account", accountP: "Your orders, their status and your invoices are always in your personal account on our site.", accountBtn: "Go to my account",
@@ -18,7 +18,7 @@ const T = {
     subject: (ref) => `ההזמנה שלך בפיקוק ${ref} אושרה`,
     hello: (n) => `תודה${n ? " " + n.split(" ")[0] : ""}.`,
     intro: "קיבלנו את התשלום וההזמנה בהכנה. נעדכן כשהיא תצא למשלוח.",
-    order: "הזמנה", item: "פריט", qty: "כמות", price: "מחיר", subtotal: "סכום ביניים", shipping: "משלוח", free: "חינם", total: "סה״כ",
+    order: "הזמנה", item: "פריט", qty: "כמות", price: "מחיר", subtotal: "סכום ביניים", discount: "הנחת מבצע", shipping: "משלוח", free: "חינם", total: "סה״כ",
     shipTo: "כתובת למשלוח", coupon: "קופון", invoice: "לצפייה בחשבונית המס / קבלה", size: "מידה", one: "מידה אחת",
     footer: "שאלות? אפשר פשוט להשיב למייל הזה.",
     account: "האזור האישי שלך", accountP: "ההזמנות שלך, הסטטוס שלהן והחשבוניות נמצאים תמיד באזור האישי באתר.", accountBtn: "לאזור האישי",
@@ -40,7 +40,10 @@ export function orderEmail({ evt, order, ref, paid, consistent, coupon, params, 
       <td style="padding:12px 0;border-bottom:1px solid #e4ddcf;text-align:${end};white-space:nowrap">${money(l.total, lang)}</td></tr>`;
   }).join("");
   const sum = (label, val, strong) => `<tr><td colspan="2" style="padding:6px 0;${strong ? "font-weight:600;font-size:17px" : "color:#4f6670"}">${label}</td><td style="padding:6px 0;text-align:${end};${strong ? "font-weight:600;font-size:17px" : ""}">${val}</td></tr>`;
-  const totals = order ? sum(t.subtotal, money(order.subtotal, lang)) + sum(t.shipping, order.shipping ? money(order.shipping, lang) : t.free) + (coupon ? sum(`${t.coupon} ${esc(coupon.code)}`, "−" + money(coupon.discount, lang)) : "") + sum(t.total, money(paid ?? order.total, lang), true) : "";
+  const promoNames = (order?.promos || []).map((p) => p.name?.[lang] || p.name?.he || p.id).join(", ");
+  const promoRows = order?.discount ? sum(esc(t.discount + (promoNames ? ` (${promoNames})` : "")), "−" + money(order.discount, lang)) : "";
+  const shipLabel = t.shipping + (order?.methodName ? ` · ${esc(order.methodName[lang] || order.methodName.he)}` : "");
+  const totals = order ? sum(t.subtotal, money(order.subtotal, lang)) + promoRows + sum(shipLabel, order.shipping ? money(order.shipping, lang) : t.free) + (coupon ? sum(`${t.coupon} ${esc(coupon.code)}`, "−" + money(coupon.discount, lang)) : "") + sum(t.total, money(paid ?? order.total, lang), true) : "";
   const address = [params.address, params.city].filter(Boolean).map(esc).join(", ");
 
   const ownerBlock = audience === "owner" ? `

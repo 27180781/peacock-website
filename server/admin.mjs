@@ -2,12 +2,13 @@
 // Closed (503) while ADMIN_PASSWORD is not set.
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import { SHAPES } from "./store.mjs";
+import { validateShop, quote } from "./shop.mjs";
 
 const COOKIE = "pk_admin";
 const TTL = 12 * 3600;
 const IMG = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
-export function createAdmin({ store, cfg, json, readBody, HttpError }) {
+export function createAdmin({ store, cfg, json, readBody, HttpError, address }) {
   const fails = new Map(); // failed logins per IP: 8 per 15 minutes
   const secret = cfg.adminSecret || randomBytes(32).toString("hex");
   const sign = (v) => createHmac("sha256", secret).update(v).digest("base64url");
@@ -57,7 +58,20 @@ export function createAdmin({ store, cfg, json, readBody, HttpError }) {
     try {
       if (path === "data" && method === "GET")
         return json(res, 200, { persistent: store.persistent, shapes: SHAPES,
-          categories: d.categories, sizes: d.sizes, colors: d.colors, products: d.products, orders: d.orders.slice(0, 500) });
+          categories: d.categories, sizes: d.sizes, colors: d.colors, products: d.products, orders: d.orders.slice(0, 500), shop: store.shop });
+      // Official list of cities and districts, for choosing where each shipping zone applies.
+      if (path === "places" && method === "GET")
+        return json(res, 200, { districts: address?.districts || [], cities: (address?.cities || []).map((c) => [c.he, c.district]) });
+      // Try settings before saving: which zone an address falls in, its delivery options, prices and promotions.
+      if (path === "shop/test" && method === "POST") {
+        const b = await body(req);
+        const shop = validateShop(b.shop, d);
+        const n = Math.max(1, Math.min(20, Math.floor(Number(b.items) || 1)));
+        const total = Math.max(0, Math.round(Number(b.amount) || 0));
+        const lines = Array.from({ length: n }, (_, i) => { const unit = Math.floor(total / n) + (i < total % n ? 1 : 0); return { id: "test", type: "", q: 1, unit, total: unit }; });
+        return json(res, 200, quote(shop, lines, { city: String(b.city || "").slice(0, 60), findCity: address?.findCity }));
+      }
+      if (path === "shop" && method === "PUT") return json(res, 200, await store.setShop(await body(req)));
       if (path === "products" && method === "POST") return json(res, 201, await store.replaceProduct(await body(req)));
       let m = /^products\/([a-z0-9_-]+)$/.exec(path);
       if (m && method === "PUT") return json(res, 200, await store.replaceProduct(await body(req), m[1]));
@@ -85,8 +99,13 @@ export function createAdmin({ store, cfg, json, readBody, HttpError }) {
         return json(res, 200, { ok: true });
       }
       if (path === "export" && method === "GET")
-        return json(res, 200, d, { "content-disposition": `attachment; filename="peacock-backup-${new Date().toISOString().slice(0, 10)}.json"` });
-      if (path === "import" && method === "PUT") { await store.importAll(await body(req, 20 * 1024 * 1024)); return json(res, 200, { ok: true }); }
+        return json(res, 200, { ...d, shop: store.shop }, { "content-disposition": `attachment; filename="peacock-backup-${new Date().toISOString().slice(0, 10)}.json"` });
+      if (path === "import" && method === "PUT") {
+        const b = await body(req, 20 * 1024 * 1024);
+        await store.importAll(b);
+        if (b.shop) await store.setShop(b.shop); // shipping and promotions, in backups made since they exist
+        return json(res, 200, { ok: true });
+      }
     } catch (e) { fail(e); }
     throw new HttpError(404, "not_found");
   };

@@ -61,6 +61,23 @@ label.f>span{display:block;margin-bottom:4px}
 .filter{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.filter input,.filter select{width:auto;min-width:180px}
 details.o summary{cursor:pointer}
 .ltr{direction:ltr;text-align:left}
+.zhead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.card.offz{background:#f7f5f0}
+.lbl2{font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;padding:3px 10px;border-radius:20px;font-size:13px;cursor:pointer}
+.chip input{display:none}.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tg{display:inline-flex;align-items:center;gap:4px;background:#efe8da;padding:3px 4px 3px 10px;border-radius:20px;font-size:13px}
+.tg button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:15px;line-height:1;padding:0 4px}
+table.meth input[type=text]{min-width:110px}table.meth input[type=number]{width:80px}
+table.meth td{padding:5px 6px}
+.chk.blk{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px}
+.chk.blk input{margin-top:5px}
+.sub{margin:-4px 0 16px;padding-inline-start:26px}
+.savebar{position:sticky;bottom:0;background:#fffdf8ee;border-top:1px solid var(--line);padding:12px 0;margin-top:22px;display:flex;gap:10px;align-items:center;justify-content:flex-end;backdrop-filter:blur(4px)}
+.savebar .muted{margin-inline-end:auto}
+input[type=date]{border:1px solid #cfc6b5;background:#fff;padding:6px 9px;width:100%}
 </style>
 </head>
 <body>
@@ -77,10 +94,14 @@ const ERR={bad_password:"סיסמה שגויה",rate_limited:"יותר מדי נ
   bad_id:"קוד מוצר לא תקין (אותיות באנגלית קטנות, ספרות, מקף)",id_taken:"קוד המוצר כבר קיים",bad_price:"מחיר לא תקין",bad_colors:"בחרו לפחות צבע אחד",
   bad_category:"בחרו קטגוריה",missing_text:"חסר שם בעברית או באנגלית",bad_sizes:"חסרות מידות",bad_hex:"קוד צבע לא תקין",bad_key:"קוד לא תקין (אותיות באנגלית קטנות, ספרות, מקף)",
   bad_type:"אפשר להעלות רק JPG, PNG או WEBP",too_large:"הקובץ גדול מ-5MB",duplicate_id:"יש בקובץ שני מוצרים עם אותו קוד",
-  login_required:"פג תוקף הכניסה. היכנסו שוב",image_in_use:"התמונה בשימוש",not_found:"לא נמצא"};
+  login_required:"פג תוקף הכניסה. היכנסו שוב",bad_google_key:"מפתח Google לא תקין",two_defaults:"יכול להיות רק אזור ברירת מחדל אחד",zone_name:"חסר שם לאזור",
+  pickup_name:"חסר שם לאיסוף העצמי",promo_name:"חסר שם למבצע",bad_promo_type:"סוג מבצע לא תקין",bad_zone_id:"שגיאה במזהה אזור",bad_method_id:"שגיאה במזהה שיטת משלוח",bad_promo_id:"שגיאה במזהה מבצע",image_in_use:"התמונה בשימוש",not_found:"לא נמצא"};
 const errText=e=>{const c=String(e||"");if(c.startsWith("color_in_use:"))return"הצבע בשימוש במוצר, ולכן אי אפשר למחוק אותו: "+c.split(":")[1];
   if(c.startsWith("category_in_use:"))return"יש מוצרים בקטגוריה הזו, ולכן אי אפשר למחוק אותה: "+c.split(":")[1];
-  if(c.startsWith("bad_sizes:"))return"חסרות מידות בקטגוריה "+c.split(":")[1];return ERR[c]||("שגיאה: "+c)};
+  if(c.startsWith("bad_sizes:"))return"חסרות מידות בקטגוריה "+c.split(":")[1];
+  const[k,n]=[c.split(":")[0],c.split(":").slice(1).join(":")];
+  const M={method_name:"חסר שם לשיטת משלוח באזור ",zone_methods:"צריך לפחות שיטת משלוח פעילה אחת באזור ",promo_value:"חסר ערך הנחה במבצע ",promo_dates:"תאריך הסיום לפני תאריך ההתחלה במבצע ",promo_scope:"לא נבחרו קטגוריות או מוצרים במבצע "};
+  if(M[k])return M[k]+n;return ERR[c]||("שגיאה: "+c)};
 
 let D=null, view="products", editing=null;
 
@@ -102,11 +123,11 @@ function renderLogin(msg){
 }
 
 function shell(inner){
-  const tabs=[["products","מוצרים"],["colors","צבעים"],["categories","קטגוריות ומידות"],["orders","הזמנות"],["backup","גיבוי"]];
+  const tabs=[["products","מוצרים"],["colors","צבעים"],["categories","קטגוריות ומידות"],["orders","הזמנות"],["shipping","משלוחים"],["promos","מבצעים"],["backup","גיבוי"]];
   $("#app").innerHTML=`<header><span class="logo">PEACOCK</span><nav>${tabs.map(([k,v])=>`<button data-v="${k}" class="${view===k?"on":""}">${v}</button>`).join("")}</nav>
   <a class="out" href="/" target="_blank" style="text-decoration:none">לאתר ↗</a><button class="out" id="out">יציאה</button></header>
   <main>${D.persistent?"":`<div class="warn"><b>שימו לב:</b> השרת עוד לא מחובר למסד הנתונים (DATABASE_URL), ולכן שינויים כאן יימחקו בעדכון הבא של האתר.</div>`}${inner}</main>`;
-  $$("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;editing=null;render()});
+  $$("nav button").forEach(b=>b.onclick=()=>{if(shDirty&&!confirm("יש שינויים במשלוחים או במבצעים שלא נשמרו. לעבור בלי לשמור?"))return;if(shDirty)SH=null;shDirty=false;view=b.dataset.v;editing=null;render()});
   $("#out").onclick=async()=>{await api("POST","logout").catch(()=>{});D=null;renderLogin()};
 }
 function render(){
@@ -115,6 +136,8 @@ function render(){
   if(view==="colors")return renderColors();
   if(view==="categories")return renderCategories();
   if(view==="orders")return renderOrders();
+  if(view==="shipping")return renderShipping();
+  if(view==="promos")return renderPromos();
   if(view==="backup")return renderBackup();
 }
 const sizesOf=p=>(p.sizes&&p.sizes.length?p.sizes:D.sizes[p.type]||[]);
@@ -260,7 +283,7 @@ function renderOrders(){
   <td><b class="ltr">${esc(o.ref)}</b>${o.consistent?"":` <span class="tag low" title="הסכום ששולם לא תואם להזמנה">לבדיקה</span>`}${(o.flags||[]).length?` <span class="tag off" title="${esc(o.flags.join(", "))}">נמכר מעבר למלאי</span>`:""}
     ${o.document?.url?`<br><a href="${esc(o.document.url)}" target="_blank" rel="noopener" class="muted">מסמך ${esc(o.document.number??"")}</a>`:""}</td>
   <td><details class="o"><summary>${esc(o.customer?.name)}</summary><div class="muted">${esc(o.customer?.email)}<br>${esc(o.customer?.phone)}<br>${esc(o.customer?.address)}, ${esc(o.customer?.city)}</div></details></td>
-  <td>${(o.lines||[]).map(l=>`${esc(pname(l.id))} · ${esc(D.colors[l.c]?.name.he||l.c)} · ${esc(l.s==="one"?"מידה אחת":l.s)} × ${l.q}`).join("<br>")}${o.coupon?`<br><span class="muted">קופון ${esc(o.coupon.code)}</span>`:""}</td>
+  <td>${(o.lines||[]).map(l=>`${esc(pname(l.id))} · ${esc(D.colors[l.c]?.name.he||l.c)} · ${esc(l.s==="one"?"מידה אחת":l.s)} × ${l.q}`).join("<br>")}${o.coupon?`<br><span class="muted">קופון ${esc(o.coupon.code)}</span>`:""}${o.discount?`<br><span class="muted">מבצע: ${esc((o.promos||[]).map(p=>p.name?.he||p.id).join(", "))} (−${ils(o.discount)})</span>`:""}${o.shipMethod?`<br><span class="muted">${esc(o.shipMethod.name?.he||o.shipMethod.key)}${o.shipping?" · "+ils(o.shipping):" · חינם"}</span>`:""}</td>
   <td>${typeof o.amount==="number"?ils(o.amount):""}</td>
   <td><select class="os" data-ref="${esc(o.ref)}">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${o.status===k?"selected":""}>${v}</option>`).join("")}</select></td></tr>`).join("")||`<tr><td colspan="6" class="muted">עוד אין הזמנות</td></tr>`}
   </tbody></table><p class="muted">ביטול הזמנה כאן לא מחזיר כסף ולא מחזיר מלאי: זיכוי מפיקים ברצף, ואת המלאי מעדכנים במוצר.</p>`);
@@ -268,9 +291,172 @@ function renderOrders(){
   $$(".os").forEach(s=>s.onchange=async()=>{try{const o=await api("PATCH","orders/"+encodeURIComponent(s.dataset.ref),{status:s.value});Object.assign(D.orders.find(x=>x.ref===o.ref),o);toast("עודכן")}catch(er){toast(errText(er.message),1)}});
 }
 
+// ---------- shop settings: shipping, address lookup, promotions ----------
+let SH=null, shDirty=false, PLACES=null;
+const toAg=v=>v===""||v==null?null:Math.round(parseFloat(String(v).replace(/,/g,""))*100);
+const fromAg=a=>a==null?"":String(a/100);
+const uid=(p,list)=>{let n=1;while(list.some(x=>x.id===p+n))n++;return p+n};
+function shopCopy(){if(!SH){SH=structuredClone(D.shop);shDirty=false}return SH}
+function markDirty(){shDirty=true;const b=$("#shSave");if(b){b.disabled=false;$("#shState").textContent="יש שינויים שלא נשמרו"}}
+async function loadPlaces(){if(!PLACES){try{PLACES=await api("GET","places")}catch(e){PLACES={districts:[],cities:[]}}}return PLACES}
+function saveBar(){return `<div class="savebar"><span class="muted" id="shState">${shDirty?"יש שינויים שלא נשמרו":"הכול שמור"}</span><button class="btn" id="shUndo" ${shDirty?"":"disabled"}>ביטול השינויים</button><button class="btn solid" id="shSave" ${shDirty?"":"disabled"}>שמירה</button></div>`}
+function bindSave(rerender){
+  $("#shSave").onclick=async()=>{try{D.shop=await api("PUT","shop",SH);SH=null;shopCopy();rerender();toast("נשמר. השינוי כבר פעיל באתר")}catch(er){toast(errText(er.message),1)}};
+  $("#shUndo").onclick=()=>{SH=null;rerender()};
+}
+// generic binding: data-k="a.b.c" paths inside an object
+const getPath=(o,p)=>p.split(".").reduce((a,k)=>a?.[k],o);
+function setPath(o,p,v){const ks=p.split(".");const last=ks.pop();ks.reduce((a,k)=>a[k],o)[last]=v}
+function bindFields(root,rerenderOn){
+  $$("[data-k]",root).forEach(el=>{
+    const ev=el.type==="checkbox"||el.type==="radio"||el.tagName==="SELECT"?"change":"input";
+    el.addEventListener(ev,()=>{
+      let v=el.type==="checkbox"?el.checked:el.value;
+      if(el.dataset.money!==undefined)v=toAg(v);
+      else if(el.dataset.num!==undefined)v=v===""?0:Number(v);
+      setPath(SH,el.dataset.k,v);markDirty();
+      if(rerenderOn&&el.dataset.re!==undefined)rerenderOn();
+    });
+  });
+}
+const inp=(k,val,attrs="")=>`<input type="text" data-k="${k}" value="${esc(val??"")}" ${attrs}>`;
+const money=(k,val,ph="")=>`<input type="number" min="0" step="1" data-k="${k}" data-money value="${esc(fromAg(val))}" placeholder="${ph}">`;
+const num=(k,val,min=0,max=60)=>`<input type="number" min="${min}" max="${max}" step="1" data-k="${k}" data-num value="${esc(val)}">`;
+const chk=(k,val,label,re)=>`<label class="chk"><input type="checkbox" data-k="${k}" ${val?"checked":""} ${re?"data-re":""}> ${label}</label>`;
+
+// ----- tester -----
+function testerHtml(){const t=renderShipping.test||{city:"",amount:"",items:1};
+  return `<div class="card tester"><h2 style="margin-top:0">בדיקה לפני שמירה</h2><p class="muted">כך הקופה תחשב הזמנה לפי ההגדרות שעל המסך (גם לפני שמירה).</p>
+  <div class="grid3"><label class="f"><span>עיר</span><input type="text" id="tCity" list="tCities" value="${esc(t.city)}" placeholder="למשל: בני ברק"></label>
+  <label class="f"><span>סכום הסל (₪)</span><input type="number" id="tAmount" min="0" value="${esc(t.amount)}" placeholder="למשל: 650"></label>
+  <label class="f"><span>מספר פריטים</span><input type="number" id="tItems" min="1" max="20" value="${esc(t.items)}"></label></div>
+  <datalist id="tCities"></datalist><button class="btn" id="tGo">חישוב</button><div id="tOut" style="margin-top:14px"></div></div>`}
+function bindTester(){
+  loadPlaces().then(p=>{const dl=$("#tCities");if(dl)dl.innerHTML=p.cities.map(c=>`<option value="${esc(c[0])}">`).join("")});
+  $("#tGo").onclick=async()=>{
+    const t={city:$("#tCity").value.trim(),amount:$("#tAmount").value,items:$("#tItems").value};renderShipping.test=t;
+    try{const q=await api("POST","shop/test",{shop:SH,city:t.city,amount:toAg(t.amount)||0,items:t.items});
+      const day=iso=>new Date(iso+"T12:00:00").toLocaleDateString("he-IL",{weekday:"short",day:"numeric",month:"numeric"});
+      $("#tOut").innerHTML=`<p><b>${q.city?esc(q.city):"בלי עיר"}</b>${q.city&&!q.cityKnown?' <span class="tag low">העיר לא נמצאה ברשימה הרשמית</span>':""} · אזור: <b>${q.zone?esc(q.zone.name.he):"אין"}</b>${q.deliverable?"":' · <span class="tag off">אין משלוח לכאן</span>'}</p>
+      ${q.promos.length?`<p>מבצעים: ${q.promos.map(p=>`${esc(p.name.he)} (−${ils(p.amount)})`).join(", ")}</p>`:'<p class="muted">אין מבצע שחל על הסל הזה.</p>'}
+      <table><thead><tr><th>אפשרות</th><th>מחיר ללקוח</th><th>הגעה</th></tr></thead><tbody>${q.options.map(o=>`<tr><td>${esc(o.name.he)}</td><td>${o.price?ils(o.price):`חינם${o.freeBy==="promo"?" (מבצע)":o.freeBy==="threshold"?" (מעל הסף)":""}`}</td><td>${day(o.eta.from)}${o.eta.to!==o.eta.from?" עד "+day(o.eta.to):""}</td></tr>`).join("")||'<tr><td colspan="3" class="muted">אין אפשרויות משלוח</td></tr>'}</tbody></table>
+      <p>סה״כ לתשלום: <b>${ils(q.total)}</b>${q.freeShipIn?` · עוד ${ils(q.freeShipIn)} למשלוח חינם`:""}</p>`;
+    }catch(er){$("#tOut").innerHTML=`<p class="tag off">${esc(errText(er.message))}</p>`}
+  };
+}
+
+// ----- shipping tab -----
+async function renderShipping(){
+  const s=shopCopy(), sh=s.shipping, places=await loadPlaces();
+  const addr=s.address;
+  const zoneCard=(z,zi)=>{
+    const where=z.isDefault?`<p class="muted">אזור ברירת המחדל חל על כל עיר שלא מופיעה באזור אחר.</p>`:`
+      <div class="lbl2">נפות (כל היישובים בנפה)</div>
+      <div class="chips">${places.districts.map(d=>`<label class="chip ${z.districts.includes(d)?"on":""}"><input type="checkbox" data-zd="${zi}" value="${esc(d)}" ${z.districts.includes(d)?"checked":""}>${esc(d)}</label>`).join("")||'<span class="muted">הרשימה לא נטענה</span>'}</div>
+      <div class="lbl2">ערים ויישובים</div>
+      <div class="tags">${z.cities.map((c,ci)=>`<span class="tg">${esc(c)}<button data-zcdel="${zi}:${ci}" aria-label="הסרה">×</button></span>`).join("")}
+      <input type="text" list="allCities" data-zcadd="${zi}" placeholder="הקלידו עיר ולחצו Enter" style="width:220px"></div>`;
+    return `<div class="card zone ${z.active?"":"offz"}">
+    <div class="zhead"><div class="grid2" style="flex:1"><label class="f"><span>שם האזור</span>${inp(`shipping.zones.${zi}.name.he`,z.name.he)}</label><label class="f"><span>English name</span>${inp(`shipping.zones.${zi}.name.en`,z.name.en,'dir="ltr"')}</label></div>
+    <button class="btn sm danger" data-zdel="${zi}">מחיקת האזור</button></div>
+    <div>${chk(`shipping.zones.${zi}.active`,z.active,"יש משלוחים לאזור הזה",1)}
+    <label class="chk"><input type="radio" name="defz" data-zdef="${zi}" ${z.isDefault?"checked":""}> ברירת מחדל (כל השאר)</label></div>
+    ${where}
+    ${z.active?`<div class="lbl2">שיטות משלוח לאזור</div>
+    <div style="overflow-x:auto"><table class="meth"><thead><tr><th>שם</th><th>English</th><th>מחיר ₪</th><th>ימי עסקים: מ־</th><th>עד</th><th>חינם מעל ₪</th><th>פעיל</th><th></th></tr></thead><tbody>
+    ${z.methods.map((m,mi)=>{const k=`shipping.zones.${zi}.methods.${mi}`;return `<tr><td>${inp(k+".name.he",m.name.he)}</td><td>${inp(k+".name.en",m.name.en,'dir="ltr"')}</td>
+      <td>${money(k+".price",m.price)}</td><td>${num(k+".daysMin",m.daysMin)}</td><td>${num(k+".daysMax",m.daysMax)}</td><td>${money(k+".freeOver",m.freeOver,"אף פעם")}</td>
+      <td><input type="checkbox" data-k="${k}.active" ${m.active?"checked":""}></td><td><button class="btn sm danger" data-mdel="${zi}:${mi}">×</button></td></tr>`}).join("")}
+    </tbody></table></div><button class="btn sm" data-madd="${zi}" style="margin-top:8px">+ שיטת משלוח (למשל אקספרס)</button>
+    <p class="muted">0 ימי עסקים = באותו יום. "חינם מעל" ריק = המשלוח בתשלום תמיד (אלא אם יש מבצע משלוח חינם).</p>`:`<p class="muted">לקוחות מהאזור הזה יראו שאין אליהם משלוח${sh.pickup.active?", ויוכלו לבחור איסוף עצמי":""}.</p>`}
+    </div>`};
+  shell(`<h1>משלוחים וכתובות</h1>
+  <div class="card"><h2 style="margin-top:0">השלמת כתובות בקופה</h2>
+   <label class="chk blk"><input type="radio" name="prov" data-k="address.provider" value="israel" ${addr.provider==="israel"?"checked":""} data-re> <span><b>רשימת הערים והרחובות הרשמית של ישראל</b> <span class="tag new">חינם, מומלץ</span><br><span class="muted">הלקוח בוחר עיר מהרשימה, ואחר כך רחוב מתוך הרחובות של העיר. בלי חשבון ובלי עלות.</span></span></label>
+   <label class="chk blk"><input type="radio" name="prov" data-k="address.provider" value="google" ${addr.provider==="google"?"checked":""} data-re> <span><b>Google Maps</b><br><span class="muted">הלקוח מקליד כתובת מלאה וגוגל משלים רחוב, מספר ועיר. דורש מפתח API.</span></span></label>
+   ${addr.provider==="google"?`<div class="sub"><label class="f"><span>מפתח Google Maps API</span>${inp("address.googleKey",addr.googleKey,'dir="ltr" autocomplete="off" placeholder="AIza..."')}</label>
+   <details class="o"><summary>איך מקבלים מפתח</summary><ol class="muted"><li>נכנסים ל-<a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> ופותחים פרויקט.</li><li>ב-APIs &amp; Services → Library מפעילים את <b dir="ltr">Places API (New)</b> (צריך להגדיר חשבון חיוב; בהיקף של חנות זה בדרך כלל בתוך המכסה החינמית).</li><li>ב-Credentials יוצרים API key, ובהגבלות המפתח מגבילים אותו ל-Places API (New) בלבד.</li><li>מדביקים כאן ושומרים. המפתח נשמר בשרת ולא נחשף לגולשים.</li></ol></details></div>`:""}
+   <label class="chk blk"><input type="radio" name="prov" data-k="address.provider" value="off" ${addr.provider==="off"?"checked":""} data-re> <span><b>בלי השלמה</b><br><span class="muted">הלקוח מקליד עיר ורחוב בעצמו.</span></span></label>
+  </div>
+  <div class="card"><h2 style="margin-top:0">זמני משלוח</h2>
+   <div class="grid2"><label class="f"><span>הזמנה עד השעה הזו יוצאת באותו יום</span><select data-k="shipping.cutoffHour" data-num>${Array.from({length:25},(_,h)=>`<option value="${h}" ${sh.cutoffHour===h?"selected":""}>${h===24?"כל היום":String(h).padStart(2,"0")+":00"}</option>`).join("")}</select></label>
+   <div class="f" style="padding-top:22px">${chk("shipping.fridayWorks",sh.fridayWorks,"שולחים גם ביום שישי")}</div></div>
+   <p class="muted">ימי העסקים הם ראשון עד חמישי${sh.fridayWorks?" ושישי":""}. הקופה מציגה ללקוח תאריך הגעה משוער לפי השעה, ימי העסקים והזמן של שיטת המשלוח.</p></div>
+  <h2>אזורי משלוח</h2><p class="muted">לכל כתובת נבחר אזור אחד: קודם אזור שהעיר מופיעה בו בשמה, אחר כך אזור שכולל את הנפה שלה, ואם אין, אזור ברירת המחדל.</p>
+  <datalist id="allCities">${places.cities.map(c=>`<option value="${esc(c[0])}">`).join("")}</datalist>
+  ${sh.zones.map(zoneCard).join("")}
+  <button class="btn" id="zAdd">+ אזור משלוח</button>
+  <div class="card" style="margin-top:22px"><h2 style="margin-top:0">איסוף עצמי</h2>
+   ${chk("shipping.pickup.active",sh.pickup.active,"לאפשר איסוף עצמי",1)}
+   ${sh.pickup.active?`<div class="grid2" style="margin-top:12px"><label class="f"><span>שם</span>${inp("shipping.pickup.name.he",sh.pickup.name.he)}</label><label class="f"><span>English name</span>${inp("shipping.pickup.name.en",sh.pickup.name.en,'dir="ltr"')}</label>
+   <label class="f"><span>כתובת האיסוף</span>${inp("shipping.pickup.address.he",sh.pickup.address.he)}</label><label class="f"><span>Pickup address</span>${inp("shipping.pickup.address.en",sh.pickup.address.en,'dir="ltr"')}</label></div>
+   <div class="grid3"><label class="f"><span>מחיר ₪</span>${money("shipping.pickup.price",sh.pickup.price)}</label><label class="f"><span>מוכן לאיסוף אחרי (ימי עסקים): מ־</span>${num("shipping.pickup.daysMin",sh.pickup.daysMin)}</label><label class="f"><span>עד</span>${num("shipping.pickup.daysMax",sh.pickup.daysMax)}</label></div>`:""}
+  </div>
+  ${testerHtml()}${saveBar()}`);
+  bindFields($("main"),renderShipping);
+  bindSave(renderShipping);bindTester();
+  $$("[data-zdel]").forEach(b=>b.onclick=()=>{const z=sh.zones[b.dataset.zdel];if(!confirm(`למחוק את האזור "${z.name.he}"?`))return;sh.zones.splice(b.dataset.zdel,1);markDirty();renderShipping()});
+  $$("[data-zdef]").forEach(r=>r.onchange=()=>{sh.zones.forEach((z,i)=>z.isDefault=i===+r.dataset.zdef);markDirty();renderShipping()});
+  $$("[data-zd]").forEach(c=>c.onchange=()=>{const z=sh.zones[c.dataset.zd];z.districts=c.checked?[...z.districts,c.value]:z.districts.filter(d=>d!==c.value);c.parentElement.classList.toggle("on",c.checked);markDirty()});
+  $$("[data-zcdel]").forEach(b=>b.onclick=()=>{const[zi,ci]=b.dataset.zcdel.split(":");sh.zones[zi].cities.splice(ci,1);markDirty();renderShipping()});
+  $$("[data-zcadd]").forEach(i=>{const add=()=>{const z=sh.zones[i.dataset.zcadd];const vals=i.value.split(/[,\n]/).map(v=>v.trim()).filter(Boolean);if(!vals.length)return;
+      vals.forEach(v=>{if(!z.cities.includes(v))z.cities.push(v)});markDirty();renderShipping().then(()=>{const n=$(`[data-zcadd="${i.dataset.zcadd}"]`);n&&n.focus()})};
+    i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
+    i.onchange=()=>{if(places.cities.some(c=>c[0]===i.value.trim()))add()}});
+  $$("[data-madd]").forEach(b=>b.onclick=()=>{const z=sh.zones[b.dataset.madd];z.methods.push({id:uid("m",z.methods),name:{he:"משלוח אקספרס",en:"Express delivery"},price:5000,daysMin:0,daysMax:1,freeOver:null,active:true});markDirty();renderShipping()});
+  $$("[data-mdel]").forEach(b=>b.onclick=()=>{const[zi,mi]=b.dataset.mdel.split(":");sh.zones[zi].methods.splice(mi,1);markDirty();renderShipping()});
+  $("#zAdd").onclick=()=>{sh.zones.push({id:uid("z",sh.zones),name:{he:"אזור חדש",en:"New zone"},cities:[],districts:[],isDefault:!sh.zones.some(z=>z.isDefault),active:true,
+    methods:[{id:"home",name:{he:"משלוח עד הבית",en:"Home delivery"},price:3500,daysMin:2,daysMax:4,freeOver:100000,active:true}]});markDirty();renderShipping()};
+}
+
+// ----- promotions tab -----
+const PTYPE={percent:"אחוז הנחה",amount:"הנחה בשקלים",bundle:"קנו כמה, קבלו הנחה על הזול",free_shipping:"משלוח חינם"};
+function promoState(p){const d=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"});
+  if(!p.active)return'<span class="tag">כבוי</span>';if(p.start&&p.start>d)return'<span class="tag low">מתוזמן</span>';if(p.end&&p.end<d)return'<span class="tag">הסתיים</span>';return'<span class="tag new">פעיל עכשיו</span>'}
+function promoSummary(p){
+  const v=p.type==="percent"?`${p.value||0}% הנחה`:p.type==="amount"?`${ils(p.value||0)} הנחה`:p.type==="bundle"?`בקניית ${p.buy} פריטים, ${p.value>=100?"הזול חינם":`${p.value}% הנחה על הזול`}`:"משלוח חינם";
+  const on=p.scope==="all"?"על כל המוצרים":p.scope==="categories"?`על ${p.categories.map(k=>D.categories[k]?.he||k).join(", ")||"(לא נבחרו קטגוריות)"}`:`על ${p.products.length} מוצרים`;
+  const cond=[p.minSubtotal?`מעל ${ils(p.minSubtotal)}`:"",p.minItems?`מ-${p.minItems} פריטים`:"",p.type==="free_shipping"&&p.zones.length?`באזורים: ${p.zones.map(z=>SH.shipping.zones.find(x=>x.id===z)?.name.he||z).join(", ")}`:""].filter(Boolean).join(", ");
+  return `${v} ${p.type==="free_shipping"?"":on}${cond?", "+cond:""}${p.start||p.end?` · ${p.start?"מ-"+p.start.split("-").reverse().join("."):""}${p.end?" עד "+p.end.split("-").reverse().join("."):""}`:""}`;
+}
+function renderPromos(){
+  const s=shopCopy();
+  const card=(p,i)=>{const k=`promos.${i}`;return `<div class="card promo ${p.active?"":"offz"}">
+    <div class="zhead"><div style="flex:1"><b>${esc(p.name.he||"מבצע")}</b> ${promoState(p)}<div class="muted">${esc(promoSummary(p))}</div></div><button class="btn sm danger" data-pdel="${i}">מחיקה</button></div>
+    <div class="grid2"><label class="f"><span>שם המבצע (מוצג ללקוח)</span>${inp(k+".name.he",p.name.he,'placeholder="למשל: 10% הנחה על חצאיות"')}</label><label class="f"><span>English name</span>${inp(k+".name.en",p.name.en,'dir="ltr"')}</label></div>
+    <div class="grid3"><label class="f"><span>סוג</span><select data-k="${k}.type" data-re>${Object.entries(PTYPE).map(([t,l])=>`<option value="${t}" ${p.type===t?"selected":""}>${l}</option>`).join("")}</select></label>
+    ${p.type==="percent"?`<label class="f"><span>אחוז הנחה</span>${num(k+".value",p.value,1,100)}</label>`:""}
+    ${p.type==="amount"?`<label class="f"><span>סכום ההנחה ₪</span>${money(k+".value",p.value)}</label>`:""}
+    ${p.type==="bundle"?`<label class="f"><span>בקניית כמה פריטים</span>${num(k+".buy",p.buy||2,2,20)}</label><label class="f"><span>הנחה על הזול ביותר (%) · 100 = חינם</span>${num(k+".value",p.value,1,100)}</label>`:""}
+    </div>
+    <div class="grid3"><label class="f"><span>מינימום סכום ₪ (לא חובה)</span>${money(k+".minSubtotal",p.minSubtotal||null,"בלי מינימום")}</label><label class="f"><span>מינימום פריטים (לא חובה)</span>${num(k+".minItems",p.minItems,0,100)}</label><div></div>
+    <label class="f"><span>מתאריך (לא חובה)</span><input type="date" data-k="${k}.start" value="${esc(p.start)}" data-re></label><label class="f"><span>עד תאריך, כולל (לא חובה)</span><input type="date" data-k="${k}.end" value="${esc(p.end)}" data-re></label></div>
+    ${p.type!=="free_shipping"?`<label class="f"><span>חל על</span><select data-k="${k}.scope" data-re><option value="all" ${p.scope==="all"?"selected":""}>כל המוצרים</option><option value="categories" ${p.scope==="categories"?"selected":""}>קטגוריות מסוימות</option><option value="products" ${p.scope==="products"?"selected":""}>מוצרים מסוימים</option></select></label>
+    ${p.scope==="categories"?`<div class="chips">${Object.entries(D.categories).map(([c,v])=>`<label class="chip ${p.categories.includes(c)?"on":""}"><input type="checkbox" data-pl="${i}:categories" value="${esc(c)}" ${p.categories.includes(c)?"checked":""}>${esc(v.he)}</label>`).join("")}</div>`:""}
+    ${p.scope==="products"?`<div class="chips">${D.products.map(x=>`<label class="chip ${p.products.includes(x.id)?"on":""}"><input type="checkbox" data-pl="${i}:products" value="${esc(x.id)}" ${p.products.includes(x.id)?"checked":""}>${esc(x.name.he)}</label>`).join("")}</div>`:""}`
+    :`<div class="lbl2">באיזה אזורים (בלי סימון = בכל האזורים)</div><div class="chips">${s.shipping.zones.map(z=>`<label class="chip ${p.zones.includes(z.id)?"on":""}"><input type="checkbox" data-pl="${i}:zones" value="${esc(z.id)}" ${p.zones.includes(z.id)?"checked":""}>${esc(z.name.he)}</label>`).join("")}</div>`}
+    <div style="margin-top:12px">${chk(k+".active",p.active,"פעיל",1)}${p.type!=="free_shipping"?chk(k+".combinable",p.combinable,"מצטבר עם מבצעים אחרים"):""}${chk(k+".showInBar",p.showInBar,"להציג בפס העליון של האתר")}</div>
+  </div>`};
+  shell(`<h1>מבצעים</h1>
+  <p class="muted">מבצעים חלים אוטומטית בסל ובקופה, בלי קוד. כשכמה מבצעי הנחה חלים יחד, הלקוח מקבל את המשתלם ביותר, ובנוסף את אלה שסומנו "מצטבר". קופונים עם קוד מנוהלים ברצף, והלקוח מזין אותם בדף התשלום.</p>
+  ${s.promos.map(card).join("")||'<div class="card muted">עוד אין מבצעים.</div>'}
+  <div class="bar" style="margin-top:0"><button class="btn" data-padd="percent">+ אחוז הנחה</button><button class="btn" data-padd="amount">+ הנחה בשקלים</button><button class="btn" data-padd="bundle">+ 1+1 / קנו כמה</button><button class="btn" data-padd="free_shipping">+ משלוח חינם</button></div>
+  <div class="card" style="margin-top:22px"><h2 style="margin-top:0">הודעה בפס העליון של האתר</h2><p class="muted">ריק = אוטומטי: שמות המבצעים שסומנו "להציג בפס העליון", ואם אין, סף המשלוח החינם של אזור ברירת המחדל.</p>
+   <div class="grid2"><label class="f"><span>עברית</span>${inp("bar.he",s.bar.he)}</label><label class="f"><span>English</span>${inp("bar.en",s.bar.en,'dir="ltr"')}</label></div></div>
+  ${testerHtml()}${saveBar()}`);
+  bindFields($("main"),renderPromos);bindSave(renderPromos);bindTester();
+  $$("[data-pdel]").forEach(b=>b.onclick=()=>{if(!confirm(`למחוק את המבצע "${s.promos[b.dataset.pdel].name.he}"?`))return;s.promos.splice(b.dataset.pdel,1);markDirty();renderPromos()});
+  $$("[data-pl]").forEach(c=>c.onchange=()=>{const[i,f]=c.dataset.pl.split(":");const p=s.promos[i];p[f]=c.checked?[...p[f],c.value]:p[f].filter(x=>x!==c.value);c.parentElement.classList.toggle("on",c.checked);markDirty()});
+  $$("[data-padd]").forEach(b=>b.onclick=()=>{const type=b.dataset.padd;
+    const base={id:uid("pr",s.promos),type,active:true,start:"",end:"",minSubtotal:0,minItems:0,scope:"all",categories:[],products:[],zones:[],combinable:false,showInBar:false,buy:0,value:0};
+    const preset={percent:{name:{he:"10% הנחה",en:"10% off"},value:10},amount:{name:{he:"100 ₪ הנחה בקנייה מעל 800 ₪",en:"₪100 off orders over ₪800"},value:10000,minSubtotal:80000},
+      bundle:{name:{he:"1+1: השני חינם",en:"Buy one, get one free"},buy:2,value:100},free_shipping:{name:{he:"משלוח חינם",en:"Free shipping"},showInBar:true}}[type];
+    s.promos.push({...base,...preset});markDirty();renderPromos()});
+}
+
 // ---------- backup ----------
 function renderBackup(){
-  shell(`<h1>גיבוי</h1><div class="card"><h2 style="margin-top:0">הורדת גיבוי</h2><p class="muted">קובץ אחד עם כל המוצרים, המלאי, הצבעים, הקטגוריות וההזמנות (התמונות עצמן נשמרות במסד הנתונים ולא נכללות בקובץ).</p>
+  shell(`<h1>גיבוי</h1><div class="card"><h2 style="margin-top:0">הורדת גיבוי</h2><p class="muted">קובץ אחד עם כל המוצרים, המלאי, הצבעים, הקטגוריות, ההזמנות, המשלוחים והמבצעים (התמונות עצמן נשמרות במסד הנתונים ולא נכללות בקובץ).</p>
   <a class="btn solid" href="/api/admin/export" download>הורדת קובץ גיבוי</a></div>
   <div class="card"><h2 style="margin-top:0">שחזור מגיבוי</h2><p class="muted">מחליף את כל הנתונים הנוכחיים בתוכן הקובץ.</p>
   <label class="btn danger"><input type="file" id="imp" accept="application/json,.json" hidden>שחזור מקובץ</label></div>`);
