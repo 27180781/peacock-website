@@ -192,6 +192,27 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 .srow{display:flex;justify-content:space-between;padding:8px 0;color:var(--mute)}
 .srow.tot{color:var(--ink);font-size:19px;border-top:1px solid var(--line);margin-top:8px;padding-top:16px}
 #payMount{min-height:200px}
+/* address suggestions and delivery options */
+.ac{position:relative}
+.sug{position:absolute;inset-inline:0;top:100%;z-index:20;background:var(--bg);border:1px solid var(--line);border-top:0;list-style:none;margin:0;padding:0;max-height:300px;overflow:auto;box-shadow:0 14px 30px rgba(11,47,58,.12)}
+.sug li{padding:11px 14px;cursor:pointer;line-height:1.35}
+.sug li small{display:block;color:var(--mute);font-size:13px}
+.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
+.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px}@media(max-width:520px){.row3{grid-template-columns:1fr 1fr}.row3>.f:first-child{grid-column:1/-1}}
+.opts{display:grid;gap:10px;margin-bottom:8px}
+.opt{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;border:1px solid var(--line);padding:14px 16px;cursor:pointer;transition:border-color .2s}
+.opt:hover{border-color:var(--mute)}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--ink)}
+.opt .when{grid-column:2/-1;color:var(--mute);font-size:14px}
+.opt .pr{font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.opt .pr s{color:var(--mute);margin-inline-end:6px;font-size:14px}
+.optNote{color:var(--mute);font-size:15px;margin:0 0 8px}
+.optNote.warn{color:var(--ink);border-inline-start:2px solid var(--gold);padding-inline-start:12px}
+.srow.promo{color:var(--teal)}
+.hint{font-size:14px;color:var(--mute);margin:0 0 14px}
+.hint b{color:var(--ink);font-weight:500}
+.meter{height:2px;background:var(--line);margin:8px 0 0}.meter i{display:block;height:100%;background:var(--gold)}
 #payMount iframe{width:100%;border:0;display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -473,8 +494,14 @@ input,select,textarea{font-family:inherit}
      <div class="f"><label for="kPhone" data-t="phoneL">Phone</label><input id="kPhone" type="tel" required autocomplete="tel" maxlength="20" dir="ltr"></div>
     </div>
     <div class="lbl" data-t="coShip">Shipping address</div>
-    <div class="f"><label for="kAddr" data-t="coStreet">Street and number</label><input id="kAddr" required autocomplete="street-address" maxlength="100"></div>
-    <div class="f"><label for="kCity" data-t="coCity">City</label><input id="kCity" required autocomplete="address-level2" maxlength="60"></div>
+    <div class="f ac"><label for="kCity" data-t="coCity">City</label><input id="kCity" required autocomplete="off" maxlength="60" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kCitySug"><ul class="sug" id="kCitySug" role="listbox" hidden></ul></div>
+    <div class="row3">
+     <div class="f ac"><label for="kStreet" data-t="coStreetOnly">Street</label><input id="kStreet" required autocomplete="off" maxlength="70" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kStreetSug"><ul class="sug" id="kStreetSug" role="listbox" hidden></ul></div>
+     <div class="f"><label for="kNum" data-t="coNum">No.</label><input id="kNum" required autocomplete="off" maxlength="8" inputmode="text"></div>
+     <div class="f"><label for="kApt" data-t="coApt">Apt. / floor</label><input id="kApt" autocomplete="off" maxlength="20"></div>
+    </div>
+    <div class="lbl" data-t="coMethod">Delivery</div>
+    <div id="coOpts"></div>
     <button class="btn solid" type="submit" id="coGo" data-t="coPay">Continue to payment</button>
     <div class="msg" id="coErr" role="alert"></div>
     <p class="note" data-t="coCoupon">Have a coupon code? You can enter it on the payment page in the next step.</p>
@@ -490,6 +517,7 @@ input,select,textarea{font-family:inherit}
    <div class="lbl" data-t="coSummary">Order summary</div>
    <div id="coLines"></div>
    <div class="srow"><span data-t="subtotal">Subtotal</span><span id="coSub"></span></div>
+   <div id="coPromos"></div>
    <div class="srow"><span data-t="shipping">Shipping</span><span id="coShipV"></span></div>
    <div class="srow tot"><span data-t="total">Total</span><span id="coTot"></span></div>
   </aside>
@@ -572,7 +600,7 @@ input,select,textarea{font-family:inherit}
 <aside class="drawer" id="drawer" data-ta="bag" aria-label="Shopping bag">
  <header><h3 data-t="bag">Shopping bag</h3><button class="icon" id="closeBag" data-ta="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
  <div class="lines" id="lines"></div>
- <div class="sum"><div class="row"><span data-t="total">Total</span><span id="total">₪0</span></div><button class="btn solid" style="width:100%" id="checkout" data-t="checkout">Proceed to checkout</button><div class="msg" id="coMsg"></div></div>
+ <div class="sum"><div id="bagPromos"></div><div class="hint" id="bagHint"></div><div class="row"><span data-t="total">Total</span><span id="total">₪0</span></div><button class="btn solid" style="width:100%" id="checkout" data-t="checkout">Proceed to checkout</button><div class="msg" id="coMsg"></div></div>
 </aside>
 
 <script src="/catalog.js"></script>
@@ -619,14 +647,17 @@ const T={
  colour:['Colour','צבע'],size:['Size','מידה'],oneSize:['One size','מידה אחת'],add:['Add to bag','הוספה לסל'],
  pickSize:['Please select a size','נא לבחור מידה'],soldOut:['Sold out','אזל מהמלאי'],sizeOut:['sold out','אזלה'],coErrStock:['Part of your bag has just sold out. Please review your bag.','חלק מהפריטים בסל אזלו כרגע. נא לעדכן את הסל.'],added:['Added to your bag','הפריט נוסף לסל'],
  details:['Details and fabric','פרטים ובד'],made:['Made in Europe. Dry clean only.','תוצרת אירופה. ניקוי יבש בלבד.'],
- shipP:['Free shipping on orders over ₪1,000, within 3 business days. Exchanges and returns within 30 days.','משלוח חינם בהזמנה מעל 1,000 ₪, עד 3 ימי עסקים. החלפה והחזרה עד 30 יום.'],
+ shipP:['The delivery price and arrival date for your address appear at checkout. Exchanges and returns within 30 days.','מחיר המשלוח ותאריך ההגעה לכתובת שלך מופיעים בקופה. החלפה והחזרה עד 30 יום.'],
  alter:['Alterations','התאמה אישית'],alterP:['Tailoring alterations can be arranged at the boutique. Reach us through the contact page.','ניתן לתאם התאמות תפירה בבוטיק. פנו אלינו דרך עמוד צור קשר.'],
  qty:['Qty','כמות'],remove:['Remove','הסרה'],bagEmpty:['Your bag is empty.','הסל ריק כרגע.'],
  coMsg:['This is a preview. Payment will be connected in the next stage.','זו תצוגה מקדימה. מערכת התשלום תחובר בשלב הבא.'],
  formOk:["This is a preview: the message was not sent. The form will be connected to the brand's mailbox later.",'זו תצוגה מקדימה: ההודעה לא נשלחה. הטופס יחובר לתיבת הדואר של המותג בהמשך.'],
  formErr:['Please fill in name, email and message.','נא למלא שם, דוא"ל והודעה.'],
  newsMsg:['Preview: sign-up will be connected to the mailing system later.','תצוגה מקדימה: ההרשמה תחובר למערכת הדיוור בהמשך.'],
- coBack:['← Continue shopping','→ להמשך קנייה'],coBackShort:['Continue shopping','להמשך קנייה'],coTitle:['Checkout','קופה'],coDetails:['Your details','הפרטים שלך'],coShip:['Shipping address','כתובת למשלוח'],coStreet:['Street and number','רחוב ומספר'],coCity:['City','עיר'],coPay:['Continue to payment','להמשך לתשלום'],coPaying:['One moment…','רגע…'],coSecure:['Payment is processed securely by our payment provider. Card details never reach our site.','התשלום מתבצע בצורה מאובטחת אצל חברת הסליקה. פרטי הכרטיס לא מגיעים לאתר שלנו.'],coPayment:['Payment','תשלום'],coEdit:['Edit details','עריכת הפרטים'],coSummary:['Order summary','סיכום ההזמנה'],subtotal:['Subtotal','סכום ביניים'],shipping:['Shipping','משלוח'],free:['Free','חינם'],
+ coBack:['← Continue shopping','→ להמשך קנייה'],coBackShort:['Continue shopping','להמשך קנייה'],coTitle:['Checkout','קופה'],coDetails:['Your details','הפרטים שלך'],coShip:['Shipping address','כתובת למשלוח'],coStreet:['Street and number','רחוב ומספר'],coCity:['City','עיר'],coStreetOnly:['Street','רחוב'],coNum:['No.','מספר בית'],coApt:['Apt. / floor','דירה / קומה'],
+ coMethod:['Delivery','משלוח'],coCoupon:['Have a coupon code? You can enter it on the payment page in the next step.','יש לך קוד קופון? אפשר להזין אותו בדף התשלום בשלב הבא.'],coEnterCity:['Enter your city to see delivery options, times and prices.','הזינו עיר כדי לראות את אפשרויות המשלוח, הזמנים והמחירים.'],coNoDelivery:['We do not deliver to {c} yet.','עדיין אין לנו משלוחים אל {c}.'],coNoDeliveryPick:['We do not deliver to {c} yet. You can pick up your order instead.','עדיין אין לנו משלוחים אל {c}. אפשר לאסוף את ההזמנה.'],
+ coArrives:['Arrives {d}','יגיע {d}'],coArrivesRange:['Arrives {a} – {b}','יגיע בין {a} ל{b}'],coReady:['Ready for pickup {d}','מוכן לאיסוף {d}'],coReadyRange:['Ready for pickup {a} – {b}','מוכן לאיסוף בין {a} ל{b}'],today:['today','היום'],tomorrow:['tomorrow','מחר'],
+ coFreeIn:['Add {v} more for <b>free shipping</b>','עוד {v} ל<b>משלוח חינם</b>'],coShipLater:['Calculated at checkout','יחושב בקופה'],coErrNoDelivery:['Please choose a delivery option for this address.','נא לבחור אפשרות משלוח לכתובת הזו.'],coErrMethod:['Delivery options for this address have changed. Please check and continue.','אפשרויות המשלוח לכתובת הזו השתנו. נא לבדוק ולהמשיך.'],coPay:['Continue to payment','להמשך לתשלום'],coPaying:['One moment…','רגע…'],coSecure:['Payment is processed securely by our payment provider. Card details never reach our site.','התשלום מתבצע בצורה מאובטחת אצל חברת הסליקה. פרטי הכרטיס לא מגיעים לאתר שלנו.'],coPayment:['Payment','תשלום'],coEdit:['Edit details','עריכת הפרטים'],coSummary:['Order summary','סיכום ההזמנה'],subtotal:['Subtotal','סכום ביניים'],shipping:['Shipping','משלוח'],free:['Free','חינם'],
  coErrFields:['Please fill in all fields with a valid email and phone number.','נא למלא את כל השדות, עם מייל וטלפון תקינים.'],coErrGeneric:['Payment could not be started right now. Please try again in a few minutes.','לא ניתן להתחיל את התשלום כרגע. נסו שוב בעוד כמה דקות.'],coErrSoon:['Online checkout is opening soon. Meanwhile, contact us to order.','הרכישה באתר תיפתח בקרוב. בינתיים אפשר להזמין דרך עמוד צור קשר.'],coFail:['The payment did not go through. You can try again or use another card.','התשלום לא עבר. אפשר לנסות שוב או להשתמש בכרטיס אחר.'],
  account:['My account','האזור האישי'],acGo:['My account','לאזור האישי'],acEyebrow:['Personal account','אזור אישי'],acLoginH:['Sign in','כניסה'],
  acLoginP:['Your account opens automatically with your first order. Enter the email you ordered with and we will send you a one-time code.','האזור האישי נפתח אוטומטית עם ההזמנה הראשונה. הזינו את המייל שאיתו הזמנתם ונשלח אליו קוד כניסה חד-פעמי.'],
@@ -828,6 +859,7 @@ function renderBag(){
  document.getElementById('count').textContent=bag.reduce((a,l)=>a+l.q,0);
  document.getElementById('lines').innerHTML=bag.length?bag.map((l,i)=>{const p=P.find(x=>x.id===l.id);return `<div class="line"><div class="pic">${pic(p,l.c)}</div><div><div>${tx(p.n)}</div><small>${tx(C[l.c][0])} · ${sizeLabel(l.s)} · ${t('qty')} ${l.q}</small><button class="rm" data-i="${i}">${t('remove')}</button></div><div>${nis(p.p*l.q)}</div></div>`}).join(''):`<p class="empty">${t('bagEmpty')}</p>`;
  document.getElementById('total').textContent=nis(bag.reduce((a,l)=>a+P.find(x=>x.id===l.id).p*l.q,0));
+ if(typeof refreshBag==='function'){QB=null;drawBagQuote();refreshBag()}
 }
 function openBag(o){document.body.classList.toggle('cart',o)}
 document.getElementById('lines').addEventListener('click',e=>{const r=e.target.closest('.rm');if(r){bag.splice(+r.dataset.i,1);saveBag()}});
@@ -837,16 +869,107 @@ document.getElementById('scrim').onclick=()=>openBag(false);
 document.getElementById('checkout').onclick=()=>{if(!bag.length)return;if(CHECKOUT===false){document.getElementById('coMsg').textContent=t('coErrSoon');return}location.hash='checkout'};
 
 /* ---------- checkout ---------- */
-let CHECKOUT=null,SHIP={fee:0,over:100000},order=null;
-fetch('/api/config').then(r=>r.ok?r.json():null).then(c=>{if(c){CHECKOUT=!!c.checkout;SHIP={fee:c.shippingFee||0,over:c.freeShippingOver||100000}}else CHECKOUT=false}).catch(()=>{CHECKOUT=false});
+let CHECKOUT=null,SHOP={address:{provider:'israel'},promos:[]},order=null,Q=null,QB=null;
+const T_BAR_RETURNS=['Exchanges and returns within 30 days','החלפה והחזרה עד 30 יום'];
+fetch('/api/config').then(r=>r.ok?r.json():null).then(c=>{
+ if(!c){CHECKOUT=false;return}
+ CHECKOUT=!!c.checkout;SHOP=c;
+ if(c.bar){T.bar=[0,1].map(i=>[[c.bar.en,c.bar.he][i],T_BAR_RETURNS[i]].filter(Boolean).join(' · '));document.querySelectorAll('[data-t=bar]').forEach(e=>e.innerHTML=t('bar'))}
+ renderBag();if(location.hash==='#checkout')refreshQuote();
+}).catch(()=>{CHECKOUT=false});
 const subtotalAg=()=>bag.reduce((a,l)=>a+P.find(x=>x.id===l.id).p*100*l.q,0);
 const ag=v=>nis(v/100);
+const itemsOf=()=>bag.map(({id,c,s,q})=>({id,c,s,q}));
+const fv=id=>document.getElementById(id).value.trim();
+async function fetchQuote(city,method){
+ try{const r=await fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:itemsOf(),city:city||'',method:method||''})});return r.ok?await r.json():null}catch(x){return null}
+}
+/* bag: automatic promotions and how far free shipping is */
+let bagSeq=0,bagTimer=0;
+function refreshBag(){clearTimeout(bagTimer);bagTimer=setTimeout(async()=>{const my=++bagSeq;const q=bag.length?await fetchQuote(fv('kCity')):null;if(my===bagSeq){QB=q;drawBagQuote()}},200)}
+function drawBagQuote(){
+ const q=bag.length?QB:null;
+ document.getElementById('bagPromos').innerHTML=q?q.promos.map(p=>`<div class="srow promo"><span>${esc(tx(p.name))}</span><span>−${ag(p.amount)}</span></div>`).join(''):'';
+ const h=document.getElementById('bagHint');
+ h.innerHTML=q&&q.freeShipIn?`${t('coFreeIn').replace('{v}',ag(q.freeShipIn))}<div class="meter"><i style="width:${Math.round(100*q.goods/(q.goods+q.freeShipIn))}%"></i></div>`:'';
+ if(q)document.getElementById('total').textContent=ag(q.goods);
+}
+/* dates: "tomorrow", "Thu 17 Dec" / "יום ה׳ 17.12" */
+const isoLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function fmtDay(iso){
+ if(iso===isoLocal(new Date()))return t('today');
+ if(iso===isoLocal(new Date(Date.now()+864e5)))return t('tomorrow');
+ const d=new Date(iso+'T12:00:00');
+ return L==='he'?`${d.toLocaleDateString('he-IL',{weekday:'short'})} ${d.getDate()}.${d.getMonth()+1}`:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+}
+function whenText(o){
+ const pk=o.kind==='pickup',a=fmtDay(o.eta.from),b=fmtDay(o.eta.to);
+ return o.eta.from===o.eta.to?t(pk?'coReady':'coArrives').replace('{d}',a):t(pk?'coReadyRange':'coArrivesRange').replace('{a}',a).replace('{b}',b);
+}
+function renderOpts(){
+ const box=document.getElementById('coOpts'),q=order||Q;
+ if(!q||q.estimate||!fv('kCity')){box.innerHTML=`<p class="optNote">${t('coEnterCity')}</p>`;return}
+ const note=q.deliverable?'':`<p class="optNote warn">${t(q.options.length?'coNoDeliveryPick':'coNoDelivery').replace('{c}',esc(q.city))}</p>`;
+ box.innerHTML=note+(q.options.length?`<div class="opts" role="radiogroup" aria-label="${t('coMethod')}">${q.options.map(o=>`<label class="opt${o.key===q.method?' on':''}"><input type="radio" name="shipm" value="${esc(o.key)}"${o.key===q.method?' checked':''}${order?' disabled':''}><span>${esc(tx(o.name))}</span><span class="pr">${o.price?ag(o.price):(o.base?`<s>${ag(o.base)}</s>`:'')+t('free')}</span><span class="when">${whenText(o)}${o.kind==='pickup'&&tx(o.address)?' · '+esc(tx(o.address)):''}${o.promo?' · '+esc(tx(o.promo.name)):''}</span></label>`).join('')}</div>`:'');
+}
 function renderCheckout(){
- const sub=subtotalAg(),ship=sub>=SHIP.over?0:SHIP.fee;
+ const sub=subtotalAg(),q=order||Q;
  document.getElementById('coLines').innerHTML=bag.map(l=>{const p=P.find(x=>x.id===l.id);return `<div class="line"><div class="pic">${pic(p,l.c)}</div><div><div>${tx(p.n)}</div><small>${tx(C[l.c][0])} · ${sizeLabel(l.s)} · ${t('qty')} ${l.q}</small></div><div>${nis(p.p*l.q)}</div></div>`}).join('');
- document.getElementById('coSub').textContent=ag(sub);
- document.getElementById('coShipV').textContent=ship?ag(ship):t('free');
- document.getElementById('coTot').textContent=ag(order?order.total:sub+ship);
+ document.getElementById('coSub').textContent=ag(q?q.subtotal:sub);
+ document.getElementById('coPromos').innerHTML=q?q.promos.map(p=>`<div class="srow promo"><span>${esc(tx(p.name))}</span><span>−${ag(p.amount)}</span></div>`).join(''):'';
+ const known=q&&!q.estimate&&q.shipping!=null&&fv('kCity');
+ document.getElementById('coShipV').textContent=known?(q.shipping?ag(q.shipping):t('free')):t('coShipLater');
+ document.getElementById('coTot').textContent=ag(q?(known?q.total:q.goods):sub);
+ renderOpts();
+}
+let coSeq=0,coTimer=0;
+function refreshQuote(delay){clearTimeout(coTimer);coTimer=setTimeout(async()=>{if(order)return;const my=++coSeq;const q=await fetchQuote(fv('kCity'),Q&&Q.method);if(my===coSeq&&q){Q=q;renderCheckout();refreshBag()}},delay||0)}
+document.getElementById('coOpts').addEventListener('change',e=>{
+ const k=e.target.name==='shipm'&&e.target.value;if(!k||!Q)return;
+ const o=Q.options.find(x=>x.key===k);if(!o)return;
+ Q.method=k;Q.shipping=o.price;Q.total=Q.goods+o.price;renderCheckout();
+});
+
+/* address suggestions: official Israeli cities and streets, or Google (chosen in admin) */
+function suggest(input,fetcher,pick,min){
+ const list=document.getElementById(input.id+'Sug');let items=[],idx=-1,timer=0,seq=0;
+ const close=()=>{list.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');idx=-1};
+ const draw=()=>{list.innerHTML=items.map((it,i)=>`<li role="option" id="${list.id}-${i}" aria-selected="${i===idx}" data-i="${i}">${esc(it.label)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</li>`).join('');
+  list.hidden=!items.length;input.setAttribute('aria-expanded',String(!!items.length));
+  if(idx>=0){input.setAttribute('aria-activedescendant',`${list.id}-${idx}`);list.children[idx].scrollIntoView({block:'nearest'})}else input.removeAttribute('aria-activedescendant')};
+ const choose=i=>{const it=items[i];items=[];close();if(it)pick(it)};
+ input.addEventListener('input',()=>{clearTimeout(timer);const q=input.value.trim();
+  if(SHOP.address.provider==='off'||q.length<(min||1)){items=[];close();return}
+  timer=setTimeout(async()=>{const my=++seq;const r=await fetcher(q).catch(()=>[]);if(my!==seq||document.activeElement!==input)return;items=r||[];idx=-1;draw()},180)});
+ input.addEventListener('keydown',e=>{if(list.hidden||!items.length)return;
+  if(e.key==='ArrowDown'){idx=(idx+1)%items.length;draw();e.preventDefault()}
+  else if(e.key==='ArrowUp'){idx=(idx-1+items.length)%items.length;draw();e.preventDefault()}
+  else if(e.key==='Enter'&&idx>=0){e.preventDefault();choose(idx)}
+  else if(e.key==='Escape'){close()}});
+ list.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();choose(+li.dataset.i)}});
+ input.addEventListener('blur',()=>setTimeout(close,150));
+}
+const getJ=u=>fetch(u).then(r=>r.ok?r.json():[]);
+let gSession='';const newSession=()=>gSession=Math.random().toString(36).slice(2)+Date.now().toString(36);newSession();
+const kCity=document.getElementById('kCity'),kStreet=document.getElementById('kStreet'),kNum=document.getElementById('kNum');
+suggest(kCity,q=>getJ('/api/address/cities?q='+encodeURIComponent(q)).then(a=>a.map(c=>({label:L==='he'||!c.en?c.he:c.en,sub:L==='he'?'':c.he,c}))),
+ it=>{kCity.value=it.label;refreshQuote();kStreet.focus()});
+suggest(kStreet,q=>SHOP.address.provider==='google'
+ ?getJ(`/api/address/suggest?q=${encodeURIComponent(q+(fv('kCity')?' '+fv('kCity'):''))}&session=${gSession}&lang=${L}`).then(a=>a.map(x=>({label:x.main,sub:x.secondary,g:x})))
+ :getJ(`/api/address/streets?city=${encodeURIComponent(fv('kCity'))}&q=${encodeURIComponent(q)}`).then(a=>a.map(x=>({label:x}))),
+ async it=>{
+  if(!it.g){kStreet.value=it.label;kNum.focus();return}
+  const p=await fetch(`/api/address/place?id=${encodeURIComponent(it.g.id)}&session=${gSession}`).then(r=>r.ok?r.json():null).catch(()=>null);newSession();
+  if(!p){kStreet.value=it.label;return}
+  kStreet.value=p.street||it.label;if(p.number)kNum.value=p.number;if(p.city){kCity.value=p.city;refreshQuote()}
+  (p.number?document.getElementById('kApt'):kNum).focus();
+ },2);
+kCity.addEventListener('input',()=>refreshQuote(450));
+kCity.addEventListener('change',()=>refreshQuote());
+const parseAddr=a=>{const m=/^(.*?)\s+(\d+\S*)(?:\s*,\s*(.*))?$/.exec(String(a||'').trim());return m?{street:m[1],num:m[2],apt:m[3]||''}:{street:String(a||''),num:'',apt:''}};
+function fillAddr(c,onlyEmpty){
+ const a=c.street!==undefined?{street:c.street,num:c.num||'',apt:c.apt||''}:parseAddr(c.address);
+ [['kCity',c.city],['kStreet',a.street],['kNum',a.num],['kApt',a.apt]].forEach(([i,v])=>{const el=document.getElementById(i);if(v&&(!onlyEmpty||!el.value))el.value=v});
 }
 function showPay(on){document.getElementById('coForm').hidden=on;document.getElementById('payBox').hidden=!on}
 function loadEmbed(){return new Promise((ok,no)=>{if(window.RetzefEmbed)return ok();const sc=document.createElement('script');sc.src='https://retsef.co.il/embed.js?v=1';sc.async=true;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
@@ -854,15 +977,18 @@ document.getElementById('coForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const v=id=>document.getElementById(id).value.trim();
  const err=document.getElementById('coErr'),go=document.getElementById('coGo');err.textContent='';
- const customer={name:v('kName'),email:v('kMail'),phone:v('kPhone'),address:v('kAddr'),city:v('kCity')};
+ const street=v('kStreet'),num=v('kNum'),apt=v('kApt');
+ const customer={name:v('kName'),email:v('kMail'),phone:v('kPhone'),address:street&&num?`${street} ${num}${apt?', '+apt:''}`:'',city:v('kCity')};
  if(!customer.name||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(customer.email)||customer.phone.replace(/\D/g,'').length<9||!customer.address||!customer.city){err.textContent=t('coErrFields');return}
  if(CHECKOUT===false){err.textContent=t('coErrSoon');return}
- try{localStorage.setItem('peacock-customer',JSON.stringify(customer))}catch(x){}
+ if(!Q||Q.estimate){Q=await fetchQuote(customer.city);renderCheckout()}
+ if(!Q||!Q.method||(!Q.deliverable&&Q.method!=='pickup')){err.textContent=t('coErrNoDelivery');return}
+ try{localStorage.setItem('peacock-customer',JSON.stringify({...customer,street,num,apt}))}catch(x){}
  go.disabled=true;go.textContent=t('coPaying');
  try{
-  const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:bag.map(({id,c,s,q})=>({id,c,s,q})),customer,lang:L})});
+  const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:itemsOf(),customer,method:Q.method,lang:L})});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok){err.textContent=t(d.error==='bad_customer'?'coErrFields':d.error==='checkout_not_configured'?'coErrSoon':d.error==='out_of_stock'?'coErrStock':'coErrGeneric');return}
+  if(!r.ok){err.textContent=t({bad_customer:'coErrFields',checkout_not_configured:'coErrSoon',out_of_stock:'coErrStock',no_delivery:'coErrNoDelivery',method_changed:'coErrMethod'}[d.error]||'coErrGeneric');if(d.error==='method_changed'||d.error==='no_delivery'){Q=null;refreshQuote()}return}
   order=d;renderCheckout();
   await loadEmbed();
   const m=document.getElementById('payMount');
@@ -877,9 +1003,9 @@ document.getElementById('payMount').addEventListener('retzef:success',e=>{
  bag=[];saveBag();order=null;document.getElementById('payMount').innerHTML='';showPay(false);location.hash='thanks';
 });
 document.getElementById('payMount').addEventListener('retzef:failure',()=>{document.getElementById('coErr').textContent=t('coFail')});
-document.getElementById('payMount').addEventListener('retzef:cancel',()=>{order=null;document.getElementById('payMount').innerHTML='';showPay(false);renderCheckout()});
-document.getElementById('coEdit').onclick=()=>{order=null;document.getElementById('payMount').innerHTML='';showPay(false);renderCheckout()};
-(()=>{try{const c=JSON.parse(localStorage.getItem('peacock-customer')||'null');if(c){[['kName','name'],['kMail','email'],['kPhone','phone'],['kAddr','address'],['kCity','city']].forEach(([i,k])=>{document.getElementById(i).value=c[k]||''})}}catch(x){}})();
+document.getElementById('payMount').addEventListener('retzef:cancel',()=>{order=null;document.getElementById('payMount').innerHTML='';showPay(false);renderCheckout();refreshQuote()});
+document.getElementById('coEdit').onclick=()=>{order=null;document.getElementById('payMount').innerHTML='';showPay(false);renderCheckout();refreshQuote()};
+(()=>{try{const c=JSON.parse(localStorage.getItem('peacock-customer')||'null');if(c){[['kName','name'],['kMail','email'],['kPhone','phone']].forEach(([i,k])=>{document.getElementById(i).value=c[k]||''});fillAddr(c)}}catch(x){}})();
 function renderThanks(){let l={};try{l=JSON.parse(sessionStorage.getItem('peacock-last')||'{}')}catch(x){}
  document.getElementById('tyRef').textContent=l.ref?`${t('tyOrder')} ${l.ref}`:'';
  document.getElementById('tyDoc').textContent=l.doc?`${t('tyDoc')} ${l.doc}`:'';}
@@ -892,7 +1018,7 @@ const H={'content-type':'application/json','x-requested-with':'peacock'};
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const fmtDate=d=>new Date(d).toLocaleDateString(L==='he'?'he-IL':'en-GB',{day:'numeric',month:'long',year:'numeric'});
 async function loadMe(){try{const r=await fetch('/api/account/me',{cache:'no-store'});ME=r.ok?await r.json():{signedIn:false}}catch(x){ME={signedIn:false}}prefillCheckout();return ME}
-function prefillCheckout(){if(!ME||!ME.signedIn)return;const c=ME.customer;[['kName','name'],['kMail','email'],['kPhone','phone'],['kAddr','address'],['kCity','city']].forEach(([i,k])=>{const el=document.getElementById(i);if(el&&!el.value&&c[k])el.value=c[k]})}
+function prefillCheckout(){if(!ME||!ME.signedIn)return;const c=ME.customer;[['kName','name'],['kMail','email'],['kPhone','phone']].forEach(([i,k])=>{const el=document.getElementById(i);if(el&&!el.value&&c[k])el.value=c[k]});if(!fv('kStreet')){fillAddr(c,true);if(location.hash==='#checkout')refreshQuote()}}
 function aMsg(k,x){document.getElementById('aErr').textContent=k?t(k).replace('{m}',x||''):''}
 function renderAccount(){
  if(ME===null){document.getElementById('acctLogin').hidden=document.getElementById('acctIn').hidden=true;return}
@@ -979,7 +1105,7 @@ function route(keep){
  const h=location.hash.slice(1)||'home';
  let v=h;
  if(h.startsWith('product-')){v='product';renderProduct(h.slice(8),keep)}
- else if(h==='checkout'){if(!bag.length&&!order){location.replace('#collection');return}renderCheckout()}
+ else if(h==='checkout'){if(!bag.length&&!order){location.replace('#collection');return}renderCheckout();refreshQuote()}
  else if(h==='thanks'){renderThanks()}
  else if(h==='account'){renderAccount()}
  else if(h==='account-expired'){v='account';ME={signedIn:false};renderAccount();aMsg('acLinkExpired')}

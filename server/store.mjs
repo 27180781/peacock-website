@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import pg from "pg";
+import { defaultShop, validateShop } from "./shop.mjs";
 
 export const SHAPES = ["coat", "jacket", "shirt", "knit", "trousers", "scarf", "skirt"];
 const KEY_RE = /^[a-z0-9][a-z0-9_-]{0,29}$/;
@@ -33,7 +34,7 @@ async function connect(databaseUrl, attempts) {
   }
 }
 
-export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 10 }) {
+export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 10, shopDefaults = {} }) {
   const db = databaseUrl ? await connect(databaseUrl, attempts) : null;
   const memUploads = new Map();
   let data;
@@ -69,6 +70,13 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
   } else data = seed(seedFile);
   data = migrate(data);
   if (packsDir) await applyPacks(packsDir);
+
+  // Shop rules (address lookup, shipping zones, promotions), set in admin. Until saved: defaults from the environment.
+  let shop = defaultShop(shopDefaults);
+  if (db) {
+    const r = await db.query("SELECT value FROM pk_settings WHERE key = 'shop'");
+    if (r.rows.length) { try { shop = validateShop(r.rows[0].value, data, false); } catch (e) { console.error("shop settings invalid, using defaults:", e.message); } }
+  }
 
   // Customer accounts (personal area), keyed by lower-case email. Opened automatically by the first paid order.
   const customers = new Map();
@@ -148,6 +156,13 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
     stockOf: (p, c, s) => (!api.offered(p, c, s) ? 0 : p.trackStock ? Number(p.stock?.[`${c}|${s}`] || 0) : Infinity),
     close: () => db?.end(),
     secret,
+
+    get shop() { return shop; },
+    async setShop(input) {
+      const next = validateShop(input, data);
+      if (db) await db.query("INSERT INTO pk_settings (key, value) VALUES ('shop', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify(next)]);
+      shop = next; return shop;
+    },
 
     customer: (email) => customers.get(normEmail(email)) || null,
     // Called for every paid order: opens the account on the first one, fills in missing details later.

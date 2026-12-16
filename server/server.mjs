@@ -10,6 +10,8 @@ import { orderEmail } from "./emails.mjs";
 import { createStore } from "./store.mjs";
 import { createAdmin } from "./admin.mjs";
 import { createAccount } from "./account.mjs";
+import { createAddress } from "./address.mjs";
+import { quote, publicShop } from "./shop.mjs";
 
 const ROOT = fileURLToPath(new URL("../site/", import.meta.url));
 const env = (k, d = "") => (process.env[k] ?? d).trim();
@@ -31,6 +33,7 @@ const CFG = {
   shippingFee: Number(env("SHIPPING_FEE_AGOROT", "0")),
   freeShippingOver: Number(env("FREE_SHIPPING_OVER_AGOROT", "100000")),
   maxInstallments: env("MAX_INSTALLMENTS", ""),
+  checkoutPerMinute: Number(env("CHECKOUT_PER_MINUTE", "12")), // payment attempts per visitor per minute
   databaseUrl: env("DATABASE_URL"),             // postgres://user:pass@srv-captain--peacock-db:5432/peacock
   adminPassword: env("ADMIN_PASSWORD"),          // admin login; admin stays closed while empty
   adminSecret: env("ADMIN_SESSION_SECRET"),      // optional; signs admin sessions (random per boot if empty)
@@ -41,10 +44,14 @@ const mailReady = () => !!(CFG.mailerKey && CFG.mailFrom);
 
 // ---------- catalog, stock and orders (persistent store, seeded from site/catalog.js) ----------
 const store = await createStore({ databaseUrl: CFG.databaseUrl, seedFile: join(ROOT, "catalog.js"),
-  packsDir: fileURLToPath(new URL("./packs/", import.meta.url)) });
+  packsDir: fileURLToPath(new URL("./packs/", import.meta.url)),
+  shopDefaults: { shippingFee: CFG.shippingFee, freeShippingOver: CFG.freeShippingOver } });
+const address = createAddress({ getSettings: () => store.shop,
+  dataGovBase: env("DATA_GOV_API_BASE", "https://data.gov.il"), googleBase: env("GOOGLE_PLACES_API_BASE", "https://places.googleapis.com") });
 console.log(`store: ${store.persistent ? "postgres" : "in memory only (DATABASE_URL not set)"}`);
 
-function priceOrder(items) {
+// Prices the bag on the server, then applies the shop rules (promotions, shipping zone and method) through quote().
+function priceOrder(items, { city = "", method = "" } = {}) {
   if (!Array.isArray(items) || !items.length || items.length > 20) throw new HttpError(422, "bad_items");
   const want = new Map();
   const lines = items.map((it) => {
@@ -55,28 +62,44 @@ function priceOrder(items) {
       throw new HttpError(422, "bad_items");
     const k = `${p.id}|${c}|${s}`; want.set(k, (want.get(k) || 0) + q);
     if (want.get(k) > store.stockOf(p, c, s)) throw new HttpError(409, "out_of_stock");
-    return { id: p.id, c, s, q, unit: p.price, total: p.price * q };
+    return { id: p.id, type: p.type, c, s, q, unit: p.price, total: p.price * q };
   });
-  const subtotal = lines.reduce((a, l) => a + l.total, 0);
-  const shipping = subtotal >= CFG.freeShippingOver ? 0 : CFG.shippingFee;
-  return { lines, subtotal, shipping, total: subtotal + shipping };
+  const qt = quote(store.shop, lines, { city, method, findCity: address.findCity });
+  return { ...qt, lines: lines.map(({ type, ...l }) => l) };
+}
+// The bag and checkout ask for a quote while the customer fills in the address.
+const quoteView = (o) => ({ subtotal: o.subtotal, discount: o.discount, promos: o.promos, goods: o.goods, city: o.city, cityKnown: o.cityKnown,
+  zone: o.zone, deliverable: o.deliverable, estimate: o.estimate, options: o.options, method: o.method, shipping: o.shipping, total: o.total, freeShipIn: o.freeShipIn });
+// Name of a shipping method by its key ("zone.method" or "pickup"), from the current settings.
+function methodName(key) {
+  const sh = store.shop.shipping;
+  if (key === "pickup") return sh.pickup.name;
+  const [z, m] = String(key || "").split(".");
+  return sh.zones.find((x) => x.id === z)?.methods.find((x) => x.id === m)?.name || null;
 }
 
 // Compact order description that travels with the payment (provider comment, max 300 chars)
 // and comes back in the signed webhook, so the server needs no database.
-const encodeLines = (o) => `${o.lines.map((l) => `${l.id}/${l.c}/${l.s}*${l.q}`).join(",")};ship=${o.shipping}`;
+// Format: "<lines>;ship=<agorot>;disc=<agorot>;m=<method key>;pr=<promo ids>;lang=he". Older orders have only ship and lang.
+const encodeLines = (o) => `${o.lines.map((l) => `${l.id}/${l.c}/${l.s}*${l.q}`).join(",")};ship=${o.shipping || 0}`
+  + (o.discount ? `;disc=${o.discount}` : "") + (o.method ? `;m=${o.method}` : "") + (o.promos?.length ? `;pr=${o.promos.map((p) => p.id).join(".")}` : "");
 function decodeComment(comment) {
-  const m = /^(.*?)(?:;ship=(\d+))?(?:;lang=(he|en))?$/.exec(String(comment || "").split(" | ").pop() || "");
-  if (!m) return null;
+  const [first, ...rest] = (String(comment || "").split(" | ").pop() || "").split(";");
+  const kv = Object.fromEntries(rest.map((x) => { const i = x.indexOf("="); return [x.slice(0, i), x.slice(i + 1)]; }));
   try {
-    const lines = m[1].split(",").filter(Boolean).map((x) => {
-      const [id, c, rest] = x.split("/"); const [s, q] = rest.split("*");
+    const lines = first.split(",").filter(Boolean).map((x) => {
+      const [id, c, more] = x.split("/"); const [s, q] = more.split("*");
       const p = store.product(id); if (!p) throw 0;
       return { id, c, s, q: Number(q), unit: p.price, total: p.price * Number(q) };
     });
-    const shipping = Number(m[2] || 0);
+    if (!lines.length) return null;
+    const shipping = Number(kv.ship || 0), discount = Number(kv.disc || 0);
+    if (!Number.isInteger(shipping) || !Number.isInteger(discount)) return null;
     const subtotal = lines.reduce((a, l) => a + l.total, 0);
-    return { lines, shipping, subtotal, total: subtotal + shipping, lang: m[3] || "he" };
+    const promos = (kv.pr ? kv.pr.split(".") : []).map((id) => ({ id, name: store.shop.promos.find((p) => p.id === id)?.name || { he: id, en: id } }));
+    const method = kv.m || null;
+    return { lines, shipping, discount, promos, method, methodName: method ? methodName(method) : null,
+      subtotal, total: subtotal - discount + shipping, lang: kv.lang === "en" ? "en" : "he" };
   } catch { return null; }
 }
 
@@ -146,10 +169,9 @@ export function verifyWebhook(secret, headers, rawBody, now = Date.now() / 1000)
 
 // ---------- API ----------
 async function apiCheckout(req, res, ip) {
-  if (limited(ip)) throw new HttpError(429, "rate_limited");
+  if (limited(ip, CFG.checkoutPerMinute)) throw new HttpError(429, "rate_limited");
   if (!checkoutReady()) throw new HttpError(503, "checkout_not_configured");
   const body = JSON.parse(await readBody(req) || "{}");
-  const order = priceOrder(body.items);
   const lang = body.lang === "he" ? "he" : "en";
   const cu = body.customer || {};
   const customer = {
@@ -158,6 +180,11 @@ async function apiCheckout(req, res, ip) {
   };
   if (!customer.name || !EMAIL_RE.test(customer.email) || customer.phone.length < 9 || !customer.address || !customer.city)
     throw new HttpError(422, "bad_customer");
+  const order = priceOrder(body.items, { city: customer.city, method: String(body.method || "") });
+  // No delivery to this city: only pickup, and only if the customer chose it.
+  if (!order.method || (!order.deliverable && body.method !== "pickup")) throw new HttpError(422, "no_delivery");
+  if (body.method && order.method !== body.method) throw new HttpError(409, "method_changed");
+  if (order.cityKnown) customer.city = order.city;
   const ref = "PC-" + randomBytes(4).toString("hex").toUpperCase();
   const comment = `${ref} | ${encodeLines(order)};lang=${lang}`;
   if (comment.length > 300) throw new HttpError(422, "too_many_items");
@@ -173,7 +200,7 @@ async function apiCheckout(req, res, ip) {
   });
   const s = data.session || {};
   if (s.amount !== undefined && s.amount !== order.total) throw new HttpError(502, "amount_mismatch");
-  json(res, 201, { ref, total: order.total, subtotal: order.subtotal, shipping: order.shipping, slug: CFG.payLinkSlug, session: s.session, embedUrl: s.embedUrl });
+  json(res, 201, { ...quoteView(order), ref, slug: CFG.payLinkSlug, session: s.session, embedUrl: s.embedUrl });
 }
 
 const seenEvents = new Map(); // in-memory dedupe; the mailer's Idempotency-Key covers restarts
@@ -230,6 +257,7 @@ async function handlePaid(evt) {
   if (!evt.test) await store.recordOrder({
     eventId: evt.eventId, ref, at: new Date().toISOString(), amount: paid, status: "new", consistent,
     lines: order?.lines || [], shipping: order?.shipping || 0, lang: order?.lang || "he", coupon,
+    discount: order?.discount || 0, promos: order?.promos || [], shipMethod: order?.method ? { key: order.method, name: order.methodName } : null,
     customer: { name: params.name || d.payer?.name || "", email: d.payer?.email || params.email || "", phone: params.phone || "",
       address: params.address || "", city: params.city || "" },
     document: { id: d.document?.id || null, number: d.document?.docNumber ?? d.document?.number ?? null, url: d.document?.shareUrl || d.document?.url || null },
@@ -248,6 +276,25 @@ async function handlePaid(evt) {
     const m = orderEmail({ ...ctx, audience: "owner", lang: "he" });
     await sendMail({ to: CFG.ownerEmail, subject: m.subject, html: m.html, idempotencyKey: `${evt.eventId}-owner`, metadata: { ref, event: evt.eventId } });
   }
+}
+
+// Address suggestions for the checkout form.
+async function apiAddress(res, url, ip) {
+  if (limited("a:" + ip, 120)) throw new HttpError(429, "rate_limited");
+  const q = clean(url.searchParams.get("q"), 120), kind = url.pathname.slice(13);
+  const provider = store.shop.address.provider;
+  const cache = { "cache-control": "public, max-age=3600" };
+  try {
+    if (kind === "cities") return json(res, 200, provider === "off" ? [] : address.searchCities(q), cache);
+    if (kind === "streets") return json(res, 200, provider === "off" ? [] : await address.searchStreets(clean(url.searchParams.get("city"), 60), q), cache);
+    const session = clean(url.searchParams.get("session"), 60).replace(/[^A-Za-z0-9_-]/g, "");
+    if (kind === "suggest") return json(res, 200, provider === "google" ? await address.googleSuggest(q, session, url.searchParams.get("lang")) : []);
+    if (kind === "place") return json(res, 200, provider === "google" ? await address.googlePlace(clean(url.searchParams.get("id"), 300), session) : null);
+  } catch (e) {
+    console.error("address lookup failed", kind, e.message);
+    return json(res, 200, kind === "place" ? null : []); // the form keeps working without suggestions
+  }
+  return json(res, 404, { error: "not_found" });
 }
 
 // ---------- static ----------
@@ -294,7 +341,7 @@ async function serveUpload(req, res, name) {
   res.writeHead(200, { "content-type": up.type, ...SEC, "cache-control": "public, max-age=31536000, immutable" });
   res.end(req.method === "HEAD" ? undefined : up.data);
 }
-const admin = createAdmin({ store, cfg: CFG, json, readBody, HttpError });
+const admin = createAdmin({ store, cfg: CFG, json, readBody, HttpError, address });
 const account = await createAccount({ store, cfg: CFG, json, readBody, HttpError, sendMail, mailReady });
 
 // ---------- server ----------
@@ -305,7 +352,13 @@ const server = createServer(async (req, res) => {
   try {
     if (url.pathname === "/api/health") return json(res, 200, { ok: true, checkout: checkoutReady(), mail: mailReady(), db: store.persistent });
     if (url.pathname === "/api/config" && req.method === "GET")
-      return json(res, 200, { checkout: checkoutReady(), shippingFee: CFG.shippingFee, freeShippingOver: CFG.freeShippingOver });
+      return json(res, 200, { checkout: checkoutReady(), ...publicShop(store.shop) });
+    if (url.pathname === "/api/quote" && req.method === "POST") {
+      if (limited("q:" + ip, 90)) throw new HttpError(429, "rate_limited");
+      const b = JSON.parse(await readBody(req) || "{}");
+      return json(res, 200, quoteView(priceOrder(b.items, { city: clean(b.city, 60), method: String(b.method || "").slice(0, 50) })));
+    }
+    if (url.pathname.startsWith("/api/address/") && req.method === "GET") return await apiAddress(res, url, ip);
     if (url.pathname === "/api/checkout" && req.method === "POST") return await apiCheckout(req, res, ip);
     if (url.pathname === "/api/webhooks/retzef" && req.method === "POST") return await apiRetzefWebhook(req, res);
     if (url.pathname.startsWith("/api/admin/")) return await admin(req, res, url.pathname.slice(11), ip);
@@ -327,4 +380,4 @@ const server = createServer(async (req, res) => {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   server.listen(CFG.port, () => console.log(`peacock on :${CFG.port} checkout=${checkoutReady()} mail=${mailReady()}`));
 }
-export { server, priceOrder, decodeComment, encodeLines, CFG, store, account };
+export { server, priceOrder, decodeComment, encodeLines, CFG, store, account, address };

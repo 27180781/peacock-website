@@ -28,15 +28,35 @@ const fakeMail = createServer(async (req, res) => {
   res.end(JSON.stringify({ test: true, messages: [{ id: "m1" }] }));
 });
 
+// data.gov.il streets and Google Places, faked
+const fakePlaces = createServer(async (req, res) => {
+  const u = new URL(req.url, "http://x");
+  res.writeHead(200, { "content-type": "application/json" });
+  if (u.pathname === "/api/3/action/datastore_search") {
+    calls.places = (calls.places || 0) + 1;
+    const city = JSON.parse(u.searchParams.get("filters"))["שם_ישוב"];
+    return res.end(JSON.stringify({ result: { records: city === "בני ברק" ? ["רבי עקיבא", "ז'בוטינסקי", "רבי מאיר", "בני ברק"].map((x) => ({ "שם_רחוב": x })) : [] } }));
+  }
+  if (u.pathname === "/v1/places:autocomplete") {
+    const b = JSON.parse(await body(req));
+    calls.google = { key: req.headers["x-goog-api-key"], body: b };
+    return res.end(JSON.stringify({ suggestions: [{ placePrediction: { placeId: "ChIJabcdefghij123", structuredFormat: { mainText: { text: "רבי עקיבא 12" }, secondaryText: { text: "בני ברק, ישראל" } } } }] }));
+  }
+  if (u.pathname === "/v1/places/ChIJabcdefghij123") return res.end(JSON.stringify({ addressComponents: [
+    { longText: "12", types: ["street_number"] }, { longText: "רבי עקיבא", types: ["route"] }, { longText: "בני ברק", types: ["locality", "political"] }] }));
+  res.end("{}");
+});
+
 const SECRET = "whsec_" + Buffer.from("peacock-test-secret-0123456789abcdef").toString("base64");
 let base, mod;
 before(async () => {
-  const rp = await listen(fakeRetzef), mp = await listen(fakeMail);
+  const rp = await listen(fakeRetzef), mp = await listen(fakeMail), pp = await listen(fakePlaces);
   Object.assign(process.env, {
     RETZEF_API_BASE: `http://127.0.0.1:${rp}`, RETZEF_API_KEY: "iek_test", RETZEF_BUSINESS_ID: "biz-1",
     RETZEF_PAY_LINK_ID: "link-1", RETZEF_PAY_LINK_SLUG: "peacock", RETZEF_WEBHOOK_SECRET: SECRET,
     MAILER_API_BASE: `http://127.0.0.1:${mp}`, MAILER_API_KEY: "mk_test_x", MAIL_FROM: "orders@peacock.example",
     DATABASE_URL: process.env.TEST_DATABASE_URL || "", ADMIN_PASSWORD: "test-pass-123",
+    CHECKOUT_PER_MINUTE: "100", DATA_GOV_API_BASE: `http://127.0.0.1:${pp}`, GOOGLE_PLACES_API_BASE: `http://127.0.0.1:${pp}`,
     OWNER_EMAIL: "owner@peacock.example", SHIPPING_FEE_AGOROT: "3500", FREE_SHIPPING_OVER_AGOROT: "100000",
   });
   if (process.env.TEST_DATABASE_URL) { // start from an empty database
@@ -47,7 +67,7 @@ before(async () => {
   mod = await import("../server.mjs");
   base = `http://127.0.0.1:${await listen(mod.server)}`;
 });
-after(async () => { await mod.store.close(); mod.server.close(); fakeRetzef.close(); fakeMail.close(); });
+after(async () => { await mod.store.close(); mod.server.close(); fakeRetzef.close(); fakeMail.close(); fakePlaces.close(); });
 
 const post = (path, data, headers = {}) => fetch(base + path, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: typeof data === "string" ? data : JSON.stringify(data) });
 const customer = { name: "ישראל ישראלי", email: "buyer@example.com", phone: "050-1234567", address: "הרצל 1", city: "תל אביב" };
@@ -63,7 +83,7 @@ test("prices the order on the server, adds shipping under the threshold, and loc
   assert.equal(call.auth, "Bearer iek_test");
   assert.equal(call.body.params.amount, "525");
   assert.ok(call.body.lock.includes("amount") && call.body.lock.includes("comment"));
-  assert.match(call.body.params.comment, /^PC-[0-9A-F]{8} \| p3\/white\/M\*1;ship=3500;lang=he$/);
+  assert.match(call.body.params.comment, /^PC-[0-9A-F]{8} \| p3\/white\/M\*1;ship=3500;m=all\.home;lang=he$/);
 });
 
 test("free shipping over the threshold", async () => {
@@ -358,4 +378,71 @@ test("five wrong codes burn the code", async () => {
   const wrong = code === "000000" ? "111111" : "000000";
   for (let i = 0; i < 5; i++) await post("/api/account/verify", { email: customer.email, code: wrong }, AH);
   assert.equal((await post("/api/account/verify", { email: customer.email, code }, AH)).status, 401);
+});
+
+test("shipping zones and promotions set in admin price the quote, the checkout and the paid order", async () => {
+  const cookie = await login();
+  const d = await (await adm("GET", "data", cookie)).json();
+  const shop = structuredClone(d.shop);
+  shop.shipping.zones = [
+    { id: "center", name: { he: "מרכז", en: "Center" }, cities: ["בני ברק"], districts: [], active: true,
+      methods: [{ id: "home", name: { he: "עד הבית", en: "Home" }, price: 2900, daysMin: 1, daysMax: 2, freeOver: null }] },
+    { id: "all", name: { he: "שאר הארץ", en: "Rest" }, isDefault: true, active: true,
+      methods: [{ id: "home", name: { he: "עד הבית", en: "Home" }, price: 3900, daysMin: 2, daysMax: 4, freeOver: null }] },
+    { id: "eilat", name: { he: "אילת", en: "Eilat" }, cities: ["אילת"], active: false, methods: [] },
+  ];
+  shop.promos = [{ id: "ten", type: "percent", name: { he: "10% הנחה", en: "10% off" }, value: 10, scope: "all" }];
+  assert.equal((await adm("PUT", "shop", cookie, { ...shop, promos: [{ id: "x", type: "percent", name: { he: "x" }, value: 0 }] })).status, 422);
+  const saved = await adm("PUT", "shop", cookie, shop);
+  assert.equal(saved.status, 200, await saved.clone().text());
+  const test = await (await adm("POST", "shop/test", cookie, { shop, city: "אילת", amount: 50000 })).json();
+  assert.equal(test.deliverable, false);
+
+  const items = [{ id: "p3", c: "sky", s: "S", q: 1 }]; // ₪500 since the admin test
+  const q = await (await post("/api/quote", { items, city: "בני ברק" })).json();
+  assert.deepEqual([q.subtotal, q.discount, q.shipping, q.total, q.method], [50000, 5000, 2900, 47900, "center.home"]);
+  assert.equal((await (await fetch(base + "/api/config")).json()).promos[0].id, "ten");
+
+  assert.equal((await post("/api/checkout", { items, customer: { ...customer, city: "אילת" }, method: "eilat.home" })).status, 422);
+  const r = await post("/api/checkout", { items, customer: { ...customer, city: "בני ברק" }, method: "center.home", lang: "he" });
+  assert.equal(r.status, 201);
+  const call = calls.retzef.at(-1);
+  assert.equal(call.body.params.amount, "479");
+  assert.match(call.body.params.comment, /;ship=2900;disc=5000;m=center\.home;pr=ten;lang=he$/);
+  assert.equal((await post("/api/checkout", { items, customer: { ...customer, city: "חיפה" }, method: "center.home" })).status, 409);
+
+  calls.mail.length = 0;
+  const [raw, h] = signed(paidEvent(call.body.params.comment, 47900, "msg_" + "z".repeat(32)));
+  assert.equal((await post("/api/webhooks/retzef", raw, h)).status, 200);
+  const o = (await (await adm("GET", "data", cookie)).json()).orders.find((x) => x.eventId === "msg_" + "z".repeat(32));
+  assert.equal(o.consistent, true);
+  assert.equal(o.discount, 5000);
+  assert.equal(o.shipMethod.key, "center.home");
+  assert.match(calls.mail[0].body.html, /הנחת מבצע \(10% הנחה\)/);
+  assert.match(calls.mail[0].body.html, /משלוח · עד הבית/);
+});
+
+test("address suggestions: official cities and streets, Google through the server, nothing when switched off", async () => {
+  const get = async (u) => (await fetch(base + u)).json();
+  const enc = encodeURIComponent;
+  assert.equal((await get(`/api/address/cities?q=${enc("בני ב")}`))[0].he, "בני ברק");
+  assert.deepEqual(await get(`/api/address/streets?city=${enc("בני ברק")}&q=${enc("רבי")}`), ["רבי מאיר", "רבי עקיבא"]);
+  await get(`/api/address/streets?city=${enc("בני ברק")}&q=${enc("ז")}`);
+  assert.equal(calls.places, 1); // streets of a city are fetched once
+  assert.deepEqual(await get(`/api/address/suggest?q=${enc("רבי עקיבא")}`), []); // Google is off
+
+  const cookie = await login();
+  const shop = (await (await adm("GET", "data", cookie)).json()).shop;
+  assert.equal((await adm("PUT", "shop", cookie, { ...shop, address: { provider: "google", googleKey: "" } })).status, 422);
+  assert.equal((await adm("PUT", "shop", cookie, { ...shop, address: { provider: "google", googleKey: "AIzaTestKey_0123456789abcdef" } })).status, 200);
+  assert.equal((await (await fetch(base + "/api/config")).json()).address.googleKey, undefined); // never sent to the browser
+  const sug = await get(`/api/address/suggest?q=${enc("רבי עקיבא 12")}&session=s1`);
+  assert.equal(sug[0].main, "רבי עקיבא 12");
+  assert.equal(calls.google.key, "AIzaTestKey_0123456789abcdef");
+  assert.deepEqual(calls.google.body.includedRegionCodes, ["il"]);
+  const place = await get(`/api/address/place?id=ChIJabcdefghij123&session=s1`);
+  assert.deepEqual([place.street, place.number, place.city], ["רבי עקיבא", "12", "בני ברק"]);
+
+  await adm("PUT", "shop", cookie, { ...shop, address: { provider: "off", googleKey: "" } });
+  assert.deepEqual(await get(`/api/address/cities?q=${enc("בני")}`), []);
 });
