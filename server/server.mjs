@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { orderEmail } from "./emails.mjs";
 import { createStore } from "./store.mjs";
 import { createAdmin } from "./admin.mjs";
+import { createAccount } from "./account.mjs";
 
 const ROOT = fileURLToPath(new URL("../site/", import.meta.url));
 const env = (k, d = "") => (process.env[k] ?? d).trim();
@@ -33,6 +34,7 @@ const CFG = {
   databaseUrl: env("DATABASE_URL"),             // postgres://user:pass@srv-captain--peacock-db:5432/peacock
   adminPassword: env("ADMIN_PASSWORD"),          // admin login; admin stays closed while empty
   adminSecret: env("ADMIN_SESSION_SECRET"),      // optional; signs admin sessions (random per boot if empty)
+  accountSecret: env("ACCOUNT_SESSION_SECRET"),  // optional; signs customer sign-ins (kept in the database if empty)
 };
 const checkoutReady = () => !!(CFG.retzefKey && CFG.businessId && CFG.payLinkId && CFG.payLinkSlug);
 const mailReady = () => !!(CFG.mailerKey && CFG.mailFrom);
@@ -232,8 +234,12 @@ async function handlePaid(evt) {
       address: params.address || "", city: params.city || "" },
     document: { id: d.document?.id || null, number: d.document?.docNumber ?? d.document?.number ?? null, url: d.document?.shareUrl || d.document?.url || null },
   });
-  const ctx = { evt, order, ref, paid, consistent, coupon, params, catalog: store.data, siteUrl: CFG.siteUrl };
   const payer = d.payer?.email || params.email;
+  // The first paid order opens the customer's personal account; the confirmation email links straight into it.
+  if (!evt.test && payer) await store.ensureCustomer({ email: payer, name: params.name || d.payer?.name, phone: params.phone,
+    address: params.address, city: params.city, lang: order?.lang });
+  const accountUrl = !evt.test && store.customer(payer) ? account.loginLink(payer) : null;
+  const ctx = { evt, order, ref, paid, consistent, coupon, params, catalog: store.data, siteUrl: CFG.siteUrl, accountUrl };
   if (payer && order) {
     const m = orderEmail({ ...ctx, audience: "customer", lang: order.lang });
     await sendMail({ to: payer, subject: m.subject, html: m.html, idempotencyKey: `${evt.eventId}-customer`, metadata: { ref, event: evt.eventId } });
@@ -289,6 +295,7 @@ async function serveUpload(req, res, name) {
   res.end(req.method === "HEAD" ? undefined : up.data);
 }
 const admin = createAdmin({ store, cfg: CFG, json, readBody, HttpError });
+const account = await createAccount({ store, cfg: CFG, json, readBody, HttpError, sendMail, mailReady });
 
 // ---------- server ----------
 const server = createServer(async (req, res) => {
@@ -302,9 +309,11 @@ const server = createServer(async (req, res) => {
     if (url.pathname === "/api/checkout" && req.method === "POST") return await apiCheckout(req, res, ip);
     if (url.pathname === "/api/webhooks/retzef" && req.method === "POST") return await apiRetzefWebhook(req, res);
     if (url.pathname.startsWith("/api/admin/")) return await admin(req, res, url.pathname.slice(11), ip);
+    if (url.pathname.startsWith("/api/account/")) return await account.handle(req, res, url.pathname.slice(13), ip);
     if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "not_found" });
     if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { error: "method_not_allowed" });
     if (url.pathname === "/catalog.js") return serveCatalog(req, res);
+    if (url.pathname === "/account/login") return account.linkLogin(req, res, url);
     if (url.pathname.startsWith("/uploads/")) return await serveUpload(req, res, url.pathname.slice(9));
     if (url.pathname === "/admin") { res.writeHead(301, { location: "/admin/" }); return res.end(); }
     return await serveStatic(req, res, url.pathname);
@@ -318,4 +327,4 @@ const server = createServer(async (req, res) => {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   server.listen(CFG.port, () => console.log(`peacock on :${CFG.port} checkout=${checkoutReady()} mail=${mailReady()}`));
 }
-export { server, priceOrder, decodeComment, encodeLines, CFG, store };
+export { server, priceOrder, decodeComment, encodeLines, CFG, store, account };

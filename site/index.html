@@ -195,6 +195,30 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 #payMount iframe{width:100%;border:0;display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* personal area */
+.acct{max-width:980px}
+.acct h1{margin:14px 0 8px;font-size:clamp(34px,4vw,48px)}
+.acct .sub{color:var(--mute);margin:0 0 34px}
+.acctLogin{max-width:440px}
+.acctLogin form .btn{width:100%;margin-top:6px}
+#aCode{letter-spacing:.5em;font-size:22px;text-align:center}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.tabs button{border:0;background:none;color:var(--mute);padding:0 0 12px;min-height:44px;cursor:pointer;border-bottom:1px solid transparent;margin-bottom:-1px;font:inherit}
+.tabs button.on{color:var(--ink);border-color:var(--gold)}
+[lang=en] .tabs button{text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+.ord{border:1px solid var(--line);padding:clamp(18px,3vw,28px);margin-bottom:18px}
+.ord .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;align-items:baseline;margin-bottom:12px}
+.ord .ref{font-size:18px}
+.ord .meta{color:var(--mute);font-size:14px}
+.st{display:inline-block;font-size:12px;padding:3px 10px;border:1px solid var(--line);letter-spacing:.06em}
+.st.shipped{border-color:var(--cyan);color:var(--cyan)}.st.done{border-color:var(--teal);color:var(--teal)}.st.cancelled{color:var(--mute)}
+.ord .line{grid-template-columns:56px 1fr auto;padding:10px 0}
+.ord .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;padding-top:14px}
+.ord .foot .tot{font-size:17px;font-weight:600}
+.ord .inv{border-bottom:1px solid var(--gold);padding-bottom:3px}
+.acctOut{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.acctOut .rm{min-height:0}
+
 /* ---- v3 refinements, after luxury-house patterns ---- */
 :root{--tile:light-dark(#ede5d6,#0c2933);--ease:cubic-bezier(.25,.1,.25,1)}
 .band{padding-block:clamp(56px,8vw,128px)}
@@ -332,6 +356,7 @@ input,select,textarea{font-family:inherit}
     <button class="flag" data-lang="he" lang="he" aria-label="עברית" title="עברית">🇮🇱</button>
    </div>
    <a class="icon" href="#collection" data-ta="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></a>
+   <a class="icon" href="#account" id="acctBtn" data-ta="account" aria-label="My account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
    <button class="icon" id="bagBtn" data-ta="bag" aria-label="Shopping bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="count">0</span></button>
   </div>
  </div>
@@ -472,6 +497,49 @@ input,select,textarea{font-family:inherit}
 </section>
 
 <!-- THANK YOU -->
+<!-- ACCOUNT -->
+<section class="view" id="v-account">
+ <div class="band"><div class="wrap acct">
+  <div id="acctLogin" class="acctLogin" hidden>
+   <div class="eyebrow" style="color:var(--gold)" data-t="acEyebrow">Personal account</div>
+   <h1 data-t="acLoginH">Sign in</h1>
+   <p class="sub" data-t="acLoginP">Your account opens automatically with your first order. Enter the email you ordered with and we will send you a one-time code.</p>
+   <form id="aMailForm" novalidate>
+    <div class="f"><label for="aMail" data-t="fMail">Email</label><input id="aMail" type="email" required autocomplete="email" maxlength="120" dir="ltr"></div>
+    <button class="btn solid" type="submit" id="aMailGo" data-t="acSend">Send me a code</button>
+   </form>
+   <form id="aCodeForm" novalidate hidden>
+    <p id="aSent" class="note" style="margin-top:0"></p>
+    <div class="f"><label for="aCode" data-t="acCode">Code from the email</label><input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" required></div>
+    <button class="btn solid" type="submit" id="aCodeGo" data-t="acEnter">Sign in</button>
+    <button class="rm" type="button" id="aBack" data-t="acOther">Use another email</button>
+   </form>
+   <div class="msg" id="aErr" role="alert"></div>
+  </div>
+  <div id="acctIn" hidden>
+   <div class="acctOut"><div class="eyebrow" style="color:var(--gold)" data-t="acEyebrow">Personal account</div><button class="rm" id="aLogout" data-t="acLogout">Sign out</button></div>
+   <h1 id="aHello"></h1>
+   <p class="sub" id="aSince"></p>
+   <div class="tabs" role="tablist">
+    <button role="tab" data-tab="orders" class="on" data-t="acOrders">Orders and invoices</button>
+    <button role="tab" data-tab="details" data-t="acDetails">My details</button>
+   </div>
+   <div id="aOrders"></div>
+   <form id="aDetails" novalidate hidden style="max-width:560px">
+    <div class="f"><label for="dName" data-t="fName">Full name</label><input id="dName" required autocomplete="name" maxlength="100"></div>
+    <div class="row2">
+     <div class="f"><label for="dMail" data-t="fMail">Email</label><input id="dMail" type="email" disabled dir="ltr"></div>
+     <div class="f"><label for="dPhone" data-t="phoneL">Phone</label><input id="dPhone" type="tel" autocomplete="tel" maxlength="20" dir="ltr"></div>
+    </div>
+    <div class="f"><label for="dAddr" data-t="coStreet">Street and number</label><input id="dAddr" autocomplete="street-address" maxlength="100"></div>
+    <div class="f"><label for="dCity" data-t="coCity">City</label><input id="dCity" autocomplete="address-level2" maxlength="60"></div>
+    <button class="btn solid" type="submit" data-t="acSave">Save</button>
+    <div class="msg" id="dMsg" role="status"></div>
+    <p class="note" data-t="acMailNote">To change the email of your account, contact us.</p>
+   </form>
+  </div>
+ </div></div>
+</section>
 <section class="view" id="v-thanks">
  <div class="band"><div class="wrap" style="max-width:720px;text-align:center">
   <div class="ros" data-ros style="width:72px;height:72px;margin:0 auto 26px"></div>
@@ -479,6 +547,8 @@ input,select,textarea{font-family:inherit}
   <h1 data-t="tyTitle" style="margin:14px 0 18px">Thank you for your order</h1>
   <p class="prose" data-t="tyP" style="color:var(--mute);margin:0 auto 30px;max-width:52ch">Your payment was received. A confirmation with your tax invoice is on its way to your email.</p>
   <p id="tyDoc" class="note"></p>
+  <p class="note" data-t="tyAcct" style="margin-bottom:26px">Your personal account is open: follow your order and find your invoices there.</p>
+  <a class="link" href="#account" data-t="acGo" style="margin-inline-end:28px">My account</a>
   <a class="link" href="#collection" data-t="coBackShort">Continue shopping</a>
  </div></div>
 </section>
@@ -558,6 +628,18 @@ const T={
  newsMsg:['Preview: sign-up will be connected to the mailing system later.','תצוגה מקדימה: ההרשמה תחובר למערכת הדיוור בהמשך.'],
  coBack:['← Continue shopping','→ להמשך קנייה'],coBackShort:['Continue shopping','להמשך קנייה'],coTitle:['Checkout','קופה'],coDetails:['Your details','הפרטים שלך'],coShip:['Shipping address','כתובת למשלוח'],coStreet:['Street and number','רחוב ומספר'],coCity:['City','עיר'],coPay:['Continue to payment','להמשך לתשלום'],coPaying:['One moment…','רגע…'],coSecure:['Payment is processed securely by our payment provider. Card details never reach our site.','התשלום מתבצע בצורה מאובטחת אצל חברת הסליקה. פרטי הכרטיס לא מגיעים לאתר שלנו.'],coPayment:['Payment','תשלום'],coEdit:['Edit details','עריכת הפרטים'],coSummary:['Order summary','סיכום ההזמנה'],subtotal:['Subtotal','סכום ביניים'],shipping:['Shipping','משלוח'],free:['Free','חינם'],
  coErrFields:['Please fill in all fields with a valid email and phone number.','נא למלא את כל השדות, עם מייל וטלפון תקינים.'],coErrGeneric:['Payment could not be started right now. Please try again in a few minutes.','לא ניתן להתחיל את התשלום כרגע. נסו שוב בעוד כמה דקות.'],coErrSoon:['Online checkout is opening soon. Meanwhile, contact us to order.','הרכישה באתר תיפתח בקרוב. בינתיים אפשר להזמין דרך עמוד צור קשר.'],coFail:['The payment did not go through. You can try again or use another card.','התשלום לא עבר. אפשר לנסות שוב או להשתמש בכרטיס אחר.'],
+ account:['My account','האזור האישי'],acGo:['My account','לאזור האישי'],acEyebrow:['Personal account','אזור אישי'],acLoginH:['Sign in','כניסה'],
+ acLoginP:['Your account opens automatically with your first order. Enter the email you ordered with and we will send you a one-time code.','האזור האישי נפתח אוטומטית עם ההזמנה הראשונה. הזינו את המייל שאיתו הזמנתם ונשלח אליו קוד כניסה חד-פעמי.'],
+ acSend:['Send me a code','שלחו לי קוד'],acCode:['Code from the email','הקוד מהמייל'],acEnter:['Sign in','כניסה'],acOther:['Use another email','מייל אחר'],
+ acSent:['If an account exists for {m}, a 6-digit code is on its way. It is valid for 10 minutes.','אם קיים חשבון עבור {m}, נשלח אליו קוד בן 6 ספרות. הקוד תקף ל-10 דקות.'],
+ acBadMail:['Please enter a valid email.','נא להזין מייל תקין.'],acBadCode:['The code is incorrect. Please try again.','הקוד שגוי. נסו שוב.'],acExpired:['The code has expired. Please ask for a new one.','תוקף הקוד פג. בקשו קוד חדש.'],
+ acLinkExpired:['That sign-in link has expired. Enter your email to get a code.','קישור הכניסה פג תוקף. הזינו את המייל כדי לקבל קוד.'],
+ acSlow:['Too many attempts. Please wait a few minutes.','יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.'],acUnavail:['Sign-in is not available right now. Please try again later.','הכניסה לא זמינה כרגע. נסו שוב מאוחר יותר.'],
+ acHello:['Hello, {n}','שלום, {n}'],acSince:['Customer since {d}','לקוח/ה מאז {d}'],acOrders:['Orders and invoices','הזמנות וחשבוניות'],acDetails:['My details','הפרטים שלי'],acLogout:['Sign out','יציאה'],
+ acNone:['No orders yet.','אין עדיין הזמנות.'],acInvoice:['Tax invoice / receipt','חשבונית מס / קבלה'],acNoInv:['The invoice will appear here shortly.','החשבונית תופיע כאן בקרוב.'],acShipTo:['Shipping to','משלוח אל'],
+ st_new:['Received','התקבלה'],st_shipped:['Shipped','נשלחה'],st_done:['Delivered','נמסרה'],st_cancelled:['Cancelled','בוטלה'],
+ acSave:['Save','שמירה'],acSaved:['Your details were saved.','הפרטים נשמרו.'],acSaveErr:['Please fill in your name.','נא למלא שם.'],acMailNote:['To change the email of your account, contact us.','לשינוי כתובת המייל של החשבון, פנו אלינו.'],
+ tyAcct:['Your personal account is open: follow your order and find your invoices there.','האזור האישי שלך פתוח: אפשר לעקוב שם אחרי ההזמנה ולמצוא את החשבוניות.'],
  tyTitle:['Thank you for your order','תודה על ההזמנה'],tyP:['Your payment was received. A confirmation with your tax invoice is on its way to your email.','התשלום התקבל. אישור עם חשבונית המס בדרך למייל שלך.'],tyOrder:['Order','הזמנה'],tyDoc:['Document no.','מסמך מספר'],
  pillH1:['Chosen fabrics','בדים נבחרים'],pillP1:['Wool, cashmere, silk and cotton from long-established mills, chosen by hand.','צמר, קשמיר, משי וכותנה מבתי אריגה ותיקים, שנבחרים במגע יד.'],
  pillH2:['A precise cut','גזרה מדויקת'],pillP2:['Every design goes through several rounds of fittings until it sits exactly right.','כל דגם עובר כמה סבבי מדידה עד שהוא יושב בדיוק כמו שצריך.'],
@@ -804,6 +886,70 @@ function renderThanks(){let l={};try{l=JSON.parse(sessionStorage.getItem('peacoc
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openBag(false)});
 
+/* ---------- personal area ---------- */
+let ME=null,aTab='orders';
+const H={'content-type':'application/json','x-requested-with':'peacock'};
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmtDate=d=>new Date(d).toLocaleDateString(L==='he'?'he-IL':'en-GB',{day:'numeric',month:'long',year:'numeric'});
+async function loadMe(){try{const r=await fetch('/api/account/me',{cache:'no-store'});ME=r.ok?await r.json():{signedIn:false}}catch(x){ME={signedIn:false}}prefillCheckout();return ME}
+function prefillCheckout(){if(!ME||!ME.signedIn)return;const c=ME.customer;[['kName','name'],['kMail','email'],['kPhone','phone'],['kAddr','address'],['kCity','city']].forEach(([i,k])=>{const el=document.getElementById(i);if(el&&!el.value&&c[k])el.value=c[k]})}
+function aMsg(k,x){document.getElementById('aErr').textContent=k?t(k).replace('{m}',x||''):''}
+function renderAccount(){
+ if(ME===null){document.getElementById('acctLogin').hidden=document.getElementById('acctIn').hidden=true;return}
+ const inn=ME.signedIn;
+ document.getElementById('acctLogin').hidden=!!inn;document.getElementById('acctIn').hidden=!inn;
+ if(!inn)return;
+ const c=ME.customer;
+ document.getElementById('aHello').textContent=c.name?t('acHello').replace('{n}',c.name.split(' ')[0]):t('account');
+ document.getElementById('aSince').textContent=c.since?t('acSince').replace('{d}',fmtDate(c.since)):'';
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===aTab));
+ document.getElementById('aOrders').hidden=aTab!=='orders';document.getElementById('aDetails').hidden=aTab!=='details';
+ document.getElementById('aOrders').innerHTML=ME.orders.length?ME.orders.map(o=>`<article class="ord">
+  <div class="top"><div><div class="ref">${t('tyOrder')} ${esc(o.ref)}</div><div class="meta">${fmtDate(o.at)}</div></div><span class="st ${esc(o.status)}">${t('st_'+o.status)}</span></div>
+  ${o.lines.map(l=>{const p=P.find(x=>x.id===l.id);return `<div class="line"><div class="pic">${l.image?`<img class="ph" src="${esc(l.image)}" alt="" loading="lazy">`:p?pic(p,C[l.c]?l.c:p.c[0]):''}</div><div><div>${esc(tx(l.name))}</div><small>${esc(tx(l.color))} · ${esc(sizeLabel(l.size))} · ${t('qty')} ${l.q}</small></div><div>${ag(l.total)}</div></div>`}).join('')}
+  <div class="foot"><div class="meta">${o.address?`${t('acShipTo')}: ${esc(o.address)}`:''}${o.coupon?` · ${esc(o.coupon.code)}`:''}</div>
+   <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">${o.invoice?`<a class="inv" href="${esc(o.invoice.url)}" target="_blank" rel="noopener">${t('acInvoice')}${o.invoice.number?' '+esc(o.invoice.number):''}</a>`:`<span class="meta">${t('acNoInv')}</span>`}<span class="tot">${ag(o.amount||0)}</span></div></div>
+ </article>`).join(''):`<p class="empty">${t('acNone')}</p>`;
+ const v=(i,k)=>{const el=document.getElementById(i);if(document.activeElement!==el)el.value=c[k]||''};
+ v('dName','name');v('dMail','email');v('dPhone','phone');v('dAddr','address');v('dCity','city');
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{aTab=b.dataset.tab;document.getElementById('dMsg').textContent='';renderAccount()});
+let aEmail='';
+document.getElementById('aMailForm').addEventListener('submit',async e=>{
+ e.preventDefault();aMsg();
+ aEmail=document.getElementById('aMail').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(aEmail))return aMsg('acBadMail');
+ const go=document.getElementById('aMailGo');go.disabled=true;
+ try{const r=await fetch('/api/account/code',{method:'POST',headers:H,body:JSON.stringify({email:aEmail,lang:L})});
+  if(!r.ok){const d=await r.json().catch(()=>({}));return aMsg(r.status===429?'acSlow':d.error==='bad_email'?'acBadMail':'acUnavail')}
+  document.getElementById('aMailForm').hidden=true;document.getElementById('aCodeForm').hidden=false;
+  document.getElementById('aSent').textContent=t('acSent').replace('{m}',aEmail);document.getElementById('aCode').focus();
+ }catch(x){aMsg('acUnavail')}finally{go.disabled=false}
+});
+document.getElementById('aCodeForm').addEventListener('submit',async e=>{
+ e.preventDefault();aMsg();
+ const go=document.getElementById('aCodeGo');go.disabled=true;
+ try{const r=await fetch('/api/account/verify',{method:'POST',headers:H,body:JSON.stringify({email:aEmail,code:document.getElementById('aCode').value})});
+  if(!r.ok){const d=await r.json().catch(()=>({}));return aMsg(r.status===429?'acSlow':d.error==='bad_code'?'acBadCode':'acExpired')}
+  document.getElementById('aCode').value='';document.getElementById('aCodeForm').hidden=true;document.getElementById('aMailForm').hidden=false;
+  await loadMe();renderAccount();
+ }catch(x){aMsg('acUnavail')}finally{go.disabled=false}
+});
+document.getElementById('aBack').onclick=()=>{aMsg();document.getElementById('aCodeForm').hidden=true;document.getElementById('aMailForm').hidden=false};
+document.getElementById('aLogout').onclick=async()=>{await fetch('/api/account/logout',{method:'POST',headers:H}).catch(()=>{});ME={signedIn:false};aTab='orders';renderAccount()};
+document.getElementById('aDetails').addEventListener('submit',async e=>{
+ e.preventDefault();const m=document.getElementById('dMsg');m.textContent='';
+ const v=id=>document.getElementById(id).value.trim();
+ const b={name:v('dName'),phone:v('dPhone'),address:v('dAddr'),city:v('dCity')};
+ if(!b.name){m.textContent=t('acSaveErr');return}
+ try{const r=await fetch('/api/account/me',{method:'PUT',headers:H,body:JSON.stringify(b)});
+  if(r.status===401){ME={signedIn:false};return renderAccount()}
+  if(!r.ok){m.textContent=t('acSaveErr');return}
+  ME.customer=(await r.json()).customer;m.textContent=t('acSaved');renderAccount();
+ }catch(x){m.textContent=t('acUnavail')}
+});
+loadMe().then(()=>{if(location.hash==='#account')renderAccount()});
+
 /* ---------- forms ---------- */
 document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const ok=['cName','cMail','cMsg'].every(i=>document.getElementById(i).value.trim());document.getElementById('formMsg').textContent=ok?t('formOk'):t('formErr')});
 document.getElementById('news').addEventListener('submit',e=>{e.preventDefault();document.getElementById('newsMsg').textContent=t('newsMsg')});
@@ -819,7 +965,7 @@ function applyLang(){
  document.querySelectorAll('.flag').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===L));
  ['formMsg','newsMsg','coMsg'].forEach(i=>document.getElementById(i).textContent='');
  renderHome();renderBag();
- if(location.hash==='#checkout')renderCheckout();if(location.hash==='#thanks')renderThanks();
+ if(location.hash==='#checkout')renderCheckout();if(location.hash==='#thanks')renderThanks();if(location.hash==='#account')renderAccount();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('.flag');if(!b||b.dataset.lang===L)return;
@@ -835,6 +981,8 @@ function route(keep){
  if(h.startsWith('product-')){v='product';renderProduct(h.slice(8),keep)}
  else if(h==='checkout'){if(!bag.length&&!order){location.replace('#collection');return}renderCheckout()}
  else if(h==='thanks'){renderThanks()}
+ else if(h==='account'){renderAccount()}
+ else if(h==='account-expired'){v='account';ME={signedIn:false};renderAccount();aMsg('acLinkExpired')}
  else if(h==='new'||h.startsWith('collection')){v='collection';onlyNew=h==='new';cat=h.startsWith('collection-')&&CAT[h.slice(11)]?h.slice(11):'all';renderList()}
  if(!document.getElementById('v-'+v))v='home';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));

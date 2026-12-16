@@ -12,6 +12,7 @@ const T = {
     order: "Order", item: "Item", qty: "Qty", price: "Price", subtotal: "Subtotal", shipping: "Shipping", free: "Free", total: "Total",
     shipTo: "Shipping to", coupon: "Coupon", invoice: "View your tax invoice / receipt", size: "Size", one: "One size",
     footer: "Questions? Simply reply to this email.",
+    account: "Your personal account", accountP: "Your orders, their status and your invoices are always in your personal account on our site.", accountBtn: "Go to my account",
   },
   he: {
     subject: (ref) => `ההזמנה שלך בפיקוק ${ref} אושרה`,
@@ -20,10 +21,11 @@ const T = {
     order: "הזמנה", item: "פריט", qty: "כמות", price: "מחיר", subtotal: "סכום ביניים", shipping: "משלוח", free: "חינם", total: "סה״כ",
     shipTo: "כתובת למשלוח", coupon: "קופון", invoice: "לצפייה בחשבונית המס / קבלה", size: "מידה", one: "מידה אחת",
     footer: "שאלות? אפשר פשוט להשיב למייל הזה.",
+    account: "האזור האישי שלך", accountP: "ההזמנות שלך, הסטטוס שלהן והחשבוניות נמצאים תמיד באזור האישי באתר.", accountBtn: "לאזור האישי",
   },
 };
 
-export function orderEmail({ evt, order, ref, paid, consistent, coupon, params, catalog, siteUrl, audience, lang }) {
+export function orderEmail({ evt, order, ref, paid, consistent, coupon, params, catalog, siteUrl, audience, lang, accountUrl }) {
   const t = T[lang] || T.he;
   const dir = lang === "he" ? "rtl" : "ltr", align = lang === "he" ? "right" : "left", end = lang === "he" ? "left" : "right";
   const d = evt.data || {};
@@ -65,9 +67,31 @@ export function orderEmail({ evt, order, ref, paid, consistent, coupon, params, 
    ${rows}${totals}
   </table>
   ${audience === "customer" && address ? `<p style="margin:24px 0 0;color:#4f6670;font-size:14px">${t.shipTo}: ${address}</p>` : ""}
+  ${audience === "customer" && accountUrl ? `<div style="margin:30px 0 0;padding:20px;background:#f4eee2"><div style="font:400 19px Georgia,serif;margin:0 0 6px">${t.account}</div><p style="margin:0 0 14px;color:#4f6670;font-size:14px;line-height:1.6">${t.accountP}</p><a href="${esc(accountUrl)}" style="color:#0b2f3a;font-size:14px;letter-spacing:1px;text-decoration:underline">${t.accountBtn}</a></div>` : ""}
   ${doc?.shareUrl ? `<p style="margin:28px 0 0"><a href="${esc(doc.shareUrl)}" style="display:inline-block;background:#0b2f3a;color:#fff;text-decoration:none;padding:14px 26px;font-size:14px;letter-spacing:1px">${audience === "owner" ? "לחשבונית" : t.invoice}</a></p>` : ""}
  </div>
  <div style="border-top:1px solid #e4ddcf;padding:18px 28px;color:#4f6670;font-size:13px">${audience === "customer" ? t.footer : "נשלח אוטומטית משרת האתר."}</div>
 </div></body></html>`;
   return { subject, html };
+}
+
+const CODE_T = {
+  en: { subject: (c) => `${c} is your PEACOCK sign-in code`, hello: (n) => `Hello${n ? " " + n.split(" ")[0] : ""},`,
+    p: "Here is your code to sign in to your personal account. It is valid for 10 minutes.", ignore: "If you did not ask to sign in, you can ignore this email." },
+  he: { subject: (c) => `קוד הכניסה שלך לפיקוק: ${c}`, hello: (n) => `שלום${n ? " " + n.split(" ")[0] : ""},`,
+    p: "זה הקוד לכניסה לאזור האישי שלך. הוא תקף ל-10 דקות.", ignore: "אם לא ביקשת להיכנס, אפשר להתעלם מהמייל הזה." },
+};
+export function loginCodeEmail({ code, lang, siteUrl, name }) {
+  const t = CODE_T[lang] || CODE_T.he, dir = lang === "en" ? "ltr" : "rtl", align = lang === "en" ? "left" : "right";
+  const html = `<!DOCTYPE html><html lang="${lang}" dir="${dir}"><body style="margin:0;background:#f4eee2">
+<div style="max-width:560px;margin:0 auto;background:#fbf8f2;font-family:Arial,Helvetica,sans-serif;color:#0b2f3a;direction:${dir};text-align:${align}">
+ <div style="background:#0b2f3a;padding:26px;text-align:center"><a href="${esc(siteUrl)}" style="color:#f4eee2;text-decoration:none;font:500 26px Georgia,serif;letter-spacing:8px">PEACOCK</a><div style="color:#9fbcb8;font-size:12px;letter-spacing:3px;margin-top:4px">פיקוק</div></div>
+ <div style="padding:32px 28px">
+  <p style="margin:0 0 10px;font-size:16px">${esc(t.hello(name))}</p>
+  <p style="margin:0 0 22px;line-height:1.6;color:#4f6670">${t.p}</p>
+  <div dir="ltr" style="text-align:center;font:600 34px Arial,Helvetica,sans-serif;letter-spacing:10px;padding:18px;background:#f4eee2">${esc(code)}</div>
+  <p style="margin:22px 0 0;color:#4f6670;font-size:13px">${t.ignore}</p>
+ </div>
+</div></body></html>`;
+  return { subject: t.subject(code), html };
 }

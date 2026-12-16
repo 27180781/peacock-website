@@ -3,6 +3,7 @@
 // then applied in memory. Without DATABASE_URL the store runs in memory only and says so (admin shows a warning).
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { randomBytes } from "node:crypto";
 import pg from "pg";
 
 export const SHAPES = ["coat", "jacket", "shirt", "knit", "trousers", "scarf", "skirt"];
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS pk_orders (event_id text PRIMARY KEY, ref text NOT NU
 CREATE INDEX IF NOT EXISTS pk_orders_at ON pk_orders (at DESC);
 CREATE INDEX IF NOT EXISTS pk_orders_ref ON pk_orders (ref);
 CREATE TABLE IF NOT EXISTS pk_uploads (name text PRIMARY KEY, type text NOT NULL, data bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS pk_customers (email text PRIMARY KEY, data jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
 `;
 
 async function connect(databaseUrl, attempts) {
@@ -67,6 +69,29 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
   } else data = seed(seedFile);
   data = migrate(data);
   if (packsDir) await applyPacks(packsDir);
+
+  // Customer accounts (personal area), keyed by lower-case email. Opened automatically by the first paid order.
+  const customers = new Map();
+  if (db) for (const r of (await db.query("SELECT email, data, created_at FROM pk_customers")).rows)
+    customers.set(r.email, { ...r.data, email: r.email, createdAt: r.created_at.toISOString() });
+  const saveCustomer = (c) => db?.query(
+    `INSERT INTO pk_customers (email, data, created_at) VALUES ($1, $2, $3)
+     ON CONFLICT (email) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [c.email, JSON.stringify(c), c.createdAt]);
+  // Orders paid before accounts existed open an account too.
+  for (const o of [...data.orders].reverse()) {
+    const email = normEmail(o.customer?.email);
+    if (email && !customers.has(email)) {
+      const c = customerFrom(email, o.customer, o.at || new Date().toISOString());
+      customers.set(email, c); await saveCustomer(c);
+    }
+  }
+  // Secrets that must survive restarts (e.g. the login links in order emails) are kept in pk_settings.
+  async function secret(key) {
+    if (!db) return randomBytes(32).toString("hex");
+    const v = randomBytes(32).toString("hex");
+    await db.query("INSERT INTO pk_settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING", [key, JSON.stringify(v)]);
+    return (await db.query("SELECT value FROM pk_settings WHERE key = $1", [key])).rows[0].value;
+  }
 
   // Product packs (server/packs/<id>/pack.json + images): new products added in code, e.g. a season's collection.
   // Each pack is applied once and remembered in pk_settings 'packs'. It only adds what is missing
@@ -122,6 +147,41 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
     offered: (p, c, s) => !(p.na || []).includes(`${c}|${s}`),
     stockOf: (p, c, s) => (!api.offered(p, c, s) ? 0 : p.trackStock ? Number(p.stock?.[`${c}|${s}`] || 0) : Infinity),
     close: () => db?.end(),
+    secret,
+
+    customer: (email) => customers.get(normEmail(email)) || null,
+    // Called for every paid order: opens the account on the first one, fills in missing details later.
+    async ensureCustomer(raw, at = new Date().toISOString()) {
+      const email = normEmail(raw?.email);
+      if (!email) return null;
+      const old = customers.get(email);
+      if (old) return { customer: old, created: false };
+      const c = customerFrom(email, raw, at);
+      await saveCustomer(c); customers.set(email, c);
+      return { customer: c, created: true };
+    },
+    async updateCustomer(email, patch) {
+      const old = customers.get(normEmail(email));
+      if (!old) throw new Error("not_found");
+      const c = { ...old };
+      for (const [k, max] of [["name", 100], ["phone", 20], ["address", 100], ["city", 60]])
+        if (patch[k] !== undefined) c[k] = txt(patch[k], max);
+      if (patch.lang === "he" || patch.lang === "en") c.lang = patch.lang;
+      if (!c.name) throw new Error("missing_text");
+      c.phone = c.phone.replace(/[^\d+\-\s]/g, "");
+      await saveCustomer(c); customers.set(c.email, c);
+      return c;
+    },
+    async ordersOf(email) {
+      const e = normEmail(email);
+      if (!e) return [];
+      if (db) {
+        const r = await db.query("SELECT data, status FROM pk_orders WHERE lower(data->'customer'->>'email') = $1 ORDER BY at DESC LIMIT 200", [e]);
+        return r.rows.map((x) => ({ ...x.data, status: x.status }));
+      }
+      return data.orders.filter((o) => normEmail(o.customer?.email) === e);
+    },
+    customers: () => [...customers.values()],
 
     publicCatalog() {
       const products = data.products.filter((p) => p.active !== false).map((p) => {
@@ -232,6 +292,15 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
   };
   return api;
 }
+
+export const normEmail = (e) => {
+  const s = String(e ?? "").trim().toLowerCase();
+  return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(s) && s.length <= 120 ? s : "";
+};
+const customerFrom = (email, raw = {}, at) => ({
+  email, name: txt(raw.name, 100), phone: txt(raw.phone, 20), address: txt(raw.address, 100), city: txt(raw.city, 60),
+  lang: raw.lang === "en" ? "en" : "he", createdAt: at,
+});
 
 function seed(seedFile) {
   const c = JSON.parse(readFileSync(seedFile, "utf8").replace(/^window\.PEACOCK_CATALOG=/, "").replace(/;\s*$/, ""));
