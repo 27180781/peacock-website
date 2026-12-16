@@ -42,7 +42,7 @@ before(async () => {
   if (process.env.TEST_DATABASE_URL) { // start from an empty database
     const { default: pg } = await import("pg");
     const c = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL }); await c.connect();
-    await c.query("DROP TABLE IF EXISTS pk_settings, pk_products, pk_orders, pk_uploads"); await c.end();
+    await c.query("DROP TABLE IF EXISTS pk_settings, pk_products, pk_orders, pk_uploads, pk_customers"); await c.end();
   }
   mod = await import("../server.mjs");
   base = `http://127.0.0.1:${await listen(mod.server)}`;
@@ -288,4 +288,74 @@ test("everything survives a restart: a second store on the same database sees th
     const up = s2.data.products.length && await s2.getUpload("missing.png");
     assert.equal(up, null);
   } finally { await s2.close(); }
+});
+
+// ---------- personal area ----------
+const AH = { "x-requested-with": "peacock" };
+const cookieOf = (r) => (r.headers.get("set-cookie") || "").split(";")[0];
+
+test("the first paid order opens a personal account and the confirmation links straight into it", async () => {
+  calls.mail.length = 0;
+  const [raw, h] = signed(paidEvent("PC-5A5A5A5A | p1/teal/L*1;ship=0;lang=en", 289000, "msg_" + "k".repeat(32)));
+  assert.equal((await post("/api/webhooks/retzef", raw, h)).status, 200);
+  const cust = calls.mail.find((m) => m.body.to === customer.email);
+  const link = /href="([^"]*\/account\/login\?t=[^"]+)"/.exec(cust.body.html)?.[1];
+  assert.ok(link, "account link in the customer email");
+  assert.doesNotMatch(calls.mail.find((m) => m.body.to === "owner@peacock.example").body.html, /account\/login/);
+  const r = await fetch(base + new URL(link.replace(/&amp;/g, "&")).pathname + new URL(link.replace(/&amp;/g, "&")).search, { redirect: "manual" });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get("location"), "/#account");
+  const me = await (await fetch(base + "/api/account/me", { headers: { cookie: cookieOf(r) } })).json();
+  assert.equal(me.signedIn, true);
+  assert.equal(me.customer.email, customer.email);
+  assert.equal(me.customer.city, "תל אביב");
+  const o = me.orders.find((x) => x.ref === "PC-5A5A5A5A");
+  assert.ok(o);
+  assert.equal(o.status, "new");
+  assert.equal(o.invoice.url, "https://retsef.co.il/s/abc");
+  assert.equal(o.lines[0].name.en, "Double-breasted wool coat");
+  assert.equal(o.lines[0].c, "teal");
+  assert.equal(o.flags, undefined);
+  // a forged or expired link does not sign in
+  const bad = await fetch(base + "/account/login?t=" + encodeURIComponent(Buffer.from("other@example.com").toString("base64url") + ".9999999999.x"), { redirect: "manual" });
+  assert.equal(bad.headers.get("location"), "/#account-expired");
+  assert.equal(bad.headers.get("set-cookie"), null);
+});
+
+test("sign in with a one-time code sent by email; wrong codes and unknown emails get nowhere", async () => {
+  assert.equal((await post("/api/account/code", { email: customer.email })).status, 403); // needs the site's header
+  calls.mail.length = 0;
+  assert.equal((await post("/api/account/code", { email: "nobody@example.com", lang: "en" }, AH)).status, 200);
+  assert.equal(calls.mail.length, 0); // same answer, but no email for an unknown address
+  assert.equal((await post("/api/account/code", { email: "Buyer@Example.com ", lang: "he" }, AH)).status, 200);
+  assert.equal(calls.mail.length, 1);
+  const code = /letter-spacing:10px[^>]*>(\d{6})</.exec(calls.mail[0].body.html)[1];
+  assert.match(calls.mail[0].body.subject, new RegExp(code));
+  const wrong = code === "000000" ? "111111" : "000000";
+  assert.equal((await post("/api/account/verify", { email: customer.email, code: wrong }, AH)).status, 401);
+  const ok = await post("/api/account/verify", { email: customer.email, code }, AH);
+  assert.equal(ok.status, 200);
+  const jar = cookieOf(ok);
+  assert.match(ok.headers.get("set-cookie"), /HttpOnly/);
+  assert.equal((await post("/api/account/verify", { email: customer.email, code }, AH)).status, 401); // one use only
+  // update details
+  const put = await fetch(base + "/api/account/me", { method: "PUT", headers: { ...AH, "content-type": "application/json", cookie: jar },
+    body: JSON.stringify({ name: "ישראל ישראלי", phone: "052-7654321", address: "יפו 5", city: "ירושלים", email: "hijack@example.com" }) });
+  assert.equal(put.status, 200);
+  const c = (await put.json()).customer;
+  assert.equal(c.city, "ירושלים"); assert.equal(c.email, customer.email);
+  // signed out / no cookie
+  assert.equal((await (await fetch(base + "/api/account/me")).json()).signedIn, false);
+  assert.equal((await fetch(base + "/api/account/me", { method: "PUT", headers: { ...AH, "content-type": "application/json" }, body: "{}" })).status, 401);
+  const forged = jar.replace(/\.[^.]+$/, ".AAAA");
+  assert.equal((await (await fetch(base + "/api/account/me", { headers: { cookie: forged } })).json()).signedIn, false);
+});
+
+test("five wrong codes burn the code", async () => {
+  calls.mail.length = 0;
+  await post("/api/account/code", { email: customer.email }, AH);
+  const code = /letter-spacing:10px[^>]*>(\d{6})</.exec(calls.mail[0].body.html)[1];
+  const wrong = code === "000000" ? "111111" : "000000";
+  for (let i = 0; i < 5; i++) await post("/api/account/verify", { email: customer.email, code: wrong }, AH);
+  assert.equal((await post("/api/account/verify", { email: customer.email, code }, AH)).status, 401);
 });
