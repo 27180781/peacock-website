@@ -7,35 +7,44 @@ import { createStore } from "../store.mjs";
 const seedFile = fileURLToPath(new URL("../../site/catalog.js", import.meta.url));
 const packsDir = fileURLToPath(new URL("../packs/", import.meta.url));
 const url = process.env.TEST_DATABASE_URL || "";
+const SKIRTS = ["272101a", "272101b", "272101c", "272102a", "272102b", "272103a", "272103b", "272103c"].map((s) => "skirt-" + s);
 
-test("the summer 2027 skirts pack adds its category, colors, products and images", async () => {
+test("the summer 2027 skirts pack adds one product per style and color, with its image", async () => {
   const s = await createStore({ databaseUrl: "", seedFile, packsDir });
-  const ids = s.data.products.filter((p) => p.type === "skirt").map((p) => p.id);
-  assert.deepEqual(ids, ["skirt-272101", "skirt-272102", "skirt-272103"]);
+  assert.deepEqual(s.data.products.filter((p) => p.type === "skirt").map((p) => p.id), SKIRTS);
   const cat = s.publicCatalog();
   assert.equal(cat.categories.skirt.he, "חצאיות");
-  const p = cat.products.find((x) => x.id === "skirt-272101");
-  assert.deepEqual(p.sizes, ["XS", "S", "M", "L", "XL", "2XL"]);
-  assert.deepEqual(p.na, ["washed-black|XL", "washed-black|2XL"]);
-  assert.equal(p.images.length, 3);
+  const p = cat.products.find((x) => x.id === "skirt-272101a");
+  assert.deepEqual(p.colors, ["washed-black"]);
+  assert.deepEqual(p.sizes, ["XS", "S", "M", "L"]);
+  assert.equal(p.images.length, 1);
+  assert.match(p.name.he, /שחור שטוף/);
   assert.ok(await s.getUpload("ss27-272101a.jpg"));
   assert.ok(s.data.products.some((x) => x.id === "p1"), "existing products stay");
 });
 
-test("on a database the pack is applied once and a deleted product stays deleted", { skip: !url }, async () => {
+test("on a live database the pack replaces the combined skirts once, and a deleted product stays deleted", { skip: !url }, async () => {
   const pg = (await import("pg")).default;
   const c = new pg.Client({ connectionString: url }); await c.connect();
   await c.query("DROP TABLE IF EXISTS pk_settings, pk_products, pk_orders, pk_uploads"); await c.end();
-  const a = await createStore({ databaseUrl: url, seedFile }); // an already-running site, before the pack existed
+  // The site as it was: the first skirts pack applied, with one product holding three colors.
+  const a = await createStore({ databaseUrl: url, seedFile });
+  await a.setColors({ ...a.data.colors, "washed-black": { name: { en: "Washed black", he: "שחור שטוף" }, hex: "#2b2b2d" } });
+  await a.setCategories({ ...a.data.categories, skirt: { en: "Skirts", he: "חצאיות", shape: "skirt" } }, { ...a.data.sizes, skirt: ["XS", "S", "M", "L", "XL", "2XL"] });
+  await a.replaceProduct({ id: "skirt-272101", name: { en: "x", he: "x" }, type: "skirt", price: 48000, colors: ["washed-black"] });
   await a.replaceProduct({ ...a.product("p1"), price: 123400 }, "p1"); await a.close();
+  const c2 = new pg.Client({ connectionString: url }); await c2.connect();
+  await c2.query(`INSERT INTO pk_settings (key, value) VALUES ('packs', '["ss27-skirts"]')`); await c2.end();
+
   const b = await createStore({ databaseUrl: url, seedFile, packsDir });
+  assert.equal(b.product("skirt-272101"), undefined, "the combined product is gone");
+  assert.deepEqual(b.data.products.filter((p) => p.type === "skirt").map((p) => p.id), SKIRTS);
   assert.equal(b.product("p1").price, 123400);
-  assert.equal(b.product("skirt-272102").images[0].url, "/uploads/ss27-272102a.jpg");
   assert.ok((await b.getUpload("ss27-272102a.jpg")).data.length > 1000);
-  await b.deleteProduct("skirt-272102"); await b.close();
+  await b.deleteProduct("skirt-272102a"); await b.close();
+
   const d = await createStore({ databaseUrl: url, seedFile, packsDir });
-  assert.equal(d.product("skirt-272102"), undefined);
-  assert.ok(d.product("skirt-272101"));
-  assert.equal(d.data.products.filter((p) => p.type === "skirt").length, 2);
+  assert.equal(d.product("skirt-272102a"), undefined);
+  assert.equal(d.data.products.filter((p) => p.type === "skirt").length, 7);
   await d.close();
 });
