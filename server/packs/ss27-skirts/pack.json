@@ -1,0 +1,190 @@
+{
+ "id": "ss27-skirts",
+ "note": "Summer 2027 skirts, from the factory order of 2026-11-16 and the price stickers. Applied once at startup: missing colors, category and products are added; nothing that exists is overwritten, and a product deleted in admin is not brought back.",
+ "categories": {
+  "skirt": {
+   "en": "Skirts",
+   "he": "חצאיות",
+   "shape": "skirt"
+  }
+ },
+ "sizes": {
+  "skirt": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ]
+ },
+ "colors": {
+  "black": {
+   "name": {
+    "en": "Black",
+    "he": "שחור"
+   },
+   "hex": "#1c1c1c"
+  },
+  "washed-black": {
+   "name": {
+    "en": "Washed black",
+    "he": "שחור שטוף"
+   },
+   "hex": "#2b2b2d"
+  },
+  "black-denim": {
+   "name": {
+    "en": "Black denim",
+    "he": "ג׳ינס שחור"
+   },
+   "hex": "#2f3440"
+  },
+  "denim": {
+   "name": {
+    "en": "Denim",
+    "he": "ג׳ינס"
+   },
+   "hex": "#4a5a8c"
+  },
+  "dark-denim": {
+   "name": {
+    "en": "Dark denim",
+    "he": "ג׳ינס כהה"
+   },
+   "hex": "#2e3a5c"
+  }
+ },
+ "products": [
+  {
+   "id": "skirt-272101",
+   "style": "272101",
+   "eur": 135,
+   "type": "skirt",
+   "isNew": true,
+   "name": {
+    "en": "Six-panel A-line skirt with belt",
+    "he": "חצאית A שישה פאנלים עם חגורה"
+   },
+   "desc": {
+    "en": "An A-line skirt cut from six panels, with two pleats on each side, a brown belt with a gold-tone metal buckle, and a cotton lining. Washed black and black denim are lined in black, denim in denim. Style 272101.",
+    "he": "חצאית בגזרת A משישה פאנלים, עם שני קפלים בכל צד, חגורה חומה עם אבזם מתכת בגוון זהב ובטנת כותנה. השחור השטוף והג׳ינס השחור עם בטנה שחורה, הג׳ינס עם בטנת ג׳ינס. דגם 272101."
+   },
+   "colors": [
+    "washed-black",
+    "black-denim",
+    "denim"
+   ],
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "2XL"
+   ],
+   "na": [
+    "washed-black|XL",
+    "washed-black|2XL"
+   ],
+   "images": [
+    {
+     "file": "ss27-272101a.jpg",
+     "color": "washed-black"
+    },
+    {
+     "file": "ss27-272101b.jpg",
+     "color": "black-denim"
+    },
+    {
+     "file": "ss27-272101c.jpg",
+     "color": "denim"
+    }
+   ],
+   "price": 48000
+  },
+  {
+   "id": "skirt-272102",
+   "style": "272102",
+   "eur": 120,
+   "type": "skirt",
+   "isNew": true,
+   "name": {
+    "en": "A-line yoke skirt with double belt",
+    "he": "חצאית A עם יוק וחגורה כפולה"
+   },
+   "desc": {
+    "en": "An A-line skirt with a fitted yoke and two 1.5 cm belts with buckles covered in the skirt's own fabric, and a cotton lining. Black is lined in black, denim in denim. Style 272102.",
+    "he": "חצאית בגזרת A עם חלק עליון (יוק) ושתי חגורות ברוחב 1.5 ס\"מ עם אבזם מצופה בד עצמי, ובטנת כותנה. השחור עם בטנה שחורה, הג׳ינס עם בטנת ג׳ינס. דגם 272102."
+   },
+   "colors": [
+    "black",
+    "denim"
+   ],
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "2XL"
+   ],
+   "na": [],
+   "images": [
+    {
+     "file": "ss27-272102a.jpg",
+     "color": "black"
+    },
+    {
+     "file": "ss27-272102b.jpg",
+     "color": "denim"
+    }
+   ],
+   "price": 42000
+  },
+  {
+   "id": "skirt-272103",
+   "style": "272103",
+   "eur": 140,
+   "type": "skirt",
+   "isNew": true,
+   "name": {
+    "en": "Pleated yoke skirt",
+    "he": "חצאית קפלים עם יוק"
+   },
+   "desc": {
+    "en": "A pleated skirt with a fitted yoke, unlined. Dark denim and black denim are in a 300 g stretch denim; black is in a smooth woven fabric. Style 272103.",
+    "he": "חצאית קפלים עם חלק עליון (יוק), ללא בטנה. הג׳ינס הכהה והג׳ינס השחור מבד ג׳ינס סטרץ׳ 300 גרם, השחור מבד ארוג חלק. דגם 272103."
+   },
+   "colors": [
+    "dark-denim",
+    "black-denim",
+    "black"
+   ],
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "2XL"
+   ],
+   "na": [],
+   "images": [
+    {
+     "file": "ss27-272103a.jpg",
+     "color": "dark-denim"
+    },
+    {
+     "file": "ss27-272103b.jpg",
+     "color": "black-denim"
+    },
+    {
+     "file": "ss27-272103c.jpg",
+     "color": "black"
+    }
+   ],
+   "price": 49000
+  }
+ ]
+}

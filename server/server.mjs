@@ -38,7 +38,8 @@ const checkoutReady = () => !!(CFG.retzefKey && CFG.businessId && CFG.payLinkId 
 const mailReady = () => !!(CFG.mailerKey && CFG.mailFrom);
 
 // ---------- catalog, stock and orders (persistent store, seeded from site/catalog.js) ----------
-const store = await createStore({ databaseUrl: CFG.databaseUrl, seedFile: join(ROOT, "catalog.js") });
+const store = await createStore({ databaseUrl: CFG.databaseUrl, seedFile: join(ROOT, "catalog.js"),
+  packsDir: fileURLToPath(new URL("./packs/", import.meta.url)) });
 console.log(`store: ${store.persistent ? "postgres" : "in memory only (DATABASE_URL not set)"}`);
 
 function priceOrder(items) {

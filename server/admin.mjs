@@ -1,6 +1,7 @@
 // Admin API: password login with a signed HttpOnly cookie, then catalog, stock, images and orders.
 // Closed (503) while ADMIN_PASSWORD is not set.
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
+import { SHAPES } from "./store.mjs";
 
 const COOKIE = "pk_admin";
 const TTL = 12 * 3600;
@@ -55,7 +56,7 @@ export function createAdmin({ store, cfg, json, readBody, HttpError }) {
     const d = store.data;
     try {
       if (path === "data" && method === "GET")
-        return json(res, 200, { persistent: store.persistent, shapes: ["coat", "jacket", "shirt", "knit", "trousers", "scarf"],
+        return json(res, 200, { persistent: store.persistent, shapes: SHAPES,
           categories: d.categories, sizes: d.sizes, colors: d.colors, products: d.products, orders: d.orders.slice(0, 500) });
       if (path === "products" && method === "POST") return json(res, 201, await store.replaceProduct(await body(req)));
       let m = /^products\/([a-z0-9_-]+)$/.exec(path);

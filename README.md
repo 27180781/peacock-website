@@ -55,3 +55,8 @@
 ## פריסה
 כל דחיפה ל-`main` נפרסת ל-CapRover דרך GitHub Actions (`.github/workflows/deploy.yml`), עם הסודות
 `CAPROVER_SERVER`, `CAPROVER_APP_NAME`, `CAPROVER_APP_TOKEN`. הקונטיינר מאזין בפורט 80.
+
+## Product packs
+New products can ship in code as a pack: `server/packs/<id>/pack.json` plus its images. At startup each pack is applied once
+(remembered in `pk_settings.packs`): missing colors, categories, products and images are added, nothing edited in admin is
+overwritten, and a product deleted in admin is not brought back. Current pack: `ss27-skirts` (summer 2027 skirts).

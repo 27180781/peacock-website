@@ -71,7 +71,7 @@ details.o summary{cursor:pointer}
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const ils=a=>"₪"+(a/100).toLocaleString("he-IL",{maximumFractionDigits:2});
-const SHAPE_HE={coat:"מעיל",jacket:"ז׳קט",shirt:"חולצה",knit:"סריג",trousers:"מכנסיים",scarf:"צעיף"};
+const SHAPE_HE={coat:"מעיל",jacket:"ז׳קט",shirt:"חולצה",knit:"סריג",trousers:"מכנסיים",scarf:"צעיף",skirt:"חצאית"};
 const STATUS={new:"חדשה",shipped:"נשלחה",done:"הושלמה",cancelled:"בוטלה"};
 const ERR={bad_password:"סיסמה שגויה",rate_limited:"יותר מדי ניסיונות. נסו שוב בעוד כמה דקות",admin_not_configured:"מערכת הניהול עוד לא הופעלה: צריך להגדיר ADMIN_PASSWORD בשרת",
   bad_id:"קוד מוצר לא תקין (אותיות באנגלית קטנות, ספרות, מקף)",id_taken:"קוד המוצר כבר קיים",bad_price:"מחיר לא תקין",bad_colors:"בחרו לפחות צבע אחד",
