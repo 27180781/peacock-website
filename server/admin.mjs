@@ -8,7 +8,7 @@ const COOKIE = "pk_admin";
 const TTL = 12 * 3600;
 const IMG = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
-export function createAdmin({ store, cfg, json, readBody, HttpError, address }) {
+export function createAdmin({ store, cfg, json, readBody, HttpError, address, mailbox }) {
   const fails = new Map(); // failed logins per IP: 8 per 15 minutes
   const secret = cfg.adminSecret || randomBytes(32).toString("hex");
   const sign = (v) => createHmac("sha256", secret).update(v).digest("base64url");
@@ -33,7 +33,7 @@ export function createAdmin({ store, cfg, json, readBody, HttpError, address }) 
     throw new HttpError(e.message === "not_found" ? 404 : 422, e.message);
   };
 
-  return async function handle(req, res, path, ip) {
+  return async function handle(req, res, path, ip, url = new URL("http://x")) {
     if (!cfg.adminPassword) throw new HttpError(503, "admin_not_configured");
     const method = req.method;
     // Mutations must come from the admin page itself (blocks cross-site form posts).
@@ -56,6 +56,7 @@ export function createAdmin({ store, cfg, json, readBody, HttpError, address }) 
 
     const d = store.data;
     try {
+      if (path.startsWith("mail/") && mailbox) return await mailbox.admin(req, res, path.slice(5), url, (limit) => body(req, limit));
       if (path === "data" && method === "GET")
         return json(res, 200, { persistent: store.persistent, shapes: SHAPES,
           categories: d.categories, sizes: d.sizes, colors: d.colors, products: d.products, orders: d.orders.slice(0, 500), shop: store.shop });

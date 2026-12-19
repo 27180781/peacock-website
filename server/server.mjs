@@ -10,6 +10,7 @@ import { orderEmail } from "./emails.mjs";
 import { createStore } from "./store.mjs";
 import { createAdmin } from "./admin.mjs";
 import { createAccount } from "./account.mjs";
+import { createMailbox } from "./mail.mjs";
 import { createAddress } from "./address.mjs";
 import { quote, publicShop } from "./shop.mjs";
 
@@ -38,6 +39,8 @@ const CFG = {
   adminPassword: env("ADMIN_PASSWORD"),          // admin login; admin stays closed while empty
   adminSecret: env("ADMIN_SESSION_SECRET"),      // optional; signs admin sessions (random per boot if empty)
   accountSecret: env("ACCOUNT_SESSION_SECRET"),  // optional; signs customer sign-ins (kept in the database if empty)
+  mailDomain: env("MAIL_DOMAIN"),                // domain of the internal mailbox (default: the domain of MAIL_FROM; also editable in admin)
+  mailInboundSecret: env("MAIL_INBOUND_SECRET"), // optional; shared with the Cloudflare Email Worker (kept in the database if empty)
 };
 const checkoutReady = () => !!(CFG.retzefKey && CFG.businessId && CFG.payLinkId && CFG.payLinkSlug);
 const mailReady = () => !!(CFG.mailerKey && CFG.mailFrom);
@@ -341,7 +344,8 @@ async function serveUpload(req, res, name) {
   res.writeHead(200, { "content-type": up.type, ...SEC, "cache-control": "public, max-age=31536000, immutable" });
   res.end(req.method === "HEAD" ? undefined : up.data);
 }
-const admin = createAdmin({ store, cfg: CFG, json, readBody, HttpError, address });
+const mailbox = await createMailbox({ store, cfg: CFG, json, HttpError });
+const admin = createAdmin({ store, cfg: CFG, json, readBody, HttpError, address, mailbox });
 const account = await createAccount({ store, cfg: CFG, json, readBody, HttpError, sendMail, mailReady });
 
 // ---------- server ----------
@@ -361,7 +365,8 @@ const server = createServer(async (req, res) => {
     if (url.pathname.startsWith("/api/address/") && req.method === "GET") return await apiAddress(res, url, ip);
     if (url.pathname === "/api/checkout" && req.method === "POST") return await apiCheckout(req, res, ip);
     if (url.pathname === "/api/webhooks/retzef" && req.method === "POST") return await apiRetzefWebhook(req, res);
-    if (url.pathname.startsWith("/api/admin/")) return await admin(req, res, url.pathname.slice(11), ip);
+    if (url.pathname === "/api/mail/inbound" && req.method === "POST") return await mailbox.inbound(req, res);
+    if (url.pathname.startsWith("/api/admin/")) return await admin(req, res, url.pathname.slice(11), ip, url);
     if (url.pathname.startsWith("/api/account/")) return await account.handle(req, res, url.pathname.slice(13), ip);
     if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "not_found" });
     if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { error: "method_not_allowed" });
@@ -380,4 +385,4 @@ const server = createServer(async (req, res) => {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   server.listen(CFG.port, () => console.log(`peacock on :${CFG.port} checkout=${checkoutReady()} mail=${mailReady()}`));
 }
-export { server, priceOrder, decodeComment, encodeLines, CFG, store, account, address };
+export { server, priceOrder, decodeComment, encodeLines, CFG, store, account, address, mailbox };

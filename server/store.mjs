@@ -148,6 +148,7 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
 
   const api = {
     persistent: !!db,
+    db, // shared pool for other modules (mailbox); null in memory mode
     get data() { return data; },
     product: (id) => data.products.find((p) => p.id === id),
     sizesOf: (p) => (p.sizes?.length ? p.sizes : data.sizes[p.type] || []),
