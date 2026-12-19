@@ -60,7 +60,9 @@ label.f>span{display:block;margin-bottom:4px}
 .login .logo{color:var(--deep);display:block;margin-bottom:20px;font-size:24px}
 .filter{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.filter input,.filter select{width:auto;min-width:180px}
 details.o summary{cursor:pointer}
-.ltr{direction:ltr;text-align:left}
+.ltr{direction:ltr;text-align:right;unicode-bidi:isolate}
+/* RTL admin: fields typed in English (names, codes, emails) keep LTR typing but line up on the right like everything else */
+input[dir=ltr],textarea[dir=ltr],input.ltr,textarea.ltr{text-align:right}
 .zhead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
 .card.offz{background:#f7f5f0}
 .lbl2{font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 6px}
@@ -163,7 +165,7 @@ main.wide{max-width:none;padding:0}
 .cmp-b .btn.solid{border-radius:22px;padding:0 26px}
 .kbd{font-size:11px;color:var(--mute);margin-inline-start:auto}
 .code{direction:ltr;text-align:left;background:#0f1f26;color:#d6e4e6;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:14px;overflow:auto;max-height:340px;white-space:pre}
-.copy{display:flex;gap:8px;align-items:center}.copy input{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.copy{display:flex;gap:8px;align-items:center}.copy input{direction:ltr;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .steps{counter-reset:s;list-style:none;padding:0;margin:0}.steps>li{counter-increment:s;position:relative;padding-inline-start:40px;margin-bottom:16px}
 .steps>li::before{content:counter(s);position:absolute;inset-inline-start:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#c9bfae;margin-inline-end:6px}.dot.ok{background:var(--ok)}.dot.no{background:var(--red)}
@@ -271,9 +273,9 @@ function renderEditor(){
   shell(`<h1>${isNew?"מוצר חדש":esc(p.name.he||p.id)}</h1>
   <div class="card"><div class="grid2">
     <label class="f"><span>שם בעברית</span><input type="text" data-k="name.he" value="${esc(p.name.he)}"></label>
-    <label class="f"><span>Name in English</span><input type="text" dir="ltr" data-k="name.en" value="${esc(p.name.en)}"></label>
+    <label class="f"><span>שם באנגלית</span><input type="text" dir="ltr" data-k="name.en" value="${esc(p.name.en)}"></label>
     <label class="f"><span>תיאור בעברית</span><textarea data-k="desc.he">${esc(p.desc?.he)}</textarea></label>
-    <label class="f"><span>Description in English</span><textarea dir="ltr" data-k="desc.en">${esc(p.desc?.en)}</textarea></label>
+    <label class="f"><span>תיאור באנגלית</span><textarea dir="ltr" data-k="desc.en">${esc(p.desc?.en)}</textarea></label>
   </div><div class="grid3">
     <label class="f"><span>קוד מוצר (באנגלית, קבוע)</span><input type="text" dir="ltr" data-k="id" value="${esc(p.id)}" ${isNew?"":"disabled"}></label>
     <label class="f"><span>קטגוריה</span><select data-k="type">${Object.entries(D.categories).map(([k,v])=>`<option value="${k}" ${p.type===k?"selected":""}>${esc(v.he)}</option>`).join("")}</select></label>
@@ -340,10 +342,10 @@ function renderEditor(){
 function renderColors(){
   const rows=renderColors.rows||=Object.entries(D.colors).map(([k,v])=>({k,he:v.name.he,en:v.name.en,hex:v.hex,fixed:true}));
   const used=new Set(D.products.flatMap(p=>p.colors));
-  shell(`<h1>צבעים</h1><table><thead><tr><th>צבע</th><th>שם בעברית</th><th>English name</th><th>קוד</th><th>מוצרים</th><th></th></tr></thead><tbody>
+  shell(`<h1>צבעים</h1><table><thead><tr><th>צבע</th><th>שם בעברית</th><th>שם באנגלית</th><th>קוד</th><th>מוצרים</th><th></th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr><td><input type="color" data-i="${i}" data-f="hex" value="${esc(r.hex)}" style="width:48px;height:34px;padding:0;border:0"></td>
   <td><input type="text" data-i="${i}" data-f="he" value="${esc(r.he)}"></td><td><input type="text" dir="ltr" data-i="${i}" data-f="en" value="${esc(r.en)}"></td>
-  <td><input type="text" dir="ltr" data-i="${i}" data-f="k" value="${esc(r.k)}" ${r.fixed?"disabled":""} placeholder="e.g. navy"></td>
+  <td><input type="text" dir="ltr" data-i="${i}" data-f="k" value="${esc(r.k)}" ${r.fixed?"disabled":""} placeholder="למשל: navy"></td>
   <td>${D.products.filter(p=>p.colors.includes(r.k)).length}</td><td>${used.has(r.k)?"":`<button class="btn sm danger" data-del="${i}">מחיקה</button>`}</td></tr>`).join("")}
   </tbody></table><div class="bar"><button class="btn" id="add">+ צבע חדש</button><button class="btn solid" id="save">שמירת הצבעים</button></div>`);
   $$("[data-f]").forEach(el=>el.oninput=()=>{rows[el.dataset.i][el.dataset.f]=el.value});
@@ -357,10 +359,10 @@ function renderColors(){
 function renderCategories(){
   const rows=renderCategories.rows||=Object.entries(D.categories).map(([k,v])=>({k,he:v.he,en:v.en,shape:v.shape,sizes:(D.sizes[k]||[]).join(", "),fixed:true}));
   shell(`<h1>קטגוריות ומידות</h1><p class="muted">המידות כאן הן ברירת המחדל לכל מוצר בקטגוריה. אפשר לקבוע מידות אחרות במוצר עצמו. "one" היא מידה אחת. האיור קובע איזה ציור בגד יוצג כשאין תמונה.</p>
-  <table><thead><tr><th>שם בעברית</th><th>English name</th><th>קוד</th><th>איור</th><th>מידות (מופרדות בפסיק)</th><th>מוצרים</th><th></th></tr></thead><tbody>
+  <table><thead><tr><th>שם בעברית</th><th>שם באנגלית</th><th>קוד</th><th>איור</th><th>מידות (מופרדות בפסיק)</th><th>מוצרים</th><th></th></tr></thead><tbody>
   ${rows.map((r,i)=>{const n=D.products.filter(p=>p.type===r.k).length;return `<tr><td><input type="text" data-i="${i}" data-f="he" value="${esc(r.he)}"></td>
   <td><input type="text" dir="ltr" data-i="${i}" data-f="en" value="${esc(r.en)}"></td>
-  <td><input type="text" dir="ltr" data-i="${i}" data-f="k" value="${esc(r.k)}" ${r.fixed?"disabled":""} placeholder="e.g. dresses"></td>
+  <td><input type="text" dir="ltr" data-i="${i}" data-f="k" value="${esc(r.k)}" ${r.fixed?"disabled":""} placeholder="למשל: dresses"></td>
   <td><select data-i="${i}" data-f="shape">${D.shapes.map(s=>`<option value="${s}" ${r.shape===s?"selected":""}>${SHAPE_HE[s]}</option>`).join("")}</select></td>
   <td><input type="text" dir="ltr" data-i="${i}" data-f="sizes" value="${esc(r.sizes)}"></td><td>${n}</td>
   <td>${n?"":`<button class="btn sm danger" data-del="${i}">מחיקה</button>`}</td></tr>`}).join("")}
@@ -564,7 +566,7 @@ function compose({kind,of}){
     ${st.sendReady?"":`<div class="warn" style="margin:0;border-width:0 0 1px">${esc(mailErr("mail_send_not_configured"))}. אפשר לכתוב, אבל השליחה תיכשל עד שזה יוגדר (ראו "הגדרות וחיבור").</div>`}
     <div class="cmp-f"><label>מאת</label><div class="from"><input id="cFrom" value="${esc(from)}" list="cBoxes" spellcheck="false" autocomplete="off"><span>@${esc(dom||"(דומיין)")}</span></div>
       <datalist id="cBoxes">${(MX.counts?.boxes||[]).filter(b=>own(b.box)).map(b=>`<option value="${esc(b.box.split("@")[0])}">`).join("")}</datalist></div>
-    <div class="cmp-f"><label>אל</label><input id="cTo" class="ltr" value="${esc(to)}" placeholder="name@example.com, ..." spellcheck="false"><button type="button" class="lnk" id="cCcT" ${cc?"hidden":""}>עותק / עותק מוסתר</button></div>
+    <div class="cmp-f"><label>אל</label><input id="cTo" class="ltr" value="${esc(to)}" placeholder="כתובות מייל, מופרדות בפסיק" spellcheck="false"><button type="button" class="lnk" id="cCcT" ${cc?"hidden":""}>עותק / עותק מוסתר</button></div>
     <div class="cmp-f" id="cCcRow" ${cc?"":"hidden"}><label>עותק</label><input id="cCc" class="ltr" value="${esc(cc)}" spellcheck="false"></div>
     <div class="cmp-f" id="cBccRow" hidden><label>מוסתר</label><input id="cBcc" class="ltr" spellcheck="false"></div>
     <div class="cmp-f"><label>נושא</label><input id="cSub" value="${esc(subject)}" dir="auto"></div>
@@ -574,7 +576,7 @@ function compose({kind,of}){
     <div class="cmp-ed" id="cEd" contenteditable="true" dir="auto" data-ph="כתבו כאן את ההודעה…">${sig}</div>
     ${of?`<div class="cmp-q">${kind==="fwd"?"ההודעה המקורית"+(of.atts?.some(a=>!a.inline)?" והקבצים המצורפים שלה":"")+" יצורפו למטה":"ההודעה המקורית תצוטט למטה"}: <b>${esc(who(of.from))}</b>, ${esc(of.subject)}</div>`:""}
     <div class="cmp-atts" id="cAtts"></div>
-    <div class="cmp-b"><button class="btn solid" id="cSend">שליחה</button><label class="ib" title="צירוף קובץ">${ic("clip")} צירוף קבצים<input type="file" id="cFile" multiple hidden></label><span class="kbd">Ctrl+Enter לשליחה</span></div></form>`;
+    <div class="cmp-b"><button class="btn solid" id="cSend">שליחה</button><label class="ib" title="צירוף קובץ">${ic("clip")} צירוף קבצים<input type="file" id="cFile" multiple hidden></label><span class="kbd">שליחה מהירה: <span class="ltr">Ctrl+Enter</span></span></div></form>`;
   document.body.appendChild(bg);
   const ed=$("#cEd",bg);
   const close=()=>{bg.remove();document.removeEventListener("keydown",esck)};
@@ -716,13 +718,13 @@ async function renderShipping(){
       <div class="tags">${z.cities.map((c,ci)=>`<span class="tg">${esc(c)}<button data-zcdel="${zi}:${ci}" aria-label="הסרה">×</button></span>`).join("")}
       <input type="text" list="allCities" data-zcadd="${zi}" placeholder="הקלידו עיר ולחצו Enter" style="width:220px"></div>`;
     return `<div class="card zone ${z.active?"":"offz"}">
-    <div class="zhead"><div class="grid2" style="flex:1"><label class="f"><span>שם האזור</span>${inp(`shipping.zones.${zi}.name.he`,z.name.he)}</label><label class="f"><span>English name</span>${inp(`shipping.zones.${zi}.name.en`,z.name.en,'dir="ltr"')}</label></div>
+    <div class="zhead"><div class="grid2" style="flex:1"><label class="f"><span>שם האזור</span>${inp(`shipping.zones.${zi}.name.he`,z.name.he)}</label><label class="f"><span>שם באנגלית</span>${inp(`shipping.zones.${zi}.name.en`,z.name.en,'dir="ltr"')}</label></div>
     <button class="btn sm danger" data-zdel="${zi}">מחיקת האזור</button></div>
     <div>${chk(`shipping.zones.${zi}.active`,z.active,"יש משלוחים לאזור הזה",1)}
     <label class="chk"><input type="radio" name="defz" data-zdef="${zi}" ${z.isDefault?"checked":""}> ברירת מחדל (כל השאר)</label></div>
     ${where}
     ${z.active?`<div class="lbl2">שיטות משלוח לאזור</div>
-    <div style="overflow-x:auto"><table class="meth"><thead><tr><th>שם</th><th>English</th><th>מחיר ₪</th><th>ימי עסקים: מ־</th><th>עד</th><th>חינם מעל ₪</th><th>פעיל</th><th></th></tr></thead><tbody>
+    <div style="overflow-x:auto"><table class="meth"><thead><tr><th>שם</th><th>באנגלית</th><th>מחיר ₪</th><th>ימי עסקים: מ־</th><th>עד</th><th>חינם מעל ₪</th><th>פעיל</th><th></th></tr></thead><tbody>
     ${z.methods.map((m,mi)=>{const k=`shipping.zones.${zi}.methods.${mi}`;return `<tr><td>${inp(k+".name.he",m.name.he)}</td><td>${inp(k+".name.en",m.name.en,'dir="ltr"')}</td>
       <td>${money(k+".price",m.price)}</td><td>${num(k+".daysMin",m.daysMin)}</td><td>${num(k+".daysMax",m.daysMax)}</td><td>${money(k+".freeOver",m.freeOver,"אף פעם")}</td>
       <td><input type="checkbox" data-k="${k}.active" ${m.active?"checked":""}></td><td><button class="btn sm danger" data-mdel="${zi}:${mi}">×</button></td></tr>`}).join("")}
@@ -747,8 +749,8 @@ async function renderShipping(){
   <button class="btn" id="zAdd">+ אזור משלוח</button>
   <div class="card" style="margin-top:22px"><h2 style="margin-top:0">איסוף עצמי</h2>
    ${chk("shipping.pickup.active",sh.pickup.active,"לאפשר איסוף עצמי",1)}
-   ${sh.pickup.active?`<div class="grid2" style="margin-top:12px"><label class="f"><span>שם</span>${inp("shipping.pickup.name.he",sh.pickup.name.he)}</label><label class="f"><span>English name</span>${inp("shipping.pickup.name.en",sh.pickup.name.en,'dir="ltr"')}</label>
-   <label class="f"><span>כתובת האיסוף</span>${inp("shipping.pickup.address.he",sh.pickup.address.he)}</label><label class="f"><span>Pickup address</span>${inp("shipping.pickup.address.en",sh.pickup.address.en,'dir="ltr"')}</label></div>
+   ${sh.pickup.active?`<div class="grid2" style="margin-top:12px"><label class="f"><span>שם</span>${inp("shipping.pickup.name.he",sh.pickup.name.he)}</label><label class="f"><span>שם באנגלית</span>${inp("shipping.pickup.name.en",sh.pickup.name.en,'dir="ltr"')}</label>
+   <label class="f"><span>כתובת האיסוף</span>${inp("shipping.pickup.address.he",sh.pickup.address.he)}</label><label class="f"><span>כתובת האיסוף באנגלית</span>${inp("shipping.pickup.address.en",sh.pickup.address.en,'dir="ltr"')}</label></div>
    <div class="grid3"><label class="f"><span>מחיר ₪</span>${money("shipping.pickup.price",sh.pickup.price)}</label><label class="f"><span>מוכן לאיסוף אחרי (ימי עסקים): מ־</span>${num("shipping.pickup.daysMin",sh.pickup.daysMin)}</label><label class="f"><span>עד</span>${num("shipping.pickup.daysMax",sh.pickup.daysMax)}</label></div>`:""}
   </div>
   ${testerHtml()}${saveBar()}`);
@@ -782,7 +784,7 @@ function renderPromos(){
   const s=shopCopy();
   const card=(p,i)=>{const k=`promos.${i}`;return `<div class="card promo ${p.active?"":"offz"}">
     <div class="zhead"><div style="flex:1"><b>${esc(p.name.he||"מבצע")}</b> ${promoState(p)}<div class="muted">${esc(promoSummary(p))}</div></div><button class="btn sm danger" data-pdel="${i}">מחיקה</button></div>
-    <div class="grid2"><label class="f"><span>שם המבצע (מוצג ללקוח)</span>${inp(k+".name.he",p.name.he,'placeholder="למשל: 10% הנחה על חצאיות"')}</label><label class="f"><span>English name</span>${inp(k+".name.en",p.name.en,'dir="ltr"')}</label></div>
+    <div class="grid2"><label class="f"><span>שם המבצע (מוצג ללקוח)</span>${inp(k+".name.he",p.name.he,'placeholder="למשל: 10% הנחה על חצאיות"')}</label><label class="f"><span>שם באנגלית</span>${inp(k+".name.en",p.name.en,'dir="ltr"')}</label></div>
     <div class="grid3"><label class="f"><span>סוג</span><select data-k="${k}.type" data-re>${Object.entries(PTYPE).map(([t,l])=>`<option value="${t}" ${p.type===t?"selected":""}>${l}</option>`).join("")}</select></label>
     ${p.type==="percent"?`<label class="f"><span>אחוז הנחה</span>${num(k+".value",p.value,1,100)}</label>`:""}
     ${p.type==="amount"?`<label class="f"><span>סכום ההנחה ₪</span>${money(k+".value",p.value)}</label>`:""}
@@ -801,7 +803,7 @@ function renderPromos(){
   ${s.promos.map(card).join("")||'<div class="card muted">עוד אין מבצעים.</div>'}
   <div class="bar" style="margin-top:0"><button class="btn" data-padd="percent">+ אחוז הנחה</button><button class="btn" data-padd="amount">+ הנחה בשקלים</button><button class="btn" data-padd="bundle">+ 1+1 / קנו כמה</button><button class="btn" data-padd="free_shipping">+ משלוח חינם</button></div>
   <div class="card" style="margin-top:22px"><h2 style="margin-top:0">הודעה בפס העליון של האתר</h2><p class="muted">ריק = אוטומטי: שמות המבצעים שסומנו "להציג בפס העליון", ואם אין, סף המשלוח החינם של אזור ברירת המחדל.</p>
-   <div class="grid2"><label class="f"><span>עברית</span>${inp("bar.he",s.bar.he)}</label><label class="f"><span>English</span>${inp("bar.en",s.bar.en,'dir="ltr"')}</label></div></div>
+   <div class="grid2"><label class="f"><span>עברית</span>${inp("bar.he",s.bar.he)}</label><label class="f"><span>באנגלית</span>${inp("bar.en",s.bar.en,'dir="ltr"')}</label></div></div>
   ${testerHtml()}${saveBar()}`);
   bindFields($("main"),renderPromos);bindSave(renderPromos);bindTester();
   $$("[data-pdel]").forEach(b=>b.onclick=()=>{if(!confirm(`למחוק את המבצע "${s.promos[b.dataset.pdel].name.he}"?`))return;s.promos.splice(b.dataset.pdel,1);markDirty();renderPromos()});
