@@ -16,7 +16,7 @@
 <meta property="og:title" content="PEACOCK | Luxury Fashion">
 <meta property="og:description" content="Garments made with patience from chosen fabrics, in colours taken from the peacock feather.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Frank+Ruhl+Libre:wght@300&display=swap" rel="stylesheet">
 <link rel="preload" href="/fonts/fb-absolutica-vf.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root{color-scheme:light dark;
@@ -340,18 +340,17 @@ footer .logo{justify-content:flex-end}
 /* ---- typography: Fb Absolutica (Hebrew + Latin), one variable font for the whole site ----
    Its weight axis runs 100-430, so CSS weights here are axis values:
    160 Light, 220 Regular, 275 Medium, 350 Bold. Headings are Bold.
-   The PEACOCK wordmark in the logo keeps its own serif. */
+   The logo (PEACOCK wordmark and the Hebrew name under it) keeps its own fonts. */
 @font-face{font-family:"Fb Absolutica";src:url(/fonts/fb-absolutica-vf.woff2) format("woff2-variations"),url(/fonts/fb-absolutica-vf.woff2) format("woff2");font-weight:100 430;font-style:normal;font-display:swap}
 :root{--font:"Fb Absolutica",Arial,"Helvetica Neue",sans-serif}
 body,[lang] body{font-family:var(--font);font-weight:220}
 button,input,select,textarea{font-family:inherit}
 b,strong{font-weight:350}
-h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat span,[lang] footer h4,[lang] .logo small{font-family:var(--font)}
+h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat span,[lang] footer h4{font-family:var(--font)}
 h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat span,[lang] footer h4{font-weight:350;letter-spacing:0}
 [lang=en] h1,[lang=en] h2{letter-spacing:-.01em}
 [lang=he] h1,[lang=he] h2{line-height:1.15}
 [lang=en] .cat span,[lang=en] footer h4{letter-spacing:.2em}
-[lang] .logo small{font-weight:160}
 [lang] nav.main,[lang] .kicker,[lang] .eyebrow{font-weight:220}
 [lang=en] nav.main,[lang=en] .link,[lang=en] .btn,[lang=en] .head a,[lang=en] .chip{font-weight:275}
 .hint b{font-weight:275}
