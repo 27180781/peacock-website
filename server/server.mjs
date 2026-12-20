@@ -11,6 +11,7 @@ import { createStore } from "./store.mjs";
 import { createAdmin } from "./admin.mjs";
 import { createAccount } from "./account.mjs";
 import { createMailbox } from "./mail.mjs";
+import { createNewsletter } from "./newsletter.mjs";
 import { createAddress } from "./address.mjs";
 import { quote, publicShop } from "./shop.mjs";
 
@@ -203,6 +204,9 @@ async function apiCheckout(req, res, ip) {
   });
   const s = data.session || {};
   if (s.amount !== undefined && s.amount !== order.total) throw new HttpError(502, "amount_mismatch");
+  // "Send me updates" was ticked: join the mailing list now (consent was given here, whether or not the payment follows).
+  if (body.newsletter === true) newsletter.subscribe({ email: customer.email, name: customer.name, lang, source: "checkout", ip })
+    .catch((e) => console.error("newsletter from checkout failed", e.message));
   json(res, 201, { ...quoteView(order), ref, slug: CFG.payLinkSlug, session: s.session, embedUrl: s.embedUrl });
 }
 
@@ -345,7 +349,8 @@ async function serveUpload(req, res, name) {
   res.end(req.method === "HEAD" ? undefined : up.data);
 }
 const mailbox = await createMailbox({ store, cfg: CFG, json, HttpError });
-const admin = createAdmin({ store, cfg: CFG, json, readBody, HttpError, address, mailbox });
+const newsletter = await createNewsletter({ store, cfg: CFG, json, HttpError });
+const admin = createAdmin({ store, cfg: CFG, json, readBody, HttpError, address, mailbox, newsletter });
 const account = await createAccount({ store, cfg: CFG, json, readBody, HttpError, sendMail, mailReady });
 
 // ---------- server ----------
@@ -366,6 +371,10 @@ const server = createServer(async (req, res) => {
     if (url.pathname === "/api/checkout" && req.method === "POST") return await apiCheckout(req, res, ip);
     if (url.pathname === "/api/webhooks/retzef" && req.method === "POST") return await apiRetzefWebhook(req, res);
     if (url.pathname === "/api/mail/inbound" && req.method === "POST") return await mailbox.inbound(req, res);
+    if (url.pathname === "/api/newsletter" && req.method === "POST") {
+      if (limited("n:" + ip, 5)) throw new HttpError(429, "rate_limited");
+      return await newsletter.handlePublic(req, res, JSON.parse(await readBody(req, 4096) || "{}"), ip);
+    }
     if (url.pathname.startsWith("/api/admin/")) return await admin(req, res, url.pathname.slice(11), ip, url);
     if (url.pathname.startsWith("/api/account/")) return await account.handle(req, res, url.pathname.slice(13), ip);
     if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "not_found" });
@@ -385,4 +394,4 @@ const server = createServer(async (req, res) => {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   server.listen(CFG.port, () => console.log(`peacock on :${CFG.port} checkout=${checkoutReady()} mail=${mailReady()}`));
 }
-export { server, priceOrder, decodeComment, encodeLines, CFG, store, account, address, mailbox };
+export { server, priceOrder, decodeComment, encodeLines, CFG, store, account, address, mailbox, newsletter };

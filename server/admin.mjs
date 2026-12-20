@@ -8,7 +8,7 @@ const COOKIE = "pk_admin";
 const TTL = 12 * 3600;
 const IMG = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
-export function createAdmin({ store, cfg, json, readBody, HttpError, address, mailbox }) {
+export function createAdmin({ store, cfg, json, readBody, HttpError, address, mailbox, newsletter }) {
   const fails = new Map(); // failed logins per IP: 8 per 15 minutes
   const secret = cfg.adminSecret || randomBytes(32).toString("hex");
   const sign = (v) => createHmac("sha256", secret).update(v).digest("base64url");
@@ -56,6 +56,7 @@ export function createAdmin({ store, cfg, json, readBody, HttpError, address, ma
 
     const d = store.data;
     try {
+      if ((path === "newsletter" || path.startsWith("newsletter/")) && newsletter) return await newsletter.admin(req, res, path.slice(11), (limit) => body(req, limit));
       if (path.startsWith("mail/") && mailbox) return await mailbox.admin(req, res, path.slice(5), url, (limit) => body(req, limit));
       if (path === "data" && method === "GET")
         return json(res, 200, { persistent: store.persistent, shapes: SHAPES,
