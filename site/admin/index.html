@@ -192,7 +192,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const ils=a=>"₪"+(a/100).toLocaleString("he-IL",{maximumFractionDigits:2});
 const SHAPE_HE={coat:"מעיל",jacket:"ז׳קט",shirt:"חולצה",knit:"סריג",trousers:"מכנסיים",scarf:"צעיף",skirt:"חצאית"};
 const STATUS={new:"חדשה",shipped:"נשלחה",done:"הושלמה",cancelled:"בוטלה"};
-const ERR={bad_password:"סיסמה שגויה",rate_limited:"יותר מדי ניסיונות. נסו שוב בעוד כמה דקות",admin_not_configured:"מערכת הניהול עוד לא הופעלה: צריך להגדיר ADMIN_PASSWORD בשרת",
+const ERR={bad_password:"סיסמה שגויה",mailer_not_configured:"חסר מפתח למערכת הדיוור (MAILER_API_KEY)",list_not_found:"הרשימה לא נמצאה ברצף",rate_limited:"יותר מדי ניסיונות. נסו שוב בעוד כמה דקות",admin_not_configured:"מערכת הניהול עוד לא הופעלה: צריך להגדיר ADMIN_PASSWORD בשרת",
   bad_id:"קוד מוצר לא תקין (אותיות באנגלית קטנות, ספרות, מקף)",id_taken:"קוד המוצר כבר קיים",bad_price:"מחיר לא תקין",bad_colors:"בחרו לפחות צבע אחד",
   bad_category:"בחרו קטגוריה",missing_text:"חסר שם בעברית או באנגלית",bad_sizes:"חסרות מידות",bad_hex:"קוד צבע לא תקין",bad_key:"קוד לא תקין (אותיות באנגלית קטנות, ספרות, מקף)",
   bad_type:"אפשר להעלות רק JPG, PNG או WEBP",too_large:"הקובץ גדול מ-5MB",duplicate_id:"יש בקובץ שני מוצרים עם אותו קוד",
@@ -225,7 +225,7 @@ function renderLogin(msg){
 }
 
 function shell(inner,wide){
-  const tabs=[["products","מוצרים"],["colors","צבעים"],["categories","קטגוריות ומידות"],["orders","הזמנות"],["mail","דואר"],["shipping","משלוחים"],["promos","מבצעים"],["backup","גיבוי"]];
+  const tabs=[["products","מוצרים"],["colors","צבעים"],["categories","קטגוריות ומידות"],["orders","הזמנות"],["mail","דואר"],["newsletter","דיוור"],["shipping","משלוחים"],["promos","מבצעים"],["backup","גיבוי"]];
   $("#app").innerHTML=`<header><span class="logo">PEACOCK</span><nav>${tabs.map(([k,v])=>`<button data-v="${k}" class="${view===k?"on":""}">${v}${k==="mail"?`<span class="nb" id="mailBadge" ${MAILUNREAD?"":"hidden"}>${MAILUNREAD}</span>`:""}</button>`).join("")}</nav>
   <a class="out" href="/" target="_blank" style="text-decoration:none">לאתר ↗</a><button class="out" id="out">יציאה</button></header>
   <main class="${wide?"wide":""}">${D.persistent||wide?"":`<div class="warn"><b>שימו לב:</b> השרת עוד לא מחובר למסד הנתונים (DATABASE_URL), ולכן שינויים כאן יימחקו בעדכון הבא של האתר.</div>`}${inner}</main>`;
@@ -239,6 +239,7 @@ function render(){
   if(view==="categories")return renderCategories();
   if(view==="orders")return renderOrders();
   if(view==="mail")return renderMail();
+  if(view==="newsletter")return renderNewsletter();
   if(view==="shipping")return renderShipping();
   if(view==="promos")return renderPromos();
   if(view==="backup")return renderBackup();
@@ -392,6 +393,47 @@ function renderOrders(){
   </tbody></table><p class="muted">ביטול הזמנה כאן לא מחזיר כסף ולא מחזיר מלאי: זיכוי מפיקים ברצף, ואת המלאי מעדכנים במוצר.</p>`);
   $("#f").onchange=e=>{renderOrders.f=e.target.value;renderOrders()};
   $$(".os").forEach(s=>s.onchange=async()=>{try{const o=await api("PATCH","orders/"+encodeURIComponent(s.dataset.ref),{status:s.value});Object.assign(D.orders.find(x=>x.ref===o.ref),o);toast("עודכן")}catch(er){toast(errText(er.message),1)}});
+}
+
+// ---------- mailing list ----------
+const NL_SRC={footer:"פוטר האתר",checkout:"קופה"};
+const NL_ST={unsubscribed:"הוסר",bounced:"כתובת חוזרת",complained:"סימן כספאם"};
+let NL=null;
+async function renderNewsletter(fresh){
+  if(!NL||fresh){shell(`<h1>דיוור</h1><p class="muted">טוען…</p>`);try{NL=await api("GET","newsletter")}catch(er){shell(`<h1>דיוור</h1><p class="muted">${esc(errText(er.message))}</p>`);return}}
+  const q=(renderNewsletter.q||"").toLowerCase(),f=renderNewsletter.f||"active";
+  const list=NL.items.filter(s=>(f==="all"||(f==="active"?s.status==="active":s.status!=="active"))&&(!q||(s.email+" "+s.name).toLowerCase().includes(q)));
+  const others=NL.lists.filter(l=>l.name!==NL.defaultName);
+  const custom=NL.listId&&NL.listName!==NL.defaultName;
+  shell(`<h1>דיוור</h1>
+  ${NL.ready?"":`<div class="warn"><b>שימו לב:</b> חסר מפתח למערכת הדיוור (MAILER_API_KEY), ולכן הנרשמים נשמרים כאן בלבד. הם יישלחו לרצף אוטומטית כשהמפתח יוגדר.</div>`}
+  ${NL.mailerError?`<div class="warn">מערכת הדיוור לא ענתה: ${esc(NL.mailerError)}</div>`:""}
+  <div class="card">
+   <p style="margin-top:0">מי שנרשם בפוטר האתר, או סימן בקופה "אשמח לקבל עדכונים", נשמר כאן ונשלח לרשימה במערכת הדיוור של רצף. את הדיוורים עצמם שולחים מרצף, וכל דיוור יוצא עם קישור הסרה.</p>
+   <div class="filter" style="align-items:center;margin:0"><span>רשימה ברצף:</span>
+    <select id="nlList" ${NL.ready?"":"disabled"}><option value="">${esc(NL.defaultName)}</option>${others.map(l=>`<option value="${esc(l.id)}" ${custom&&l.id===NL.listId?"selected":""}>${esc(l.name)}</option>`).join("")}</select>
+    <span class="muted">${NL.listId?"מחובר":"הרשימה תיווצר ברצף עם הנרשם הראשון"}</span></div>
+   <p class="muted" style="margin-bottom:0">${NL.counts.active} רשומים פעילים · ${NL.counts.unsubscribed} הוסרו${NL.counts.pending?` · <b style="color:#8a5a00">${NL.counts.pending} עוד לא הגיעו לרצף</b>${NL.ready?` <button class="btn" id="nlSync" style="min-height:30px">שליחה עכשיו</button>`:""}`:""}</p>
+  </div>
+  <div class="filter"><input id="nlQ" placeholder="חיפוש מייל או שם" value="${esc(renderNewsletter.q||"")}">
+   <select id="nlF"><option value="active" ${f==="active"?"selected":""}>רשומים</option><option value="removed" ${f==="removed"?"selected":""}>הוסרו</option><option value="all" ${f==="all"?"selected":""}>הכול</option></select>
+   <button class="btn" id="nlCsv">ייצוא ל-CSV</button></div>
+  <table><thead><tr><th>מייל</th><th>שם</th><th>מקור</th><th>שפה</th><th>תאריך הרשמה</th><th>ברצף</th><th></th></tr></thead><tbody>
+  ${list.map(s=>`<tr><td><span class="ltr">${esc(s.email)}</span></td><td>${esc(s.name||"")}</td><td>${NL_SRC[s.source]||esc(s.source)}</td><td>${s.lang==="en"?"אנגלית":"עברית"}</td>
+   <td>${new Date(s.consentAt).toLocaleString("he-IL",{dateStyle:"short",timeStyle:"short"})}</td>
+   <td>${s.status!=="active"?`<span class="tag off">${NL_ST[s.mailerStatus]||"הוסר"}</span>`:s.synced?`<span class="tag new">נשלח</span>`:`<span class="tag low" title="${esc(s.error||"")}">ממתין</span>`}</td>
+   <td>${s.status==="active"?`<button class="btn" data-rm="${esc(s.email)}" style="min-height:30px">הסרה</button>`:""}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">${NL.items.length?"אין תוצאות":"עוד אין נרשמים"}</td></tr>`}
+  </tbody></table>`);
+  let qt;$("#nlQ").oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{renderNewsletter.q=e.target.value;renderNewsletter();const i=$("#nlQ");i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)};
+  $("#nlF").onchange=e=>{renderNewsletter.f=e.target.value;renderNewsletter()};
+  $("#nlList").onchange=async e=>{try{const r=await api("PUT","newsletter/list",{listId:e.target.value});toast(`הרשימה עודכנה${r.synced?`, ${r.synced} נרשמים נשלחו אליה`:""}`)}catch(er){toast(errText(er.message),1)}renderNewsletter(1)};
+  $("#nlSync")&&($("#nlSync").onclick=async()=>{try{const r=await api("POST","newsletter/sync");toast(r.failed?`${r.synced} נשלחו, ${r.failed} נכשלו`:`${r.synced} נשלחו לרצף`,!!r.failed);renderNewsletter(1)}catch(er){toast(errText(er.message),1)}});
+  $$("[data-rm]").forEach(b=>b.onclick=async()=>{if(!confirm(`להסיר את ${b.dataset.rm} מהדיוור? הכתובת תוסר גם ברצף ולא תקבל יותר דיוורים.`))return;
+    try{await api("DELETE","newsletter/subscribers/"+encodeURIComponent(b.dataset.rm));toast("הוסר");renderNewsletter(1)}catch(er){toast(errText(er.message),1)}});
+  $("#nlCsv").onclick=()=>{const c=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+    const rows=[["email","name","source","lang","signed_up","status"],...list.map(s=>[s.email,s.name,NL_SRC[s.source]||s.source,s.lang,s.consentAt,s.status==="active"?"active":(s.mailerStatus||"unsubscribed")])];
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(c).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+    a.download=`peacock-newsletter-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 }
 
 // ---------- mailbox ----------

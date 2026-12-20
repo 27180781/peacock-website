@@ -161,6 +161,9 @@ footer a:hover{color:#fff}
 .news{display:flex;gap:0;margin-top:14px}
 .news input{background:transparent;border-color:#2f5a5c;color:#fff}
 .news .btn{border-color:var(--gold);color:var(--gold);flex:none}
+.hp{position:absolute!important;inset-inline-start:-9999px;width:1px;height:1px;opacity:0}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:18px 0 4px;font-size:14px;color:var(--mute);cursor:pointer}
+.chk input{width:18px;height:18px;min-height:0;margin:2px 0 0;padding:0;flex:none;accent-color:var(--deep)}
 .legal{border-top:1px solid #1d4447;margin-top:40px;padding-top:20px;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 @media(max-width:860px){footer .wrap{grid-template-columns:1fr 1fr}footer .wrap>div:first-child{grid-column:1/-1}}
 
@@ -502,6 +505,7 @@ input,select,textarea{font-family:inherit}
     </div>
     <div class="lbl" data-t="coMethod">Delivery</div>
     <div id="coOpts"></div>
+    <label class="chk"><input type="checkbox" id="kNews"><span data-t="coNews">Email me about new collections and offers. You can unsubscribe at any time.</span></label>
     <button class="btn solid" type="submit" id="coGo" data-t="coPay">Continue to payment</button>
     <div class="msg" id="coErr" role="alert"></div>
     <p class="note" data-t="coCoupon">Have a coupon code? You can enter it on the payment page in the next step.</p>
@@ -586,7 +590,7 @@ input,select,textarea{font-family:inherit}
  <div>
   <div class="logo"><span class="ros" data-ros></span><span class="wm"><b style="color:var(--cream)">PEACOCK</b><small style="color:#9fbcb8">פיקוק</small></span></div>
   <p style="max-width:36ch" data-t="newsP">Join our mailing list for early access to new collections.</p>
-  <form class="news" id="news"><input id="newsMail" type="email" data-tp="newsPh" data-ta="newsPh" placeholder="Email address" aria-label="Email address"><button class="btn" type="submit" data-ta="subscribe" aria-label="Subscribe">→</button></form>
+  <form class="news" id="news" novalidate><input id="newsMail" type="email" required maxlength="120" dir="ltr" autocomplete="email" data-tp="newsPh" data-ta="newsPh" placeholder="Email address" aria-label="Email address"><input name="website" id="newsHp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"><button class="btn" type="submit" data-ta="subscribe" aria-label="Subscribe">→</button></form>
   <div class="msg" id="newsMsg" style="color:var(--gold)" role="status"></div>
  </div>
  <div><h4 data-t="shop">Shop</h4><ul><li><a href="#collection" data-t="allCol">The full collection</a></li><li><a href="#new" data-t="navNew">New In</a></li><li><a href="#collection-coat" data-t="catCoat">Coats</a></li><li><a href="#collection-knit" data-t="catKnit">Knitwear</a></li></ul></div>
@@ -653,7 +657,9 @@ const T={
  coMsg:['This is a preview. Payment will be connected in the next stage.','זו תצוגה מקדימה. מערכת התשלום תחובר בשלב הבא.'],
  formOk:["This is a preview: the message was not sent. The form will be connected to the brand's mailbox later.",'זו תצוגה מקדימה: ההודעה לא נשלחה. הטופס יחובר לתיבת הדואר של המותג בהמשך.'],
  formErr:['Please fill in name, email and message.','נא למלא שם, דוא"ל והודעה.'],
- newsMsg:['Preview: sign-up will be connected to the mailing system later.','תצוגה מקדימה: ההרשמה תחובר למערכת הדיוור בהמשך.'],
+ newsOk:['Thank you. You are on the list.','תודה, נרשמת לרשימת הדיוור.'],newsBad:['Please enter a valid email address.','נא להזין כתובת דוא"ל תקינה.'],
+ newsErr:['Something went wrong. Please try again.','משהו השתבש. נסו שוב.'],
+ coNews:['Email me about new collections and offers. You can unsubscribe at any time.','אשמח לקבל עדכונים על קולקציות חדשות ומבצעים במייל. אפשר להסיר בכל עת.'],
  coBack:['← Continue shopping','→ להמשך קנייה'],coBackShort:['Continue shopping','להמשך קנייה'],coTitle:['Checkout','קופה'],coDetails:['Your details','הפרטים שלך'],coShip:['Shipping address','כתובת למשלוח'],coStreet:['Street and number','רחוב ומספר'],coCity:['City','עיר'],coStreetOnly:['Street','רחוב'],coNum:['No.','מספר בית'],coApt:['Apt. / floor','דירה / קומה'],
  coMethod:['Delivery','משלוח'],coCoupon:['Have a coupon code? You can enter it on the payment page in the next step.','יש לך קוד קופון? אפשר להזין אותו בדף התשלום בשלב הבא.'],coEnterCity:['Enter your city to see delivery options, times and prices.','הזינו עיר כדי לראות את אפשרויות המשלוח, הזמנים והמחירים.'],coNoDelivery:['We do not deliver to {c} yet.','עדיין אין לנו משלוחים אל {c}.'],coNoDeliveryPick:['We do not deliver to {c} yet. You can pick up your order instead.','עדיין אין לנו משלוחים אל {c}. אפשר לאסוף את ההזמנה.'],
  coArrives:['Arrives {d}','יגיע {d}'],coArrivesRange:['Arrives {a} – {b}','יגיע בין {a} ל{b}'],coReady:['Ready for pickup {d}','מוכן לאיסוף {d}'],coReadyRange:['Ready for pickup {a} – {b}','מוכן לאיסוף בין {a} ל{b}'],today:['today','היום'],tomorrow:['tomorrow','מחר'],
@@ -986,7 +992,7 @@ document.getElementById('coForm').addEventListener('submit',async e=>{
  try{localStorage.setItem('peacock-customer',JSON.stringify({...customer,street,num,apt}))}catch(x){}
  go.disabled=true;go.textContent=t('coPaying');
  try{
-  const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:itemsOf(),customer,method:Q.method,lang:L})});
+  const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:itemsOf(),customer,method:Q.method,lang:L,newsletter:document.getElementById('kNews').checked})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok){err.textContent=t({bad_customer:'coErrFields',checkout_not_configured:'coErrSoon',out_of_stock:'coErrStock',no_delivery:'coErrNoDelivery',method_changed:'coErrMethod'}[d.error]||'coErrGeneric');if(d.error==='method_changed'||d.error==='no_delivery'){Q=null;refreshQuote()}return}
   order=d;renderCheckout();
@@ -1078,7 +1084,17 @@ loadMe().then(()=>{if(location.hash==='#account')renderAccount()});
 
 /* ---------- forms ---------- */
 document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const ok=['cName','cMail','cMsg'].every(i=>document.getElementById(i).value.trim());document.getElementById('formMsg').textContent=ok?t('formOk'):t('formErr')});
-document.getElementById('news').addEventListener('submit',e=>{e.preventDefault();document.getElementById('newsMsg').textContent=t('newsMsg')});
+document.getElementById('news').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const inp=document.getElementById('newsMail'),msg=document.getElementById('newsMsg'),btn=e.target.querySelector('button'),email=inp.value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg.textContent=t('newsBad');inp.focus();return}
+ btn.disabled=true;
+ try{
+  const r=await fetch('/api/newsletter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,lang:L,website:document.getElementById('newsHp').value})});
+  msg.textContent=t(r.ok?'newsOk':r.status===422?'newsBad':'newsErr');if(r.ok)inp.value='';
+ }catch(x){msg.textContent=t('newsErr')}
+ finally{btn.disabled=false}
+});
 document.getElementById('menuBtn').onclick=()=>document.getElementById('nav').classList.toggle('open');
 
 /* ---------- apply language ---------- */
