@@ -16,7 +16,8 @@
 <meta property="og:title" content="PEACOCK | Luxury Fashion">
 <meta property="og:description" content="Garments made with patience from chosen fabrics, in colours taken from the peacock feather.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500&family=Suez+One&family=Secular+One&family=Heebo:wght@300;400;500;700&family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/fb-absolutica-vf.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf8f2,#071f27);--ink:light-dark(#0b2f3a,#f4eee2);--mute:light-dark(#4f6670,#a9bcc0);
@@ -336,24 +337,28 @@ footer .logo{justify-content:flex-end}
  .barLangs .flag[aria-pressed=true]{background:rgba(255,255,255,.1)}
 }
 
-/* ---- typography: brand font pairing ----
-   EN: Cormorant Garamond (display) + DM Sans (text/UI)
-   HE: Suez One / Secular One (display) + Heebo (text/UI)
-   Light weights for large headings; bold only for prices and calls to action. */
-[lang=en] body{font-family:"DM Sans",Heebo,Arial,sans-serif;font-weight:400}
-[lang=he] body{font-family:Heebo,"DM Sans",Arial,sans-serif;font-weight:400}
-/* HE headings: Suez One for large titles, Secular One for secondary headings (both single-weight 400) */
-[lang=he] h1,[lang=he] h2{font-family:"Suez One","Frank Ruhl Libre",Georgia,serif;font-weight:400;letter-spacing:0;line-height:1.15}
-[lang=he] h3,[lang=he] .card h3,[lang=he] .cat span,[lang=he] footer h4{font-family:"Secular One",Heebo,sans-serif;font-weight:400;letter-spacing:.01em}
-[lang=en] h1,[lang=en] h2{font-weight:400;letter-spacing:.015em}
-[lang=en] h3,[lang=en] .card h3{font-weight:500}
-[lang=he] .kicker,[lang=he] .eyebrow{letter-spacing:.14em;font-weight:400}
-[lang=he] nav.main{font-weight:400;letter-spacing:.02em}
-.price{font-weight:500;font-variant-numeric:lining-nums tabular-nums}
-.pd .price,#total{font-weight:700}
-.btn.solid,#add,#coGo{font-weight:700}
+/* ---- typography: Fb Absolutica (Hebrew + Latin), one variable font for the whole site ----
+   Its weight axis runs 100-430, so CSS weights here are axis values:
+   160 Light, 220 Regular, 275 Medium, 350 Bold. Headings are Bold.
+   The PEACOCK wordmark in the logo keeps its own serif. */
+@font-face{font-family:"Fb Absolutica";src:url(/fonts/fb-absolutica-vf.woff2) format("woff2-variations"),url(/fonts/fb-absolutica-vf.woff2) format("woff2");font-weight:100 430;font-style:normal;font-display:swap}
+:root{--font:"Fb Absolutica",Arial,"Helvetica Neue",sans-serif}
+body,[lang] body{font-family:var(--font);font-weight:220}
+button,input,select,textarea{font-family:inherit}
+b,strong{font-weight:350}
+h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat span,[lang] footer h4,[lang] .logo small{font-family:var(--font)}
+h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat span,[lang] footer h4{font-weight:350;letter-spacing:0}
+[lang=en] h1,[lang=en] h2{letter-spacing:-.01em}
+[lang=he] h1,[lang=he] h2{line-height:1.15}
+[lang=en] .cat span,[lang=en] footer h4{letter-spacing:.2em}
+[lang] .logo small{font-weight:160}
+[lang] nav.main,[lang] .kicker,[lang] .eyebrow{font-weight:220}
+[lang=en] nav.main,[lang=en] .link,[lang=en] .btn,[lang=en] .head a,[lang=en] .chip{font-weight:275}
+.hint b{font-weight:275}
+.price{font-weight:275;font-variant-numeric:lining-nums tabular-nums}
+.pd .price,#total,.ord .foot .tot{font-weight:350}
+.btn.solid,#add,#coGo{font-weight:350}
 [lang=he] .btn{letter-spacing:.03em}
-input,select,textarea{font-family:inherit}
 </style>
 </head>
 <body>
