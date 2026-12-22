@@ -1,0 +1,7 @@
+{
+ "id": "skirts-only-2026-12",
+ "note": "For now the site sells skirts only (person's request 2026-12-22). Applied once at startup: hides products of every other category. Nothing is deleted; each product can be shown again in admin (מוצג באתר).",
+ "showOnly": [
+  "skirt"
+ ]
+}
