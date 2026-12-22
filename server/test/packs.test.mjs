@@ -17,9 +17,9 @@ test("the summer 2027 skirts pack adds one product per style and color, with its
   const p = cat.products.find((x) => x.id === "skirt-272101a");
   assert.deepEqual(p.colors, ["washed-black"]);
   assert.deepEqual(p.sizes, ["XS", "S", "M", "L"]);
-  assert.equal(p.images.length, 1);
+  assert.deepEqual(p.images, [{ url: "/uploads/ss27p-272101a.jpg", color: "washed-black" }], "the photo replaces the drawing");
   assert.match(p.name.he, /שחור שטוף/);
-  assert.ok(await s.getUpload("ss27-272101a.jpg"));
+  assert.ok(await s.getUpload("ss27p-272101a.jpg"));
   assert.ok(s.data.products.some((x) => x.id === "p1"), "existing products stay");
 });
 
@@ -40,11 +40,17 @@ test("on a live database the pack replaces the combined skirts once, and a delet
   assert.equal(b.product("skirt-272101"), undefined, "the combined product is gone");
   assert.deepEqual(b.data.products.filter((p) => p.type === "skirt").map((p) => p.id), SKIRTS);
   assert.equal(b.product("p1").price, 123400);
-  assert.ok((await b.getUpload("ss27-272102a.jpg")).data.length > 1000);
+  assert.equal(b.product("skirt-272103c").images[0].url, "/uploads/ss27p-272103c.jpg");
+  assert.ok((await b.getUpload("ss27p-272102a.jpg")).data.length > 1000);
   await b.deleteProduct("skirt-272102a"); await b.close();
 
   const d = await createStore({ databaseUrl: url, seedFile, packsDir });
   assert.equal(d.product("skirt-272102a"), undefined);
   assert.equal(d.data.products.filter((p) => p.type === "skirt").length, 7);
+  await d.replaceProduct({ ...d.product("skirt-272101b"), price: 50000 }, "skirt-272101b");
+  assert.equal(d.product("skirt-272101b").images[0].url, "/uploads/ss27p-272101b.jpg");
   await d.close();
+  const e = await createStore({ databaseUrl: url, seedFile, packsDir });
+  assert.equal(e.product("skirt-272101b").price, 50000, "an admin edit after the photos is kept");
+  await e.close();
 });
