@@ -317,6 +317,13 @@ footer ul{font-size:15px}
 .js .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}}
 
+/* picture mode switch */
+.pics{position:fixed;z-index:15;inset-block-end:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;padding:4px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 24px rgb(0 0 0/.14)}
+.pics[hidden]{display:none}
+.pics button{min-height:44px;padding:0 22px;border:0;border-radius:999px;background:none;cursor:pointer;font-size:14px;white-space:nowrap;transition:background .25s,color .25s}
+.pics button[aria-pressed=true]{background:var(--deep);color:var(--cream);box-shadow:inset 0 0 0 1px var(--gold)}
+body:has(.pics:not([hidden])) footer{padding-bottom:96px}
+
 /* language */
 .langs{display:flex;align-items:center;gap:2px;margin-inline-end:6px}
 .flag{width:40px;height:40px;border:0;background:none;cursor:pointer;font-size:24px;line-height:1;border-radius:50%;display:grid;place-items:center;opacity:.45;filter:grayscale(.5);transition:opacity .2s,filter .2s,background .2s;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
@@ -613,6 +620,8 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
  <div class="sum"><div id="bagPromos"></div><div class="hint" id="bagHint"></div><div class="row"><span data-t="total">Total</span><span id="total">₪0</span></div><button class="btn solid" style="width:100%" id="checkout" data-t="checkout">Proceed to checkout</button><div class="msg" id="coMsg"></div></div>
 </aside>
 
+<div class="pics" id="picsBar" role="group" data-ta="picsL" aria-label="Product pictures" hidden><button type="button" data-mode="item" data-t="picsItem">Garment</button><button type="button" data-mode="worn" data-t="picsWorn">Worn</button></div>
+
 <script src="/catalog.js"></script>
 <script>
 {
@@ -620,7 +629,7 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
 const T={
  title:['PEACOCK | Luxury Fashion','PEACOCK פיקוק | אופנת יוקרה'],
  bar:['Free shipping on orders over ₪1,000 · Exchanges and returns within 30 days','משלוח חינם בהזמנה מעל 1,000 ₪ · החלפה והחזרה עד 30 יום'],
- menu:['Menu','תפריט'],home:['PEACOCK, home','פיקוק, עמוד הבית'],lang:['Language','שפה'],search:['Search','חיפוש'],bag:['Shopping bag','סל הקניות'],close:['Close','סגירה'],
+ menu:['Menu','תפריט'],home:['PEACOCK, home','פיקוק, עמוד הבית'],lang:['Language','שפה'],picsL:['Product pictures','תמונות המוצרים'],picsItem:['Garment','הפריט'],picsWorn:['Worn','בלבישה'],search:['Search','חיפוש'],bag:['Shopping bag','סל הקניות'],close:['Close','סגירה'],
  navCol:['Collections','קולקציות'],navNew:['New In','חדש בפיקוק'],navAbout:['Our Story','סיפור המותג'],navContact:['Contact','צור קשר'],
  kicker:['Winter Collection 2026','קולקציית חורף 2026'],
  heroH:['Deep colours,<br>precise cuts','צבעים עמוקים,<br>גזרות מדויקות'],
@@ -703,8 +712,12 @@ const sizesFor=(p,c)=>p.sz.filter(s=>!p.na.has(c+'|'+s));
 const isOut=(p,c,s)=>p.oos.has(c+'|'+s);
 const colorOut=(p,c)=>sizesFor(p,c).every(s=>isOut(p,c,s));
 const allOut=p=>p.c.every(c=>colorOut(p,c));
-/* product picture: the photo for this colour (or a general one), else the drawing */
-function pic(p,c){const im=p.im.find(i=>i.color===c)||p.im.find(i=>!i.color);return im?`<img class="ph" src="${im.url}" alt="${tx(p.n).replace(/"/g,'&quot;')}" loading="lazy">`:garment(p.sh,c)}
+/* picture mode for the whole site: 'item' (the garment alone) or 'worn'. The switch shows only once some product has a worn picture */
+let mode='item';try{mode=localStorage.getItem('peacock-pics')==='worn'?'worn':'item'}catch(e){}
+const HAS_WORN=P.some(p=>p.im.some(i=>i.set==='worn'));
+/* product picture: the photo for this colour (or a general one) in the chosen mode, else the garment photo, else the drawing */
+const photo=(p,c,worn)=>{const l=p.im.filter(i=>(i.set==='worn')===worn);return l.find(i=>i.color===c)||l.find(i=>!i.color)};
+function pic(p,c){const im=(mode==='worn'&&photo(p,c,true))||photo(p,c,false);return im?`<img class="ph" src="${im.url}" alt="${tx(p.n).replace(/"/g,'&quot;')}" loading="lazy">`:garment(p.sh,c)}
 const SIZES=CATALOG.sizes;
 const nis=v=>L==='he'?v.toLocaleString('he-IL')+' ₪':'₪'+v.toLocaleString('en-US');
 const sh=(hex,a)=>{const n=parseInt(hex.slice(1),16),f=x=>Math.max(0,Math.min(255,Math.round(x*a)));return'#'+[n>>16,(n>>8)&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')};
@@ -1103,6 +1116,20 @@ document.getElementById('news').addEventListener('submit',async e=>{
 });
 document.getElementById('menuBtn').onclick=()=>document.getElementById('nav').classList.toggle('open');
 
+/* ---------- picture mode ---------- */
+const picsBar=document.getElementById('picsBar');
+function markMode(){picsBar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))}
+picsBar.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.dataset.mode===mode)return;
+ mode=b.dataset.mode;try{localStorage.setItem('peacock-pics',mode)}catch(x){}
+ markMode();
+ /* swap the pictures in place, so scroll position, chosen size and open sections stay as they are */
+ document.querySelectorAll('.card').forEach(a=>{const p=P.find(x=>'#product-'+x.id===a.getAttribute('href'));if(p)a.querySelector('.pic').firstElementChild.outerHTML=pic(p,p.c[0])});
+ const pd=document.getElementById('pdPic'),p=P.find(x=>x.id===sel.id);if(pd&&p)pd.innerHTML=pic(p,sel.c);
+ renderBag();
+});
+markMode();
+
 /* ---------- apply language ---------- */
 function applyLang(){
  const r=document.documentElement;r.lang=L;r.dir=L==='he'?'rtl':'ltr';
@@ -1134,6 +1161,7 @@ function route(keep){
  else if(h==='new'||h.startsWith('collection')){v='collection';onlyNew=h==='new';cat=h.startsWith('collection-')&&CAT[h.slice(11)]?h.slice(11):'all';renderList()}
  if(!document.getElementById('v-'+v))v='home';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ picsBar.hidden=!HAS_WORN||!['home','collection','product'].includes(v);
  document.querySelectorAll('nav.main a').forEach(a=>a.classList.toggle('on',a.dataset.r===(h==='new'?'new':v)));
  document.getElementById('nav').classList.remove('open');
  if(!keep){openBag(false);window.scrollTo(0,0)}

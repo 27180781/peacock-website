@@ -256,7 +256,7 @@ function renderProducts(){
   <div class="filter"><input type="text" id="q" placeholder="חיפוש לפי שם או קוד" value="${esc(renderProducts.q||"")}">
   <select id="cat"><option value="">כל הקטגוריות</option>${Object.entries(D.categories).map(([k,v])=>`<option value="${k}" ${cat===k?"selected":""}>${esc(v.he)}</option>`).join("")}</select></div>
   <table><thead><tr><th></th><th>מוצר</th><th>קטגוריה</th><th>מחיר</th><th>צבעים</th><th>מלאי</th><th>סטטוס</th></tr></thead><tbody>
-  ${list.map(p=>{const img=p.images[0];const st=p.trackStock?(()=>{const t=totalStock(p),o=outCount(p);return `${t} יח׳ ${o?`<span class="tag low">${o} חסרים</span>`:""}`})():`<span class="muted">ללא מעקב</span>`;
+  ${list.map(p=>{const img=p.images.find(im=>!im.set)||p.images[0];const st=p.trackStock?(()=>{const t=totalStock(p),o=outCount(p);return `${t} יח׳ ${o?`<span class="tag low">${o} חסרים</span>`:""}`})():`<span class="muted">ללא מעקב</span>`;
     return `<tr class="click" data-id="${p.id}"><td>${img?`<img class="thumb" src="${esc(img.url)}" alt="">`:`<span class="thumb"></span>`}</td>
     <td><b>${esc(p.name.he)}</b><br><span class="muted">${esc(p.name.en)} · ${esc(p.id)}</span></td><td>${esc(D.categories[p.type]?.he||p.type)}</td><td>${ils(p.price)}</td>
     <td>${p.colors.map(c=>`<span class="sw" title="${esc(D.colors[c]?.name.he||c)}" style="background:${D.colors[c]?.hex||"#ccc"}"></span>`).join(" ")}</td><td>${st}</td>
@@ -302,11 +302,13 @@ function renderEditor(){
   </div>
 
   <div class="card"><h2 style="margin-top:0">תמונות</h2>
-  <p class="muted">אפשר לשייך תמונה לצבע, והיא תוצג כשהלקוח בוחר אותו. בלי תמונות האתר מציג את איור הבגד. JPG, PNG או WEBP עד 5MB.</p>
-  <div class="imgs">${p.images.map((im,i)=>`<figure><img src="${esc(im.url)}" alt=""><figcaption>
+  <p class="muted">לכל מוצר שני סטים, והגולש עובר ביניהם בכפתור באתר. הכפתור מופיע כשיש לפחות תמונה אחת בסט "בלבישה"; מוצר בלי תמונה כזו ממשיך להציג את תמונת הפריט. אפשר לשייך תמונה לצבע, והיא תוצג כשהלקוח בוחר אותו. בלי תמונות האתר מציג את איור הבגד. JPG, PNG או WEBP עד 5MB, עד 24 תמונות למוצר.</p>
+  ${[["","הפריט בלבד"],["worn","בלבישה"]].map(([set,label])=>{const l=p.images.map((im,i)=>({im,i})).filter(x=>(x.im.set||"")===set);return `<h3>${label}</h3>
+  <div class="imgs">${l.map(({im,i},n)=>`<figure><img src="${esc(im.url)}" alt=""><figcaption>
     <select class="imc" data-i="${i}"><option value="">כל הצבעים</option>${p.colors.map(c=>`<option value="${c}" ${im.color===c?"selected":""}>${esc(D.colors[c]?.name.he||c)}</option>`).join("")}</select>
-    <span style="display:flex;gap:4px">${i?`<button class="btn sm imup" data-i="${i}" title="הקדם">→</button>`:""}<button class="btn sm danger imdel" data-i="${i}">הסרה</button></span></figcaption></figure>`).join("")}</div>
-  <div class="bar"><label class="btn"><input type="file" id="up" accept="image/jpeg,image/png,image/webp" multiple hidden>העלאת תמונות</label><span class="muted" id="upm"></span></div></div>
+    <button class="btn sm imset" data-i="${i}">העברה לסט השני</button>
+    <span style="display:flex;gap:4px">${n?`<button class="btn sm imup" data-i="${i}" data-prev="${l[n-1].i}" title="הקדם">→</button>`:""}<button class="btn sm danger imdel" data-i="${i}">הסרה</button></span></figcaption></figure>`).join("")}</div>
+  <div class="bar"><label class="btn"><input type="file" class="up" data-set="${set}" accept="image/jpeg,image/png,image/webp" multiple hidden>העלאת תמונות: ${label}</label><span class="muted upm"></span></div>`}).join("")}</div>
 
   <div class="bar"><button class="btn solid" id="save">שמירה</button><button class="btn" id="cancel">ביטול</button>
   ${isNew?"":`<span style="flex:1"></span><button class="btn danger" id="del">מחיקת המוצר</button>`}</div>`);
@@ -325,10 +327,11 @@ function renderEditor(){
   $$(".st").forEach(el=>el.oninput=()=>el.classList.toggle("zero",!Number(el.value)));
   $$(".natog").forEach(b=>b.onclick=()=>{sync();const k=b.dataset.cs,na=new Set(p.na||[]);na.has(k)?na.delete(k):na.add(k);p.na=[...na];renderEditor()});
   $$(".imdel").forEach(b=>b.onclick=()=>{sync();p.images.splice(b.dataset.i,1);renderEditor()});
-  $$(".imup").forEach(b=>b.onclick=()=>{sync();const i=+b.dataset.i;[p.images[i-1],p.images[i]]=[p.images[i],p.images[i-1]];renderEditor()});
-  $("#up").onchange=async e=>{sync();const files=[...e.target.files];$("#upm").textContent="מעלה...";
-    for(const f of files){try{const r=await api("POST","upload",undefined,f);p.images.push({url:r.url,color:null})}catch(er){toast(errText(er.message),1)}}
-    renderEditor()};
+  $$(".imup").forEach(b=>b.onclick=()=>{sync();const i=+b.dataset.i,j=+b.dataset.prev;[p.images[j],p.images[i]]=[p.images[i],p.images[j]];renderEditor()});
+  $$(".imset").forEach(b=>b.onclick=()=>{sync();const im=p.images[b.dataset.i];if(im.set)delete im.set;else im.set="worn";renderEditor()});
+  $$(".up").forEach(el=>el.onchange=async e=>{sync();const files=[...e.target.files],set=el.dataset.set;el.closest(".bar").querySelector(".upm").textContent="מעלה...";
+    for(const f of files){try{const r=await api("POST","upload",undefined,f);p.images.push({url:r.url,color:null,...(set?{set}:{})})}catch(er){toast(errText(er.message),1)}}
+    renderEditor()});
   $("#cancel").onclick=()=>{editing=null;render()};
   $("#save").onclick=async()=>{sync();const b=$("#save");b.disabled=true;
     try{const saved=isNew?await api("POST","products",p):await api("PUT","products/"+encodeURIComponent(p.id),p);
