@@ -1,0 +1,78 @@
+{
+ "id": "ss27-skirts-photos",
+ "note": "Product photos for the summer 2027 skirts, replacing the technical drawings (person's board of 8 photos, 2026-12-22). Applied once: sets the images of these products if they exist.",
+ "updates": [
+  {
+   "id": "skirt-272101a",
+   "images": [
+    {
+     "file": "ss27p-272101a.jpg",
+     "color": "washed-black"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272101b",
+   "images": [
+    {
+     "file": "ss27p-272101b.jpg",
+     "color": "black-denim"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272101c",
+   "images": [
+    {
+     "file": "ss27p-272101c.jpg",
+     "color": "denim"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272102a",
+   "images": [
+    {
+     "file": "ss27p-272102a.jpg",
+     "color": "black"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272102b",
+   "images": [
+    {
+     "file": "ss27p-272102b.jpg",
+     "color": "denim"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272103a",
+   "images": [
+    {
+     "file": "ss27p-272103a.jpg",
+     "color": "dark-denim"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272103b",
+   "images": [
+    {
+     "file": "ss27p-272103b.jpg",
+     "color": "black-denim"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272103c",
+   "images": [
+    {
+     "file": "ss27p-272103c.jpg",
+     "color": "black"
+    }
+   ]
+  }
+ ]
+}

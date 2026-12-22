@@ -105,10 +105,6 @@ nav.main a.on,nav.main a:hover{border-color:var(--gold)}
 .story p{color:var(--mute);font-size:18px}
 @media(max-width:860px){.story{grid-template-columns:1fr}.story .art{min-height:300px}}
 
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,60px);border-top:1px solid var(--line);padding-top:40px}
-.pillars h3{margin-bottom:10px}.pillars p{color:var(--mute);margin:0}
-.pillars svg{width:40px;height:40px;stroke:var(--gold);fill:none;stroke-width:1.2;margin-bottom:18px}
-@media(max-width:760px){.pillars{grid-template-columns:1fr}}
 
 /* collection */
 .pagehead{background:var(--deep);color:#f3f6f4;padding-block:clamp(40px,6vw,80px)}
@@ -425,8 +421,6 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
    <a class="link" href="#about" style="margin-top:14px" data-t="readMore">Read more</a>
   </div>
  </div>
-
- <div class="band"><div class="wrap pillars" id="pillars"></div></div>
 </section>
 
 <!-- COLLECTION -->
@@ -462,7 +456,6 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
   </div>
   <div style="background:var(--deep);min-height:420px;position:relative;overflow:hidden" id="aboutArt"></div>
  </div></div>
- <div class="band" style="padding-top:0"><div class="wrap pillars" id="pillars2"></div></div>
 </section>
 
 <!-- CONTACT -->
@@ -684,9 +677,6 @@ const T={
  acSave:['Save','שמירה'],acSaved:['Your details were saved.','הפרטים נשמרו.'],acSaveErr:['Please fill in your name.','נא למלא שם.'],acMailNote:['To change the email of your account, contact us.','לשינוי כתובת המייל של החשבון, פנו אלינו.'],
  tyAcct:['Your personal account is open: follow your order and find your invoices there.','האזור האישי שלך פתוח: אפשר לעקוב שם אחרי ההזמנה ולמצוא את החשבוניות.'],
  tyTitle:['Thank you for your order','תודה על ההזמנה'],tyP:['Your payment was received. A confirmation with your tax invoice is on its way to your email.','התשלום התקבל. אישור עם חשבונית המס בדרך למייל שלך.'],tyOrder:['Order','הזמנה'],tyDoc:['Document no.','מסמך מספר'],
- pillH1:['Chosen fabrics','בדים נבחרים'],pillP1:['Wool, cashmere, silk and cotton from long-established mills, chosen by hand.','צמר, קשמיר, משי וכותנה מבתי אריגה ותיקים, שנבחרים במגע יד.'],
- pillH2:['A precise cut','גזרה מדויקת'],pillP2:['Every design goes through several rounds of fittings until it sits exactly right.','כל דגם עובר כמה סבבי מדידה עד שהוא יושב בדיוק כמו שצריך.'],
- pillH3:['Personal service','שירות אישי'],pillP3:['Sizing advice, styling appointments and tailoring alterations at the boutique.','ייעוץ מידות, פגישת סטיילינג והתאמות תפירה בבוטיק.']
 };
 let L='en';try{L=localStorage.getItem('peacock-lang')==='he'?'he':'en'}catch(e){}
 const I=()=>L==='he'?1:0;
@@ -794,12 +784,8 @@ document.getElementById('storyArt').innerHTML=pattern(700,500,170,.35)+`<div sty
 document.getElementById('aboutArt').innerHTML=pattern(600,600,150,.5);
 document.querySelectorAll('[data-ros]').forEach(e=>e.innerHTML=rosette({glow:false,sw:9,dots:true}));
 
-const PILL_ICONS=['<path d="M8 32 L32 8 M12 36 L36 12 M4 28 L28 4"/>','<circle cx="20" cy="20" r="14"/><path d="M20 6 V34 M6 20 H34"/>','<path d="M6 20 Q20 4 34 20 Q20 36 6 20 Z"/><circle cx="20" cy="20" r="5"/>'];
 const card=p=>`<a class="card" href="#product-${p.id}"><div class="pic">${pic(p,p.c[0])}${allOut(p)?`<span class="tag">${t('soldOut')}</span>`:p.nw?`<span class="tag">${t('nw')}</span>`:''}</div><h3>${tx(p.n)}</h3><div class="price">${nis(p.p)}</div><div class="dots">${p.c.map(c=>`<span class="dot" style="background:${C[c][1]}" title="${tx(C[c][0])}"></span>`).join('')}</div></a>`;
 function renderHome(){
- const pill=PILL_ICONS.map((i,n)=>`<div><svg viewBox="0 0 40 40">${i}</svg><h3>${t('pillH'+(n+1))}</h3><p>${t('pillP'+(n+1))}</p></div>`).join('');
- document.getElementById('pillars').innerHTML=pill;
- document.getElementById('pillars2').innerHTML=pill;
  /* one category on sale: no category strip, and more of its pieces instead */
  document.getElementById('catBand').hidden=ONE;
  document.getElementById('seasonBand').style.paddingTop=ONE?'':'0';
@@ -1153,7 +1139,7 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
  document.documentElement.classList.add('js');
  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
 }
-function reveal(){if(!io)return;document.querySelectorAll('.view.on .head,.view.on .cat,.view.on .card,.view.on .pillars>div,.view.on .story .copy,.view.on .prose,.view.on form,.view.on .info').forEach(e=>{if(!e.classList.contains('rv')){e.classList.add('rv');io.observe(e)}})}
+function reveal(){if(!io)return;document.querySelectorAll('.view.on .head,.view.on .cat,.view.on .card,.view.on .story .copy,.view.on .prose,.view.on form,.view.on .info').forEach(e=>{if(!e.classList.contains('rv')){e.classList.add('rv');io.observe(e)}})}
 applyLang();route();
 }
 </script>

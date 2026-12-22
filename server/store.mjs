@@ -102,8 +102,8 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
   }
 
   // Product packs (server/packs/<id>/pack.json + images): new products added in code, e.g. a season's collection.
-  // Each pack is applied once and remembered in pk_settings 'packs'. It only adds what is missing
-  // (colors, categories, products, images) and never overwrites anything edited in admin.
+  // Each pack is applied once and remembered in pk_settings 'packs'. It adds what is missing (colors, categories,
+  // products, images); it changes existing products only where it says so ('replaces', or new images in 'updates').
   async function applyPacks(dir) {
     if (!existsSync(dir)) return;
     const done = db ? (await db.query("SELECT value FROM pk_settings WHERE key = 'packs'")).rows[0]?.value || [] : [];
@@ -134,11 +134,24 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
         });
         products.push(validateProduct({ ...raw, images: ims, active: raw.active !== false, trackStock: false }, next));
       }
+      // New images for products already on the site (e.g. photos instead of drawings): only the images change.
+      const updated = [];
+      for (const u of pack.updates || []) {
+        const i = kept.findIndex((x) => x.id === u.id);
+        if (i < 0 || !u.images) continue;
+        const ims = u.images.map((im) => {
+          images.push({ name: im.file, buf: readFileSync(join(dir, name, im.file)) });
+          return { url: `/uploads/${im.file}`, color: im.color };
+        });
+        kept[i] = validateProduct({ ...kept[i], images: ims }, next);
+        updated.push(i);
+      }
       const type = (f) => (/\.png$/i.test(f) ? "image/png" : /\.webp$/i.test(f) ? "image/webp" : "image/jpeg");
       if (db) await tx(async (c) => {
         await saveSettings(c, next);
         if (replaced.length) await c.query("DELETE FROM pk_products WHERE id = ANY($1)", [replaced]);
         for (const im of images) await c.query("INSERT INTO pk_uploads (name, type, data) VALUES ($1, $2, $3) ON CONFLICT (name) DO NOTHING", [im.name, type(im.name), im.buf]);
+        for (const i of updated) await saveProduct(c, kept[i], i);
         for (const [i, p] of products.entries()) await saveProduct(c, p, kept.length + i);
         await c.query("INSERT INTO pk_settings (key, value) VALUES ('packs', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify([...done, pack.id])]);
         for (const i of hidden) await saveProduct(c, kept[i], i);
@@ -147,7 +160,7 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
       done.push(pack.id);
       Object.assign(data, { categories: next.categories, sizes: next.sizes, colors: next.colors });
       data.products = [...kept, ...products];
-      console.log(`store: pack ${pack.id} applied (${products.length} products${replaced.length ? `, replaced ${replaced.join(", ")}` : ""})`);
+      console.log(`store: pack ${pack.id} applied (${products.length} products${updated.length ? `, ${updated.length} updated` : ""}${replaced.length ? `, replaced ${replaced.join(", ")}` : ""})`);
     }
   }
 
