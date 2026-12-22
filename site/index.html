@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{if(localStorage.getItem('peacock-lang')==='he'){document.documentElement.lang='he';document.documentElement.dir='rtl'}}catch(e){}</script>
-<title>PEACOCK | Luxury Fashion</title>
-<meta name="description" content="PEACOCK: garments made with patience from chosen fabrics, in colours taken from the peacock feather. Coats, jackets, knitwear and the Winter 2026 collection.">
+<title>PEACOCK | Luxury Skirts</title>
+<meta name="description" content="PEACOCK: skirts made with patience from chosen fabrics. A-line and pleated skirts in black and denim, Summer Collection 2027.">
 <meta name="theme-color" content="#0b2f3a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
@@ -13,8 +13,8 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="he_IL">
 <meta property="og:site_name" content="PEACOCK">
-<meta property="og:title" content="PEACOCK | Luxury Fashion">
-<meta property="og:description" content="Garments made with patience from chosen fabrics, in colours taken from the peacock feather.">
+<meta property="og:title" content="PEACOCK | Luxury Skirts">
+<meta property="og:description" content="Skirts made with patience from chosen fabrics: A-line and pleated, in black and denim.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Frank+Ruhl+Libre:wght@300&display=swap" rel="stylesheet">
 <link rel="preload" href="/fonts/fb-absolutica-vf.woff2" as="font" type="font/woff2" crossorigin>
@@ -105,10 +105,6 @@ nav.main a.on,nav.main a:hover{border-color:var(--gold)}
 .story p{color:var(--mute);font-size:18px}
 @media(max-width:860px){.story{grid-template-columns:1fr}.story .art{min-height:300px}}
 
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,60px);border-top:1px solid var(--line);padding-top:40px}
-.pillars h3{margin-bottom:10px}.pillars p{color:var(--mute);margin:0}
-.pillars svg{width:40px;height:40px;stroke:var(--gold);fill:none;stroke-width:1.2;margin-bottom:18px}
-@media(max-width:760px){.pillars{grid-template-columns:1fr}}
 
 /* collection */
 .pagehead{background:var(--deep);color:#f3f6f4;padding-block:clamp(40px,6vw,80px)}
@@ -404,20 +400,20 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
 <section class="view" id="v-home">
  <div class="hero">
   <div class="copy">
-   <div class="kicker" data-t="kicker">Winter Collection 2026</div>
+   <div class="kicker" data-t="kicker">Summer Collection 2027</div>
    <h1 data-t="heroH">Deep colours,<br>precise cuts</h1>
-   <p data-t="heroP">Garments made with patience from chosen fabrics, in shades taken from the peacock feather: midnight blue, turquoise and gold.</p>
+   <p data-t="heroP">Skirts made with patience from chosen fabrics: A-line and pleated cuts, in black and denim.</p>
    <a class="link" href="#collection" data-t="heroBtn">Discover the collection</a>
   </div>
   <div class="art" id="heroArt"></div>
  </div>
 
- <div class="band"><div class="wrap">
+ <div class="band" id="catBand"><div class="wrap">
   <div class="head"><h2 data-t="byCat">Shop by category</h2><a href="#collection" data-t="allItems">View all</a></div>
   <div class="cats" id="cats"></div>
  </div></div>
 
- <div class="band" style="padding-top:0"><div class="wrap">
+ <div class="band" id="seasonBand"><div class="wrap">
   <div class="head"><h2 data-t="season">Season highlights</h2><a href="#new" data-t="navNew">New In</a></div>
   <div class="grid" id="featured"></div>
   <div class="note" data-t="sample">Items, prices and copy on this site are sample content and will be replaced with the brand's details.</div>
@@ -428,19 +424,17 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
   <div class="copy">
    <div class="eyebrow" style="color:var(--gold);margin-bottom:14px" data-t="navAbout">Our Story</div>
    <h2 data-t="storyH">Beauty in the smallest detail</h2>
-   <p data-t="storyP">The peacock is never in a hurry. Each of its feathers is made of thousands of tiny details that together form one whole. That is how we approach every garment: choosing the fabric, measuring the cut, the final stitch.</p>
+   <p data-t="storyP">The peacock is never in a hurry. Each of its feathers is made of thousands of tiny details that together form one whole. That is how we approach every skirt: choosing the fabric, measuring the cut, the final stitch.</p>
    <a class="link" href="#about" style="margin-top:14px" data-t="readMore">Read more</a>
   </div>
  </div>
-
- <div class="band"><div class="wrap pillars" id="pillars"></div></div>
 </section>
 
 <!-- COLLECTION -->
 <section class="view" id="v-collection">
  <div class="pagehead"><div class="wrap band" style="padding-block:0">
   <h1 id="colTitle">The Collection</h1>
-  <p data-t="colSub">Coats, jackets, shirts and knitwear for Winter 2026. Every piece comes in several shades and a full size range.</p>
+  <p data-t="colSub">A-line and pleated skirts for Summer 2027, in black and denim.</p>
  </div></div>
  <div class="band"><div class="wrap">
   <div class="filters">
@@ -459,17 +453,16 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
 
 <!-- ABOUT -->
 <section class="view" id="v-about">
- <div class="pagehead"><div class="wrap band" style="padding-block:0"><h1 data-t="navAbout">Our Story</h1><p data-t="aboutSub">PEACOCK was born from a love of well-made clothing, the kind that stays with you for years, not for one season.</p></div></div>
+ <div class="pagehead"><div class="wrap band" style="padding-block:0"><h1 data-t="navAbout">Our Story</h1><p data-t="aboutSub">PEACOCK was born from a love of well-made skirts, the kind that stay with you for years, not for one season.</p></div></div>
  <div class="band"><div class="wrap cols">
   <div class="prose">
    <h2 data-t="aboutH">Craft, not speed</h2>
    <p data-t="aboutP1">We work with a small number of weavers and workshops, and choose every fabric by hand. Each cut goes through several rounds of fittings before it joins the collection.</p>
-   <p data-t="aboutP2">The name PEACOCK says what matters to us: splendour that comes from small details, deep colour that shifts in the light, and the quiet confidence of wearing a good garment.</p>
+   <p data-t="aboutP2">The name PEACOCK says what matters to us: splendour that comes from small details, deep colour that shifts in the light, and the quiet confidence of wearing a well-made skirt.</p>
    <p data-t="aboutP3">We believe in fewer pieces and more quality, in shades that work together, and in personal service before and after the purchase.</p>
   </div>
   <div style="background:var(--deep);min-height:420px;position:relative;overflow:hidden" id="aboutArt"></div>
  </div></div>
- <div class="band" style="padding-top:0"><div class="wrap pillars" id="pillars2"></div></div>
 </section>
 
 <!-- CONTACT -->
@@ -606,7 +599,7 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
   <form class="news" id="news" novalidate><input id="newsMail" type="email" required maxlength="120" dir="ltr" autocomplete="email" data-tp="newsPh" data-ta="newsPh" placeholder="Email address" aria-label="Email address"><input name="website" id="newsHp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"><button class="btn" type="submit" data-ta="subscribe" aria-label="Subscribe">→</button></form>
   <div class="msg" id="newsMsg" style="color:var(--gold)" role="status"></div>
  </div>
- <div><h4 data-t="shop">Shop</h4><ul><li><a href="#collection" data-t="allCol">The full collection</a></li><li><a href="#new" data-t="navNew">New In</a></li><li><a href="#collection-coat" data-t="catCoat">Coats</a></li><li><a href="#collection-knit" data-t="catKnit">Knitwear</a></li></ul></div>
+ <div><h4 data-t="shop">Shop</h4><ul id="footShop"><li><a href="#collection" data-t="allCol">The full collection</a></li><li><a href="#new" data-t="navNew">New In</a></li></ul></div>
  <div><h4 data-t="service">Service</h4><ul><li><a href="#contact" data-t="navContact">Contact</a></li><li><a href="#contact" data-t="ship">Shipping and returns</a></li><li><a href="#contact" data-t="sizeGuide">Size guide</a></li></ul></div>
  <div><h4 data-t="brand">The Brand</h4><ul><li><a href="#about" data-t="navAbout">Our Story</a></li><li><a href="#about" data-t="craft">The tailoring craft</a></li></ul></div>
 </div>
@@ -627,27 +620,27 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
 {
 /* ---------- language ---------- */
 const T={
- title:['PEACOCK | Luxury Fashion','PEACOCK פיקוק | אופנת יוקרה'],
+ title:['PEACOCK | Luxury Skirts','PEACOCK פיקוק | חצאיות יוקרה'],
  bar:['Free shipping on orders over ₪1,000 · Exchanges and returns within 30 days','משלוח חינם בהזמנה מעל 1,000 ₪ · החלפה והחזרה עד 30 יום'],
  menu:['Menu','תפריט'],home:['PEACOCK, home','פיקוק, עמוד הבית'],lang:['Language','שפה'],picsL:['Product pictures','תמונות המוצרים'],picsItem:['Garment','הפריט'],picsWorn:['Worn','בלבישה'],search:['Search','חיפוש'],bag:['Shopping bag','סל הקניות'],close:['Close','סגירה'],
  navCol:['Collections','קולקציות'],navNew:['New In','חדש בפיקוק'],navAbout:['Our Story','סיפור המותג'],navContact:['Contact','צור קשר'],
- kicker:['Winter Collection 2026','קולקציית חורף 2026'],
+ kicker:['Summer Collection 2027','קולקציית קיץ 2027'],
  heroH:['Deep colours,<br>precise cuts','צבעים עמוקים,<br>גזרות מדויקות'],
- heroP:['Garments made with patience from chosen fabrics, in shades taken from the peacock feather: midnight blue, turquoise and gold.','בגדים שנתפרים בסבלנות מבדים נבחרים, בגוונים שנלקחו מנוצת הטווס: כחול לילה, טורקיז וזהב.'],
+ heroP:['Skirts made with patience from chosen fabrics: A-line and pleated cuts, in black and denim.','חצאיות שנתפרות בסבלנות מבדים נבחרים: גזרות A וקפלים, בשחור ובג׳ינס.'],
  heroBtn:['Discover the collection','לגלות את הקולקציה'],
  byCat:['Shop by category','לפי קטגוריה'],allItems:['View all','לכל הפריטים'],season:['Season highlights','נבחרי העונה'],
  sample:["Items, prices and copy on this site are sample content and will be replaced with the brand's details.",'הפריטים, המחירים והטקסטים באתר הם תוכן לדוגמה ויוחלפו בפרטי המותג.'],
  storyH:['Beauty in the smallest detail','היופי שבפרט הקטן'],
- storyP:['The peacock is never in a hurry. Each of its feathers is made of thousands of tiny details that together form one whole. That is how we approach every garment: choosing the fabric, measuring the cut, the final stitch.','הטווס לא ממהר. כל נוצה שלו בנויה מאלפי פרטים זעירים שיוצרים יחד שלמות אחת. כך אנחנו ניגשים לכל בגד: בחירת הבד, מדידת הגזרה, התפר האחרון.'],
+ storyP:['The peacock is never in a hurry. Each of its feathers is made of thousands of tiny details that together form one whole. That is how we approach every skirt: choosing the fabric, measuring the cut, the final stitch.','הטווס לא ממהר. כל נוצה שלו בנויה מאלפי פרטים זעירים שיוצרים יחד שלמות אחת. כך אנחנו ניגשים לכל חצאית: בחירת הבד, מדידת הגזרה, התפר האחרון.'],
  readMore:['Read more','לקרוא עוד'],
  colTitle:['The Collection','הקולקציה'],
- colSub:['Coats, jackets, shirts and knitwear for Winter 2026. Every piece comes in several shades and a full size range.',"מעילים, ז'קטים, חולצות וסריגים לחורף 2026. כל פריט זמין במספר גוונים ובמידות מלאות."],
+ colSub:['A-line and pleated skirts for Summer 2027, in black and denim.','חצאיות בגזרת A וחצאיות קפלים לקיץ 2027, בשחור ובג׳ינס.'],
  sort:['Sort','מיון'],sFeat:['Featured','מומלצים'],sLow:['Price: low to high','מחיר: מהנמוך לגבוה'],sHigh:['Price: high to low','מחיר: מהגבוה לנמוך'],
  sampleShort:['Sample content.','תוכן לדוגמה.'],all:['All','הכול'],empty:['No items in this category right now.','אין פריטים בקטגוריה זו כרגע.'],nw:['New','חדש'],
- aboutSub:['PEACOCK was born from a love of well-made clothing, the kind that stays with you for years, not for one season.','פיקוק נולד מתוך אהבה לבגד עשוי היטב, כזה שמלווה שנים ולא עונה אחת.'],
+ aboutSub:['PEACOCK was born from a love of well-made skirts, the kind that stay with you for years, not for one season.','פיקוק נולד מתוך אהבה לחצאית עשויה היטב, כזו שמלווה שנים ולא עונה אחת.'],
  aboutH:['Craft, not speed','מלאכה, לא מהירות'],
  aboutP1:['We work with a small number of weavers and workshops, and choose every fabric by hand. Each cut goes through several rounds of fittings before it joins the collection.','אנחנו עובדים עם מספר קטן של בתי אריגה ומתפרות, ובוחרים כל בד במגע יד. כל גזרה עוברת כמה סבבי מדידה לפני שהיא נכנסת לקולקציה.'],
- aboutP2:['The name PEACOCK says what matters to us: splendour that comes from small details, deep colour that shifts in the light, and the quiet confidence of wearing a good garment.','השם פיקוק, טווס, מבטא את מה שחשוב לנו: הדר שבא מתוך פרטים קטנים, צבע עמוק שמשתנה באור, ותחושת ביטחון שקטה של מי שלובש בגד טוב.'],
+ aboutP2:['The name PEACOCK says what matters to us: splendour that comes from small details, deep colour that shifts in the light, and the quiet confidence of wearing a well-made skirt.','השם פיקוק, טווס, מבטא את מה שחשוב לנו: הדר שבא מתוך פרטים קטנים, צבע עמוק שמשתנה באור, ותחושת ביטחון שקטה שנותנת חצאית טובה.'],
  aboutP3:['We believe in fewer pieces and more quality, in shades that work together, and in personal service before and after the purchase.','אנחנו מאמינים בפחות פריטים ויותר איכות, בגוונים שמשתלבים זה בזה, ובשירות אישי לפני הקנייה ואחריה.'],
  contactSub:['Our client service team will be glad to help with sizing, a personal styling appointment or any question.','צוות השירות שלנו ישמח לעזור בבחירת מידה, בתיאום פגישת סטיילינג אישית או בכל שאלה.'],
  fName:['Full name','שם מלא'],fMail:['Email','דוא"ל'],fTopic:['Subject','נושא'],fMsg:['Message','הודעה'],
@@ -657,7 +650,7 @@ const T={
  sampleContact:['Sample contact details.','פרטי קשר לדוגמה.'],
  newsP:['Join our mailing list for early access to new collections.','הצטרפו לרשימת הדיוור וקבלו גישה מוקדמת לקולקציות חדשות.'],
  newsPh:['Email address','כתובת דוא"ל'],subscribe:['Subscribe','הרשמה'],
- shop:['Shop','קנייה'],allCol:['The full collection','כל הקולקציה'],catCoat:['Coats','מעילים'],catKnit:['Knitwear','סריגים'],
+ shop:['Shop','קנייה'],allCol:['The full collection','כל הקולקציה'],
  service:['Service','שירות'],ship:['Shipping and returns','משלוחים והחזרות'],sizeGuide:['Size guide','מדריך מידות'],
  brand:['The Brand','המותג'],craft:['The tailoring craft','מלאכת התפירה'],
  rights:['© 2026 PEACOCK. All rights reserved.','© 2026 פיקוק. כל הזכויות שמורות.'],
@@ -693,9 +686,6 @@ const T={
  acSave:['Save','שמירה'],acSaved:['Your details were saved.','הפרטים נשמרו.'],acSaveErr:['Please fill in your name.','נא למלא שם.'],acMailNote:['To change the email of your account, contact us.','לשינוי כתובת המייל של החשבון, פנו אלינו.'],
  tyAcct:['Your personal account is open: follow your order and find your invoices there.','האזור האישי שלך פתוח: אפשר לעקוב שם אחרי ההזמנה ולמצוא את החשבוניות.'],
  tyTitle:['Thank you for your order','תודה על ההזמנה'],tyP:['Your payment was received. A confirmation with your tax invoice is on its way to your email.','התשלום התקבל. אישור עם חשבונית המס בדרך למייל שלך.'],tyOrder:['Order','הזמנה'],tyDoc:['Document no.','מסמך מספר'],
- pillH1:['Chosen fabrics','בדים נבחרים'],pillP1:['Wool, cashmere, silk and cotton from long-established mills, chosen by hand.','צמר, קשמיר, משי וכותנה מבתי אריגה ותיקים, שנבחרים במגע יד.'],
- pillH2:['A precise cut','גזרה מדויקת'],pillP2:['Every design goes through several rounds of fittings until it sits exactly right.','כל דגם עובר כמה סבבי מדידה עד שהוא יושב בדיוק כמו שצריך.'],
- pillH3:['Personal service','שירות אישי'],pillP3:['Sizing advice, styling appointments and tailoring alterations at the boutique.','ייעוץ מידות, פגישת סטיילינג והתאמות תפירה בבוטיק.']
 };
 let L='en';try{L=localStorage.getItem('peacock-lang')==='he'?'he':'en'}catch(e){}
 const I=()=>L==='he'?1:0;
@@ -705,7 +695,7 @@ const tx=o=>o[L]||o.en;
 /* ---------- data ---------- */
 const CATALOG=window.PEACOCK_CATALOG;
 const C=Object.fromEntries(Object.entries(CATALOG.colors).map(([k,v])=>[k,[v.name,v.hex]]));
-const CAT=CATALOG.categories;
+const CAT=CATALOG.categories,ONE=Object.keys(CAT).length===1;
 const P=CATALOG.products.map(p=>({id:p.id,n:p.name,t:p.type,sh:p.shape||(CATALOG.categories[p.type]||{}).shape||p.type,p:p.price/100,c:p.colors,nw:p.isNew?1:0,d:p.desc,
  sz:p.sizes||CATALOG.sizes[p.type]||[],im:p.images||[],oos:new Set(p.oos||[]),na:new Set(p.na||[])}));
 const sizesFor=(p,c)=>p.sz.filter(s=>!p.na.has(c+'|'+s));
@@ -807,30 +797,32 @@ document.getElementById('storyArt').innerHTML=pattern(700,500,170,.35)+`<div sty
 document.getElementById('aboutArt').innerHTML=pattern(600,600,150,.5);
 document.querySelectorAll('[data-ros]').forEach(e=>e.innerHTML=rosette({glow:false,sw:9,dots:true}));
 
-const PILL_ICONS=['<path d="M8 32 L32 8 M12 36 L36 12 M4 28 L28 4"/>','<circle cx="20" cy="20" r="14"/><path d="M20 6 V34 M6 20 H34"/>','<path d="M6 20 Q20 4 34 20 Q20 36 6 20 Z"/><circle cx="20" cy="20" r="5"/>'];
 const card=p=>`<a class="card" href="#product-${p.id}"><div class="pic">${pic(p,p.c[0])}${allOut(p)?`<span class="tag">${t('soldOut')}</span>`:p.nw?`<span class="tag">${t('nw')}</span>`:''}</div><h3>${tx(p.n)}</h3><div class="price">${nis(p.p)}</div><div class="dots">${p.c.map(c=>`<span class="dot" style="background:${C[c][1]}" title="${tx(C[c][0])}"></span>`).join('')}</div></a>`;
 function renderHome(){
- const pill=PILL_ICONS.map((i,n)=>`<div><svg viewBox="0 0 40 40">${i}</svg><h3>${t('pillH'+(n+1))}</h3><p>${t('pillP'+(n+1))}</p></div>`).join('');
- document.getElementById('pillars').innerHTML=pill;
- document.getElementById('pillars2').innerHTML=pill;
+ /* one category on sale: no category strip, and more of its pieces instead */
+ document.getElementById('catBand').hidden=ONE;
+ document.getElementById('seasonBand').style.paddingTop=ONE?'':'0';
+ document.querySelectorAll('#footShop .fc').forEach(e=>e.remove());
+ document.getElementById('footShop').insertAdjacentHTML('beforeend',Object.keys(CAT).map(k=>`<li class="fc"><a href="#collection-${k}">${tx(CAT[k])}</a></li>`).join(''));
  const withP=Object.keys(CAT).filter(k=>P.some(p=>p.t===k));
  const ck=[...['coat','jacket','knit'].filter(k=>withP.includes(k)),...withP.filter(k=>!['coat','jacket','knit'].includes(k))].slice(0,3);
  document.getElementById('cats').innerHTML=ck.map((k,i)=>{const p=P.find(x=>x.t===k);const pref={coat:'teal',jacket:'sap',knit:'camel'}[k];const c=p.c.includes(pref)?pref:p.c[0];
   return `<a class="cat" href="#collection-${k}"><div class="pic" style="background:${['#d7e3e0','#dfe3ec','#ece5da'][i]}">${garment(CAT[k].shape||k,c)}</div><span>${tx(CAT[k])}</span></a>`}).join('');
  const fe=['p1','p4','p3','p6'].map(id=>P.find(p=>p.id===id)).filter(Boolean);
- document.getElementById('featured').innerHTML=[...fe,...P.filter(p=>!fe.includes(p))].slice(0,4).map(card).join('');
+ document.getElementById('featured').innerHTML=[...fe,...P.filter(p=>!fe.includes(p))].slice(0,ONE?8:4).map(card).join('');
 }
 
 /* ---------- collection ---------- */
 let cat='all',onlyNew=false;
 const chips=document.getElementById('chips'),sort=document.getElementById('sort');
 function renderList(){
+ chips.style.display=ONE?'none':'';
  chips.innerHTML=[['all',t('all')],...Object.entries(CAT).map(([k,v])=>[k,tx(v)])].map(([k,v])=>`<button class="chip${k===cat?' on':''}" data-c="${k}">${v}</button>`).join('');
  let l=P.filter(p=>(cat==='all'||p.t===cat)&&(!onlyNew||p.nw));
  if(sort.value==='low')l=[...l].sort((a,b)=>a.p-b.p);
  if(sort.value==='high')l=[...l].sort((a,b)=>b.p-a.p);
  document.getElementById('list').innerHTML=l.map(card).join('')||`<p class="empty">${t('empty')}</p>`;
- document.getElementById('colTitle').textContent=onlyNew?t('navNew'):cat==='all'?t('colTitle'):tx(CAT[cat]);
+ document.getElementById('colTitle').textContent=onlyNew?t('navNew'):cat==='all'&&!ONE?t('colTitle'):tx(CAT[ONE?Object.keys(CAT)[0]:cat]);
 }
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;renderList()});
 sort.addEventListener('change',renderList);
@@ -838,7 +830,7 @@ sort.addEventListener('change',renderList);
 /* ---------- product ---------- */
 let sel={};
 function renderProduct(id,keep){
- const p=P.find(x=>x.id===id)||P[0];
+ const p=P.find(x=>x.id===id);
  if(!p){location.replace('#collection');return}
  if(!keep||sel.id!==p.id)sel={id:p.id,c:p.c.find(c=>!colorOut(p,c))||p.c[0],s:null};
  const sizes=sizesFor(p,sel.c);
@@ -1175,7 +1167,7 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
  document.documentElement.classList.add('js');
  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
 }
-function reveal(){if(!io)return;document.querySelectorAll('.view.on .head,.view.on .cat,.view.on .card,.view.on .pillars>div,.view.on .story .copy,.view.on .prose,.view.on form,.view.on .info').forEach(e=>{if(!e.classList.contains('rv')){e.classList.add('rv');io.observe(e)}})}
+function reveal(){if(!io)return;document.querySelectorAll('.view.on .head,.view.on .cat,.view.on .card,.view.on .story .copy,.view.on .prose,.view.on form,.view.on .info').forEach(e=>{if(!e.classList.contains('rv')){e.classList.add('rv');io.observe(e)}})}
 applyLang();route();
 }
 </script>

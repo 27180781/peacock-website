@@ -102,8 +102,8 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
   }
 
   // Product packs (server/packs/<id>/pack.json + images): new products added in code, e.g. a season's collection.
-  // Each pack is applied once and remembered in pk_settings 'packs'. It only adds what is missing
-  // (colors, categories, products, images) and never overwrites anything edited in admin.
+  // Each pack is applied once and remembered in pk_settings 'packs'. It adds what is missing (colors, categories,
+  // products, images); it changes existing products only where it says so ('replaces', or new images in 'updates').
   async function applyPacks(dir) {
     if (!existsSync(dir)) return;
     const done = db ? (await db.query("SELECT value FROM pk_settings WHERE key = 'packs'")).rows[0]?.value || [] : [];
@@ -121,6 +121,10 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
       // Earlier products this pack stands in for (e.g. one product per color instead of one with colors).
       const replaced = (pack.replaces || []).filter((id) => data.products.some((x) => x.id === id));
       const kept = data.products.filter((x) => !replaced.includes(x.id));
+      // Categories the site sells for now: products of any other category are hidden (shown again per product in admin).
+      const hidden = pack.showOnly ? kept.flatMap((p, i) => (p.active !== false && !pack.showOnly.includes(p.type) ? [i] : [])) : [];
+      for (const i of hidden) kept[i] = { ...kept[i], active: false };
+      if (hidden.length) console.log(`store: pack ${pack.id} hides ${hidden.length} products`);
       const images = [], products = [];
       for (const raw of pack.products || []) {
         if (kept.some((x) => x.id === raw.id)) continue;
@@ -130,19 +134,33 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
         });
         products.push(validateProduct({ ...raw, images: ims, active: raw.active !== false, trackStock: false }, next));
       }
+      // New images for products already on the site (e.g. photos instead of drawings): only the images change.
+      const updated = [];
+      for (const u of pack.updates || []) {
+        const i = kept.findIndex((x) => x.id === u.id);
+        if (i < 0 || !u.images) continue;
+        const ims = u.images.map((im) => {
+          images.push({ name: im.file, buf: readFileSync(join(dir, name, im.file)) });
+          return { url: `/uploads/${im.file}`, color: im.color };
+        });
+        kept[i] = validateProduct({ ...kept[i], images: ims }, next);
+        updated.push(i);
+      }
       const type = (f) => (/\.png$/i.test(f) ? "image/png" : /\.webp$/i.test(f) ? "image/webp" : "image/jpeg");
       if (db) await tx(async (c) => {
         await saveSettings(c, next);
         if (replaced.length) await c.query("DELETE FROM pk_products WHERE id = ANY($1)", [replaced]);
         for (const im of images) await c.query("INSERT INTO pk_uploads (name, type, data) VALUES ($1, $2, $3) ON CONFLICT (name) DO NOTHING", [im.name, type(im.name), im.buf]);
+        for (const i of updated) await saveProduct(c, kept[i], i);
         for (const [i, p] of products.entries()) await saveProduct(c, p, kept.length + i);
         await c.query("INSERT INTO pk_settings (key, value) VALUES ('packs', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify([...done, pack.id])]);
+        for (const i of hidden) await saveProduct(c, kept[i], i);
       });
       else for (const im of images) memUploads.set(im.name, { type: type(im.name), data: im.buf });
       done.push(pack.id);
       Object.assign(data, { categories: next.categories, sizes: next.sizes, colors: next.colors });
       data.products = [...kept, ...products];
-      console.log(`store: pack ${pack.id} applied (${products.length} products${replaced.length ? `, replaced ${replaced.join(", ")}` : ""})`);
+      console.log(`store: pack ${pack.id} applied (${products.length} products${updated.length ? `, ${updated.length} updated` : ""}${replaced.length ? `, replaced ${replaced.join(", ")}` : ""})`);
     }
   }
 
@@ -207,7 +225,9 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
         return { id: p.id, name: p.name, desc: p.desc, type: p.type, shape: data.categories[p.type]?.shape || p.type,
           price: p.price, colors: p.colors, sizes, isNew: !!p.isNew, images: p.images || [], oos, na };
       });
-      const categories = Object.fromEntries(Object.entries(data.categories).map(([k, v]) => [k, { en: v.en, he: v.he, shape: v.shape }]));
+      // Only categories with something on show, so menus and filters never lead to an empty page.
+      const shown = new Set(products.map((p) => p.type));
+      const categories = Object.fromEntries(Object.entries(data.categories).filter(([k]) => shown.has(k)).map(([k, v]) => [k, { en: v.en, he: v.he, shape: v.shape }]));
       return { currency: "ILS", sizes: data.sizes, categories, colors: data.colors, products };
     },
 

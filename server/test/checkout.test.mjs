@@ -65,6 +65,8 @@ before(async () => {
     await c.query("DROP TABLE IF EXISTS pk_settings, pk_products, pk_orders, pk_uploads, pk_customers"); await c.end();
   }
   mod = await import("../server.mjs");
+  // The skirts-only pack hides the sample products these tests buy; show them again, as admin would.
+  for (const p of mod.store.data.products.filter((p) => p.active === false)) await mod.store.replaceProduct({ ...p, active: true }, p.id);
   base = `http://127.0.0.1:${await listen(mod.server)}`;
 });
 after(async () => { await mod.store.close(); mod.server.close(); fakeRetzef.close(); fakeMail.close(); fakePlaces.close(); });

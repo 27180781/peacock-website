@@ -106,3 +106,6 @@
 New products can ship in code as a pack: `server/packs/<id>/pack.json` plus its images. At startup each pack is applied once
 (remembered in `pk_settings.packs`): missing colors, categories, products and images are added, nothing edited in admin is
 overwritten, and a product deleted in admin is not brought back. Current pack: `ss27-skirts` (summer 2027 skirts).
+A pack can also hold `showOnly: [categories]`, which hides the products of every other category once. `zz-skirts-only` does this:
+for now the site sells skirts only. To sell a hidden product again, tick "מוצג באתר" on it in admin; its category returns to the
+menus and filters by itself.
