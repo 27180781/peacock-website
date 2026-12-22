@@ -50,7 +50,9 @@ nav.main a.on,nav.main a:hover{border-color:var(--gold)}
 .logo{text-align:center;line-height:1}
 .logo{display:flex;align-items:center;gap:12px;direction:ltr}.logo .ros{width:40px;height:40px;flex:none}.logo .wm{text-align:center}
 .logo b{display:block;font:500 clamp(20px,2.4vw,28px) "Cormorant Garamond",Garamond,serif;letter-spacing:.34em;margin-inline-end:-.34em}
-.logo small{font:300 13px "Frank Ruhl Libre",serif;letter-spacing:.2em;color:var(--mute)}
+/* one straight line: rosette + PEACOCK (logo is English only) */
+.logo{gap:14px}.logo .ros{width:30px;height:30px}.logo b{line-height:1}
+@media(max-width:600px){.logo{gap:10px}.logo .ros{width:24px;height:24px}}
 .tools{display:flex;justify-content:flex-end;gap:6px}
 .icon{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;cursor:pointer;position:relative}
 .icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4}
@@ -377,7 +379,7 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
     <a href="#contact" data-r="contact" data-t="navContact">Contact</a>
    </nav>
   </div>
-  <a class="logo" href="#home" data-ta="home" aria-label="PEACOCK, home"><span class="ros" data-ros></span><span class="wm"><b>PEACOCK</b><small>פיקוק</small></span></a>
+  <a class="logo" href="#home" data-ta="home" aria-label="PEACOCK, home"><span class="ros" data-ros></span><span class="wm"><b>PEACOCK</b></span></a>
   <div class="tools">
    <div class="langs" role="group" data-ta="lang" aria-label="Language">
     <button class="flag" data-lang="en" lang="en" aria-label="English" title="English">🇺🇸</button>
@@ -592,7 +594,7 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
 
 <footer class="band"><div class="wrap">
  <div>
-  <div class="logo"><span class="ros" data-ros></span><span class="wm"><b style="color:var(--cream)">PEACOCK</b><small style="color:#9fbcb8">פיקוק</small></span></div>
+  <div class="logo"><span class="ros" data-ros></span><span class="wm"><b style="color:var(--cream)">PEACOCK</b></span></div>
   <p style="max-width:36ch" data-t="newsP">Join our mailing list for early access to new collections.</p>
   <form class="news" id="news" novalidate><input id="newsMail" type="email" required maxlength="120" dir="ltr" autocomplete="email" data-tp="newsPh" data-ta="newsPh" placeholder="Email address" aria-label="Email address"><input name="website" id="newsHp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"><button class="btn" type="submit" data-ta="subscribe" aria-label="Subscribe">→</button></form>
   <div class="msg" id="newsMsg" style="color:var(--gold)" role="status"></div>
