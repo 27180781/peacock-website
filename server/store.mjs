@@ -382,11 +382,12 @@ export function validateProduct(p, data) {
     const n = Math.max(0, Math.min(100000, Math.floor(Number(p.stock?.[`${c}|${s}`] || 0))));
     stock[`${c}|${s}`] = n;
   }
-  const images = (p.images || []).slice(0, 12).map((im) => {
+  // Two picture sets per product: the garment on its own (no "set"), and the garment as worn (set: "worn").
+  const images = (p.images || []).slice(0, 24).map((im) => {
     const url = String(im?.url || "");
     if (!/^\/uploads\/[a-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(url)) throw new Error("bad_image");
     const color = im.color && colors.includes(im.color) ? im.color : null;
-    return { url, color };
+    return im.set === "worn" ? { url, color, set: "worn" } : { url, color };
   });
   return { id, name: bi(p.name, 120, true), desc: bi(p.desc, 2000, false), type: p.type, price, colors,
     sizes, isNew: !!p.isNew, active: p.active !== false, trackStock: !!p.trackStock, stock, na, images };

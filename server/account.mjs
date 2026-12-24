@@ -59,8 +59,9 @@ export async function createAccount({ store, cfg, json, readBody, HttpError, sen
       coupon: o.coupon ? { code: o.coupon.code, discount: o.coupon.discount } : null,
       lines: (o.lines || []).map((l) => {
         const p = store.product(l.id);
+        const pics = (p?.images || []).filter((im) => im.set !== "worn");
         return { id: l.id, c: l.c, name: p?.name || { en: l.id, he: l.id }, color: cat.colors[l.c]?.name || { en: l.c, he: l.c }, size: l.s, q: l.q, total: l.total,
-          image: (p?.images || []).find((im) => im.color === l.c)?.url || (p?.images || []).find((im) => !im.color)?.url || null };
+          image: pics.find((im) => im.color === l.c)?.url || pics.find((im) => !im.color)?.url || null };
       }),
       invoice: o.document?.url ? { number: o.document.number, url: o.document.url } : null,
       address: [o.customer?.address, o.customer?.city].filter(Boolean).join(", "),
