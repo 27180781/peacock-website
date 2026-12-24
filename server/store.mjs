@@ -138,11 +138,15 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
       const updated = [];
       for (const u of pack.updates || []) {
         const i = kept.findIndex((x) => x.id === u.id);
-        if (i < 0 || !(u.images || u.swap)) continue;
+        if (i < 0 || !(u.images || u.swap || u.append)) continue;
         const add = (f) => { images.push({ name: f, buf: readFileSync(join(dir, name, f)) }); return `/uploads/${f}`; };
-        // 'images' sets the whole list; 'swap' ({ old file: new file }) replaces only those pictures, in place.
+        // 'images' sets the whole list; 'swap' ({ old file: new file }) replaces only those pictures, in place;
+        // 'append' adds pictures to a set (e.g. "worn") that the product has none of yet.
         if (u.swap && !kept[i].images.some((im) => u.swap[im.url.slice(9)])) continue;
-        const ims = u.swap
+        const extra = (u.append || []).filter((im) => !kept[i].images.some((x) => x.set === im.set));
+        if (u.append && !extra.length) continue;
+        const ims = u.append ? [...kept[i].images, ...extra.map((im) => ({ url: add(im.file), color: im.color, set: im.set }))]
+          : u.swap
           ? kept[i].images.map((im) => { const f = u.swap[im.url.slice(9)]; return f ? { ...im, url: add(f) } : im; })
           : u.images.map((im) => ({ url: add(im.file), color: im.color }));
         kept[i] = validateProduct({ ...kept[i], images: ims }, next);

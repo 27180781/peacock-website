@@ -1,0 +1,66 @@
+{
+ "id": "ss27-skirts-worn",
+ "note": "Worn pictures (second set) from the person's catalogue photos, 2026-12-24. Applied once: added next to the garment photos, and skipped for a product that already has a worn picture. The black belted skirt photo serves both 272101A and 272101B (person's choice).",
+ "updates": [
+  {
+   "id": "skirt-272101a",
+   "append": [
+    {
+     "file": "ss27w-272101ab.jpg",
+     "color": "washed-black",
+     "set": "worn"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272101b",
+   "append": [
+    {
+     "file": "ss27w-272101ab.jpg",
+     "color": "black-denim",
+     "set": "worn"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272101c",
+   "append": [
+    {
+     "file": "ss27w-272101c.jpg",
+     "color": "denim",
+     "set": "worn"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272102a",
+   "append": [
+    {
+     "file": "ss27w-272102a.jpg",
+     "color": "black",
+     "set": "worn"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272102b",
+   "append": [
+    {
+     "file": "ss27w-272102b.jpg",
+     "color": "denim",
+     "set": "worn"
+    }
+   ]
+  },
+  {
+   "id": "skirt-272103a",
+   "append": [
+    {
+     "file": "ss27w-272103a.jpg",
+     "color": "dark-denim",
+     "set": "worn"
+    }
+   ]
+  }
+ ]
+}
