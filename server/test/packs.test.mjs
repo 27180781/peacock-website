@@ -17,7 +17,7 @@ test("the summer 2027 skirts pack adds one product per style and color, with its
   const p = cat.products.find((x) => x.id === "skirt-272101a");
   assert.deepEqual(p.colors, ["washed-black"]);
   assert.deepEqual(p.sizes, ["XS", "S", "M", "L"]);
-  assert.deepEqual(p.images, [{ url: "/uploads/ss27hd-272101a.jpg", color: "washed-black" }], "the sharper photo replaces the first one");
+  assert.deepEqual(p.images.filter((i) => !i.set), [{ url: "/uploads/ss27hd-272101a.jpg", color: "washed-black" }], "the sharper photo replaces the first one");
   assert.match(p.name.he, /שחור שטוף/);
   assert.ok(await s.getUpload("ss27hd-272101a.jpg"));
   assert.ok(s.data.products.some((x) => x.id === "p1"), "existing products stay");
@@ -67,5 +67,30 @@ test("the sharper photos swap only the earlier photo: other pictures and admin r
   const b = await createStore({ databaseUrl: url, seedFile, packsDir });
   assert.deepEqual(b.product("skirt-272101a").images.map((i) => i.url), ["/uploads/mine.jpg", "/uploads/ss27hd-272101a.jpg"]);
   assert.deepEqual(b.product("skirt-272101b").images.map((i) => i.url), ["/uploads/own.jpg"]);
+  await b.close();
+});
+
+test("the worn pictures join the second set beside the garment photo, and never over the admin's own", async () => {
+  const s = await createStore({ databaseUrl: "", seedFile, packsDir });
+  assert.deepEqual(s.product("skirt-272102a").images, [
+    { url: "/uploads/ss27hd-272102a.jpg", color: "black" },
+    { url: "/uploads/ss27w-272102a.jpg", color: "black", set: "worn" },
+  ]);
+  assert.ok(await s.getUpload("ss27w-272102a.jpg"));
+  assert.equal(s.product("skirt-272103c").images.length, 1, "no matching photo: garment only");
+});
+
+test("a worn picture uploaded in admin before the pack stays the only one", { skip: !url }, async () => {
+  const pg = (await import("pg")).default;
+  const c = new pg.Client({ connectionString: url }); await c.connect();
+  await c.query("DROP TABLE IF EXISTS pk_settings, pk_products, pk_orders, pk_uploads"); await c.end();
+  const a = await createStore({ databaseUrl: url, seedFile, packsDir });
+  const mine = [{ url: "/uploads/mine.jpg", color: "black", set: "worn" }];
+  await a.replaceProduct({ ...a.product("skirt-272102a"), images: mine }, "skirt-272102a");
+  await a.replaceProduct({ ...a.product("skirt-272102b"), images: [a.product("skirt-272102b").images[0]] }, "skirt-272102b");
+  await a.db.query("UPDATE pk_settings SET value = value - 'ss27-skirts-worn' WHERE key = 'packs'"); await a.close();
+  const b = await createStore({ databaseUrl: url, seedFile, packsDir });
+  assert.deepEqual(b.product("skirt-272102a").images, mine);
+  assert.deepEqual(b.product("skirt-272102b").images.map((i) => i.url), ["/uploads/ss27hd-272102b.jpg", "/uploads/ss27w-272102b.jpg"]);
   await b.close();
 });

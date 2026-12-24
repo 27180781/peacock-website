@@ -292,6 +292,7 @@ h1,h2{font-weight:300}
 .pd .pic{background:var(--tile)}
 .pic img.ph{width:100%;height:100%;object-fit:cover;display:block}
 .card .pic:has(img.ph),.pd .pic:has(img.ph),.line .pic:has(img.ph){place-items:stretch}
+.card .pic:has(img[src*="/uploads/"]) .tag{background:#fffc;color:#0b2f3a;padding:3px 8px}
 .size:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .pd>div:last-child{position:sticky;top:96px}
