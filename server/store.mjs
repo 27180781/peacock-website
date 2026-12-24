@@ -138,11 +138,13 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
       const updated = [];
       for (const u of pack.updates || []) {
         const i = kept.findIndex((x) => x.id === u.id);
-        if (i < 0 || !u.images) continue;
-        const ims = u.images.map((im) => {
-          images.push({ name: im.file, buf: readFileSync(join(dir, name, im.file)) });
-          return { url: `/uploads/${im.file}`, color: im.color };
-        });
+        if (i < 0 || !(u.images || u.swap)) continue;
+        const add = (f) => { images.push({ name: f, buf: readFileSync(join(dir, name, f)) }); return `/uploads/${f}`; };
+        // 'images' sets the whole list; 'swap' ({ old file: new file }) replaces only those pictures, in place.
+        if (u.swap && !kept[i].images.some((im) => u.swap[im.url.slice(9)])) continue;
+        const ims = u.swap
+          ? kept[i].images.map((im) => { const f = u.swap[im.url.slice(9)]; return f ? { ...im, url: add(f) } : im; })
+          : u.images.map((im) => ({ url: add(im.file), color: im.color }));
         kept[i] = validateProduct({ ...kept[i], images: ims }, next);
         updated.push(i);
       }
