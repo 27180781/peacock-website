@@ -1,0 +1,54 @@
+{
+ "id": "ss27-skirts-photos-hd",
+ "note": "Sharper garment photos of the summer 2027 skirts (person's Drive folder, 2026-12-24), centred and at one scale. Applied once: swaps the earlier photo in place and leaves every other picture of the product as it is.",
+ "updates": [
+  {
+   "id": "skirt-272101a",
+   "swap": {
+    "ss27p-272101a.jpg": "ss27hd-272101a.jpg"
+   }
+  },
+  {
+   "id": "skirt-272101b",
+   "swap": {
+    "ss27p-272101b.jpg": "ss27hd-272101b.jpg"
+   }
+  },
+  {
+   "id": "skirt-272101c",
+   "swap": {
+    "ss27p-272101c.jpg": "ss27hd-272101c.jpg"
+   }
+  },
+  {
+   "id": "skirt-272102a",
+   "swap": {
+    "ss27p-272102a.jpg": "ss27hd-272102a.jpg"
+   }
+  },
+  {
+   "id": "skirt-272102b",
+   "swap": {
+    "ss27p-272102b.jpg": "ss27hd-272102b.jpg"
+   }
+  },
+  {
+   "id": "skirt-272103a",
+   "swap": {
+    "ss27p-272103a.jpg": "ss27hd-272103a.jpg"
+   }
+  },
+  {
+   "id": "skirt-272103b",
+   "swap": {
+    "ss27p-272103b.jpg": "ss27hd-272103b.jpg"
+   }
+  },
+  {
+   "id": "skirt-272103c",
+   "swap": {
+    "ss27p-272103c.jpg": "ss27hd-272103c.jpg"
+   }
+  }
+ ]
+}
