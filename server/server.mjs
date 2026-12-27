@@ -334,11 +334,13 @@ async function serveStatic(req, res, pathname) {
   res.end(req.method === "HEAD" ? undefined : useGz ? entry.gz : entry.buf);
 }
 
-// The catalog the site reads: built from the store on every request, so admin edits show at once.
+// The catalog the site reads (/api/catalog): built from the store on every request, so admin edits show at once.
+// Not a .js address on purpose: Cloudflare caches those and tells browsers to keep them for 4 hours.
+// /catalog.js stays for pages that were opened before this change.
 function serveCatalog(req, res) {
   const buf = Buffer.from(`window.PEACOCK_CATALOG=${JSON.stringify(store.publicCatalog())};`);
   const useGz = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
-  res.writeHead(200, { "content-type": TYPES[".js"], ...SEC, "cache-control": "no-cache", vary: "accept-encoding",
+  res.writeHead(200, { "content-type": TYPES[".js"], ...SEC, "cache-control": "no-store", vary: "accept-encoding",
     ...(useGz ? { "content-encoding": "gzip" } : {}) });
   res.end(req.method === "HEAD" ? undefined : useGz ? gzipSync(buf) : buf);
 }
@@ -362,6 +364,7 @@ const server = createServer(async (req, res) => {
     if (url.pathname === "/api/health") return json(res, 200, { ok: true, checkout: checkoutReady(), mail: mailReady(), db: store.persistent });
     if (url.pathname === "/api/config" && req.method === "GET")
       return json(res, 200, { checkout: checkoutReady(), ...publicShop(store.shop) });
+    if (url.pathname === "/api/catalog" && req.method === "GET") return json(res, 200, store.publicCatalog());
     if (url.pathname === "/api/quote" && req.method === "POST") {
       if (limited("q:" + ip, 90)) throw new HttpError(429, "rate_limited");
       const b = JSON.parse(await readBody(req) || "{}");
