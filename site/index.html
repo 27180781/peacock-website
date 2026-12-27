@@ -15,8 +15,16 @@
 <meta property="og:site_name" content="PEACOCK">
 <meta property="og:title" content="PEACOCK | Luxury Skirts">
 <meta property="og:description" content="Skirts made with patience from chosen fabrics: A-line and pleated, in black and denim.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Frank+Ruhl+Libre:wght@300&display=swap" rel="stylesheet">
+<script>
+/* The catalog: fetched at once, and again by itself when the request fails or hangs, so the page never stays empty until a manual refresh. */
+window.CATALOG_READY=(async()=>{
+ for(let n=0;;n++){
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),Math.min(6000+n*4000,20000));
+  try{const r=await fetch('/api/catalog',{cache:'no-store',signal:ac.signal});if(r.ok){const c=await r.json();if(c&&c.products)return c}}catch(e){}finally{clearTimeout(timer)}
+  await new Promise(ok=>setTimeout(ok,Math.min(500*2**n,8000)));
+ }
+})();
+</script>
 <link rel="preload" href="/fonts/fb-absolutica-vf.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root{color-scheme:light dark;
@@ -179,6 +187,7 @@ body.cart .scrim{opacity:1;pointer-events:auto}body.cart .drawer{transform:none}
 .sum{padding:22px;border-top:1px solid var(--line)}
 .sum .row{display:flex;justify-content:space-between;margin-bottom:14px;font-size:18px}
 .empty{color:var(--mute);padding:30px 0}
+.slow{text-align:center;padding:22vh 24px;color:var(--mute)}
 .view{display:none}.view.on{display:block}
 
 /* checkout */
@@ -350,6 +359,8 @@ footer .logo{justify-content:flex-end}
    Its weight axis runs 100-430, so CSS weights here are axis values:
    160 Light, 220 Regular, 275 Medium, 350 Bold. Headings are Bold.
    The logo (PEACOCK wordmark and the Hebrew name under it) keeps its own fonts. */
+/* the logo's lettering: only the letters of PEACOCK, inside the page so nothing has to load from another site (Cormorant Garamond, SIL OFL) */
+@font-face{font-family:"Cormorant Garamond";src:url(data:font/woff2;base64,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) format("woff2");font-weight:500;font-style:normal;unicode-range:U+41,U+43,U+45,U+4b,U+4f-50}
 @font-face{font-family:"Fb Absolutica";src:url(/fonts/fb-absolutica-vf.woff2) format("woff2-variations"),url(/fonts/fb-absolutica-vf.woff2) format("woff2");font-weight:100 430;font-style:normal;font-display:swap}
 :root{--font:"Fb Absolutica",Arial,"Helvetica Neue",sans-serif}
 body,[lang] body{font-family:var(--font);font-weight:220}
@@ -399,6 +410,7 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
 </header>
 
 <main>
+<p id="slow" class="slow" role="status" hidden></p>
 <!-- HOME -->
 <section class="view" id="v-home">
  <div class="hero">
@@ -618,9 +630,12 @@ h1,h2,h3,h4,[lang] h1,[lang] h2,[lang] h3,[lang] h4,[lang] .card h3,[lang] .cat 
 
 <div class="pics" id="picsBar" role="group" data-ta="picsL" aria-label="Product pictures" hidden><button type="button" data-mode="item" data-t="picsItem">Garment</button><button type="button" data-mode="worn" data-t="picsWorn">Worn</button></div>
 
-<script src="/catalog.js"></script>
 <script>
 {
+const slow=document.getElementById('slow');
+const slowTimer=setTimeout(()=>{slow.textContent=document.documentElement.lang==='he'?'הטעינה נמשכת יותר מהרגיל. מנסים שוב…':'This is taking longer than usual. Trying again…';slow.hidden=false},4000);
+window.CATALOG_READY.then(CATALOG=>{
+clearTimeout(slowTimer);slow.hidden=true;
 /* ---------- language ---------- */
 const T={
  title:['PEACOCK | Luxury Skirts','PEACOCK פיקוק | חצאיות יוקרה'],
@@ -696,7 +711,6 @@ const t=k=>(T[k]||[k,k])[I()];
 const tx=o=>o[L]||o.en;
 
 /* ---------- data ---------- */
-const CATALOG=window.PEACOCK_CATALOG;
 const C=Object.fromEntries(Object.entries(CATALOG.colors).map(([k,v])=>[k,[v.name,v.hex]]));
 const CAT=CATALOG.categories,ONE=Object.keys(CAT).length===1;
 const P=CATALOG.products.map(p=>({id:p.id,n:p.name,t:p.type,sh:p.shape||(CATALOG.categories[p.type]||{}).shape||p.type,p:p.price/100,c:p.colors,nw:p.isNew?1:0,d:p.desc,
@@ -1172,6 +1186,7 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
 }
 function reveal(){if(!io)return;document.querySelectorAll('.view.on .head,.view.on .cat,.view.on .card,.view.on .story .copy,.view.on .prose,.view.on form,.view.on .info').forEach(e=>{if(!e.classList.contains('rv')){e.classList.add('rv');io.observe(e)}})}
 applyLang();route();
+});
 }
 </script>
 </body>

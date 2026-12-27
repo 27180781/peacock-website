@@ -179,6 +179,17 @@ test("rejects webhooks with a bad signature or an old timestamp", async () => {
   assert.equal((await post("/api/webhooks/retzef", raw2, h2)).status, 401);
 });
 
+test("the page loads without other sites, and its catalog is never cached", async () => {
+  const r = await fetch(base + "/api/catalog");
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("cache-control"), "no-store");
+  assert.ok((await r.json()).products.length > 0);
+  assert.equal((await fetch(base + "/catalog.js")).headers.get("cache-control"), "no-store");
+  const html = await (await fetch(base + "/")).text();
+  assert.doesNotMatch(html, /<link[^>]+(stylesheet|preload)[^>]+https?:/);
+  assert.doesNotMatch(html, /<script[^>]+src=/);
+});
+
 test("serves the site and the shared catalog", async () => {
   const r = await fetch(base + "/");
   assert.equal(r.status, 200);
