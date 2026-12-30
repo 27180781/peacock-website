@@ -7,8 +7,8 @@
 <title>PEACOCK | Luxury Skirts</title>
 <meta name="description" content="PEACOCK: skirts made with patience from chosen fabrics. A-line and pleated skirts in black and denim, Summer Collection 2027.">
 <meta name="theme-color" content="#0b2f3a">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/favicon.svg">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/favicon.svg?v=2">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="he_IL">
@@ -789,19 +789,15 @@ function garment(t,col){
 }
 
 /* brand rosette */
-let rid=0;
-function rosette(o={}){
- const {glow=true,dots=true,sw=5,op=1}=o,id='r'+(rid++);
- const G=[['#2cd3b0','#4c8df6'],['#4c8df6','#22b8d1'],['#22b8d1','#2cd3b0']];
- const D=['#4c8df6','#22b8d1','#2cd3b0'];
- const drop='M0 -34 C6 -60 22 -88 22 -112 A22 22 0 1 0 -22 -112 C-22 -88 -6 -60 0 -34 Z';
- const defs=G.map((g,i)=>`<linearGradient id="${id}g${i}" gradientUnits="userSpaceOnUse" x1="0" y1="-34" x2="0" y2="-134"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient>`).join('');
- const ring=Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30})"><path d="${drop}" fill="none" stroke="url(#${id}g${i%3})" stroke-width="${sw}" stroke-linejoin="round"/>${dots?`<circle cy="-112" r="8" fill="${D[i%3]}"/>`:''}</g>`).join('');
- return `<svg viewBox="-150 -150 300 300" aria-hidden="true" opacity="${op}"><defs>${defs}${glow?`<filter id="${id}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>`:''}</defs>
- ${glow?`<g filter="url(#${id}f)" opacity=".55">${ring}</g>`:''}<g>${ring}</g><circle r="14" fill="#d9a93f"/>${glow?`<circle r="24" fill="#d9a93f" opacity=".18"/>`:''}</svg>`;
+/* Measured from the brand's source file: 12 flat-colour outlined petals (blue, turquoise, cyan, clockwise from the top), gold centre, no gradient or glow */
+function rosette(){
+ const K=['#4c8df6','#2cd3b0','#22b8d1'];
+ const drop='M0 -60.4 C9.5 -88.5 18 -110.5 18 -128.5 A18 18 0 1 0 -18 -128.5 C-18 -110.5 -9.5 -88.5 0 -60.4 Z';
+ const ring=Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30})"><path d="${drop}" fill="none" stroke="${K[i%3]}" stroke-width="5" stroke-linejoin="round"/><circle cy="-128.5" r="8" fill="${K[i%3]}"/></g>`).join('');
+ return `<svg viewBox="-150 -150 300 300" aria-hidden="true">${ring}<circle r="13" fill="#d9a93f"/></svg>`;
 }
 function pattern(w,h,step,op){
- let g='';const one=rosette({glow:false,sw:4});
+ let g='';const one=rosette();
  for(let y=0,r=0;y<h+step;y+=step*.87,r++)for(let x=(r%2)*step/2;x<w+step;x+=step)g+=`<svg x="${x-step*.4}" y="${y-step*.4}" width="${step*.8}" height="${step*.8}" viewBox="-150 -150 300 300">${one.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
  return `<svg class="tile" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" opacity="${op}">${g}</svg>`;
 }
@@ -812,7 +808,7 @@ function pattern(w,h,step,op){
 document.getElementById('heroArt').innerHTML=rosette();
 document.getElementById('storyArt').innerHTML=pattern(700,500,170,.35)+`<div style="position:absolute;inset:18%;display:grid;place-items:center">${rosette()}</div>`;
 document.getElementById('aboutArt').innerHTML=pattern(600,600,150,.5);
-document.querySelectorAll('[data-ros]').forEach(e=>e.innerHTML=rosette({glow:false,sw:9,dots:true}));
+document.querySelectorAll('[data-ros]').forEach(e=>e.innerHTML=rosette());
 
 const card=p=>`<a class="card" href="#product-${p.id}"><div class="pic">${pic(p,p.c[0])}${allOut(p)?`<span class="tag">${t('soldOut')}</span>`:p.nw?`<span class="tag">${t('nw')}</span>`:''}</div><h3>${tx(p.n)}</h3><div class="price">${nis(p.p)}</div><div class="dots">${p.c.map(c=>`<span class="dot" style="background:${C[c][1]}" title="${tx(C[c][0])}"></span>`).join('')}</div></a>`;
 function renderHome(){
