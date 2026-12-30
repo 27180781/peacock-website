@@ -193,7 +193,7 @@ const ils=a=>"₪"+(a/100).toLocaleString("he-IL",{maximumFractionDigits:2});
 const SHAPE_HE={coat:"מעיל",jacket:"ז׳קט",shirt:"חולצה",knit:"סריג",trousers:"מכנסיים",scarf:"צעיף",skirt:"חצאית"};
 const STATUS={new:"חדשה",shipped:"נשלחה",done:"הושלמה",cancelled:"בוטלה"};
 const ERR={bad_password:"סיסמה שגויה",mailer_not_configured:"חסר מפתח למערכת הדיוור (MAILER_API_KEY)",list_not_found:"הרשימה לא נמצאה ברצף",rate_limited:"יותר מדי ניסיונות. נסו שוב בעוד כמה דקות",admin_not_configured:"מערכת הניהול עוד לא הופעלה: צריך להגדיר ADMIN_PASSWORD בשרת",
-  bad_id:"קוד מוצר לא תקין (אותיות באנגלית קטנות, ספרות, מקף)",id_taken:"קוד המוצר כבר קיים",bad_price:"מחיר לא תקין",bad_colors:"בחרו לפחות צבע אחד",
+  bad_id:"קוד מוצר לא תקין (אותיות באנגלית קטנות, ספרות, מקף)",id_taken:"קוד המוצר כבר קיים",bad_style:"מספר דגם לא תקין (ספרות, ואפשר אות באנגלית בסוף, למשל 272101A)",style_taken:"מספר הדגם כבר שייך למוצר אחר",bad_price:"מחיר לא תקין",bad_colors:"בחרו לפחות צבע אחד",
   bad_category:"בחרו קטגוריה",missing_text:"חסר שם בעברית או באנגלית",bad_sizes:"חסרות מידות",bad_hex:"קוד צבע לא תקין",bad_key:"קוד לא תקין (אותיות באנגלית קטנות, ספרות, מקף)",
   bad_type:"אפשר להעלות רק JPG, PNG או WEBP",too_large:"הקובץ גדול מ-5MB",duplicate_id:"יש בקובץ שני מוצרים עם אותו קוד",
   login_required:"פג תוקף הכניסה. היכנסו שוב",bad_google_key:"מפתח Google לא תקין",two_defaults:"יכול להיות רק אזור ברירת מחדל אחד",zone_name:"חסר שם לאזור",
@@ -251,18 +251,18 @@ const outCount=p=>p.colors.reduce((a,c)=>a+sizesOf(p).filter(s=>!Number(p.stock?
 // ---------- products ----------
 function renderProducts(){
   const q=(renderProducts.q||"").toLowerCase(), cat=renderProducts.cat||"";
-  const list=D.products.filter(p=>(!cat||p.type===cat)&&(!q||(p.name.he+" "+p.name.en+" "+p.id).toLowerCase().includes(q)));
+  const list=D.products.filter(p=>(!cat||p.type===cat)&&(!q||(p.name.he+" "+p.name.en+" "+p.id+" "+(p.style||"")).toLowerCase().includes(q)));
   shell(`<h1>מוצרים <button class="btn solid" id="add">+ מוצר חדש</button></h1>
-  <div class="filter"><input type="text" id="q" placeholder="חיפוש לפי שם או קוד" value="${esc(renderProducts.q||"")}">
+  <div class="filter"><input type="text" id="q" placeholder="חיפוש לפי שם, קוד או מספר דגם" value="${esc(renderProducts.q||"")}">
   <select id="cat"><option value="">כל הקטגוריות</option>${Object.entries(D.categories).map(([k,v])=>`<option value="${k}" ${cat===k?"selected":""}>${esc(v.he)}</option>`).join("")}</select></div>
   <table><thead><tr><th></th><th>מוצר</th><th>קטגוריה</th><th>מחיר</th><th>צבעים</th><th>מלאי</th><th>סטטוס</th></tr></thead><tbody>
   ${list.map(p=>{const img=p.images.find(im=>!im.set)||p.images[0];const st=p.trackStock?(()=>{const t=totalStock(p),o=outCount(p);return `${t} יח׳ ${o?`<span class="tag low">${o} חסרים</span>`:""}`})():`<span class="muted">ללא מעקב</span>`;
     return `<tr class="click" data-id="${p.id}"><td>${img?`<img class="thumb" src="${esc(img.url)}" alt="">`:`<span class="thumb"></span>`}</td>
-    <td><b>${esc(p.name.he)}</b><br><span class="muted">${esc(p.name.en)} · ${esc(p.id)}</span></td><td>${esc(D.categories[p.type]?.he||p.type)}</td><td>${ils(p.price)}</td>
+    <td><b>${esc(p.name.he)}</b><br><span class="muted">${esc(p.name.en)} · ${esc(p.style||p.id)}</span></td><td>${esc(D.categories[p.type]?.he||p.type)}</td><td>${ils(p.price)}</td>
     <td>${p.colors.map(c=>`<span class="sw" title="${esc(D.colors[c]?.name.he||c)}" style="background:${D.colors[c]?.hex||"#ccc"}"></span>`).join(" ")}</td><td>${st}</td>
     <td>${p.active===false?`<span class="tag off">מוסתר</span>`:""} ${p.isNew?`<span class="tag new">חדש</span>`:""}</td></tr>`}).join("")||`<tr><td colspan="7" class="muted">אין מוצרים</td></tr>`}
   </tbody></table>`);
-  $("#add").onclick=()=>{editing={isNewProduct:true,p:{id:nextId(),name:{en:"",he:""},desc:{en:"",he:""},type:Object.keys(D.categories)[0],price:0,colors:[],sizes:[],isNew:true,active:true,trackStock:true,stock:{},images:[]}};render()};
+  $("#add").onclick=()=>{editing={isNewProduct:true,p:{id:nextId(),style:"",name:{en:"",he:""},desc:{en:"",he:""},type:Object.keys(D.categories)[0],price:0,colors:[],sizes:[],isNew:true,active:true,trackStock:true,stock:{},images:[]}};render()};
   $("#q").oninput=e=>{renderProducts.q=e.target.value;const pos=e.target.selectionStart;renderProducts();const i=$("#q");i.focus();i.setSelectionRange(pos,pos)};
   $("#cat").onchange=e=>{renderProducts.cat=e.target.value;renderProducts()};
   $$("tr.click").forEach(tr=>tr.onclick=()=>{editing={p:structuredClone(D.products.find(p=>p.id===tr.dataset.id))};render()});
@@ -278,6 +278,7 @@ function renderEditor(){
     <label class="f"><span>תיאור בעברית</span><textarea data-k="desc.he">${esc(p.desc?.he)}</textarea></label>
     <label class="f"><span>תיאור באנגלית</span><textarea dir="ltr" data-k="desc.en">${esc(p.desc?.en)}</textarea></label>
   </div><div class="grid3">
+    <label class="f"><span>מספר דגם (מופיע בכתובת המוצר באתר)</span><input type="text" dir="ltr" data-k="style" placeholder="272101A" value="${esc(p.style)}"></label>
     <label class="f"><span>קוד מוצר (באנגלית, קבוע)</span><input type="text" dir="ltr" data-k="id" value="${esc(p.id)}" ${isNew?"":"disabled"}></label>
     <label class="f"><span>קטגוריה</span><select data-k="type">${Object.entries(D.categories).map(([k,v])=>`<option value="${k}" ${p.type===k?"selected":""}>${esc(v.he)}</option>`).join("")}</select></label>
     <label class="f"><span>מחיר בשקלים (כולל מע״מ)</span><input type="number" min="1" step="0.01" id="price" value="${p.price?p.price/100:""}"></label>

@@ -9,6 +9,8 @@ import { defaultShop, validateShop } from "./shop.mjs";
 
 export const SHAPES = ["coat", "jacket", "shirt", "knit", "trousers", "scarf", "skirt"];
 const KEY_RE = /^[a-z0-9][a-z0-9_-]{0,29}$/;
+// Model number as printed in the catalog: digits, sometimes a letter (272101A). It is the product's address on the site.
+const STYLE_RE = /^\d{3,12}[A-Z]{0,2}$/;
 const MAX_ORDERS_IN_MEMORY = 5000;
 
 const SCHEMA = `
@@ -228,7 +230,7 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
         const sizes = api.sizesOf(p);
         const na = (p.na || []).filter((k) => p.colors.includes(k.split("|")[0]) && sizes.includes(k.split("|")[1]));
         const oos = p.trackStock ? p.colors.flatMap((c) => sizes.filter((s) => api.offered(p, c, s) && api.stockOf(p, c, s) <= 0).map((s) => `${c}|${s}`)) : [];
-        return { id: p.id, name: p.name, desc: p.desc, type: p.type, shape: data.categories[p.type]?.shape || p.type,
+        return { id: p.id, style: p.style || "", name: p.name, desc: p.desc, type: p.type, shape: data.categories[p.type]?.shape || p.type,
           price: p.price, colors: p.colors, sizes, isNew: !!p.isNew, images: p.images || [], oos, na };
       });
       // Only categories with something on show, so menus and filters never lead to an empty page.
@@ -274,6 +276,7 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
       const i = data.products.findIndex((x) => x.id === (existingId || p.id));
       if (existingId && i < 0) throw new Error("not_found");
       if (!existingId && i >= 0) throw new Error("id_taken");
+      if (p.style && data.products.some((x, j) => j !== i && x.style === p.style)) throw new Error("style_taken");
       const next = i >= 0 ? { ...p, id: data.products[i].id } : p;
       const pos = i >= 0 ? i : data.products.length;
       if (db) await saveProduct(db, next, pos);
@@ -355,7 +358,9 @@ function seed(seedFile) {
 }
 function migrate(d) {
   d.version ??= 1; d.orders ??= []; d.products ??= []; d.colors ??= {}; d.categories ??= {}; d.sizes ??= {};
-  for (const p of d.products) { p.images ??= []; p.stock ??= {}; p.trackStock ??= false; p.active ??= true; p.sizes ??= []; p.na ??= []; }
+  for (const p of d.products) { p.images ??= []; p.stock ??= {}; p.trackStock ??= false; p.active ??= true; p.sizes ??= []; p.na ??= [];
+    // Products saved before the model number was a field carry it in their id (skirt-272101a).
+    p.style ??= (/(?:^|-)(\d{4,12}[a-z]?)$/.exec(p.id)?.[1] || "").toUpperCase(); }
   return d;
 }
 
@@ -371,6 +376,8 @@ export function validateProduct(p, data) {
   const id = String(p?.id ?? "").trim().toLowerCase();
   if (!KEY_RE.test(id)) throw new Error("bad_id");
   if (!data.categories[p.type]) throw new Error("bad_category");
+  const style = String(p.style ?? "").replace(/[\s-]/g, "").toUpperCase();
+  if (style && !STYLE_RE.test(style)) throw new Error("bad_style");
   const price = Math.round(Number(p.price));
   if (!Number.isFinite(price) || price < 100 || price > 100_000_00) throw new Error("bad_price");
   const colors = [...new Set((p.colors || []).map(String))];
@@ -393,7 +400,7 @@ export function validateProduct(p, data) {
     const color = im.color && colors.includes(im.color) ? im.color : null;
     return im.set === "worn" ? { url, color, set: "worn" } : { url, color };
   });
-  return { id, name: bi(p.name, 120, true), desc: bi(p.desc, 2000, false), type: p.type, price, colors,
+  return { id, style, name: bi(p.name, 120, true), desc: bi(p.desc, 2000, false), type: p.type, price, colors,
     sizes, isNew: !!p.isNew, active: p.active !== false, trackStock: !!p.trackStock, stock, na, images };
 }
 export function validateColors(colors, data) {
@@ -425,4 +432,6 @@ function validateAll(d) {
   validateColors(d.colors, { products: [] });
   d.products = d.products.map((p) => validateProduct(p, d));
   if (new Set(d.products.map((p) => p.id)).size !== d.products.length) throw new Error("duplicate_id");
+  const styles = d.products.map((p) => p.style).filter(Boolean);
+  if (new Set(styles).size !== styles.length) throw new Error("style_taken");
 }

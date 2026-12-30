@@ -713,8 +713,11 @@ const tx=o=>o[L]||o.en;
 /* ---------- data ---------- */
 const C=Object.fromEntries(Object.entries(CATALOG.colors).map(([k,v])=>[k,[v.name,v.hex]]));
 const CAT=CATALOG.categories,ONE=Object.keys(CAT).length===1;
-const P=CATALOG.products.map(p=>({id:p.id,n:p.name,t:p.type,sh:p.shape||(CATALOG.categories[p.type]||{}).shape||p.type,p:p.price/100,c:p.colors,nw:p.isNew?1:0,d:p.desc,
+const P=CATALOG.products.map(p=>({id:p.id,no:p.style||'',n:p.name,t:p.type,sh:p.shape||(CATALOG.categories[p.type]||{}).shape||p.type,p:p.price/100,c:p.colors,nw:p.isNew?1:0,d:p.desc,
  sz:p.sizes||CATALOG.sizes[p.type]||[],im:p.images||[],oos:new Set(p.oos||[]),na:new Set(p.na||[])}));
+/* a product's address is its model number (/272101A); a product without one keeps the older #product-id form */
+const urlOf=p=>p.no?'/'+p.no:'/#product-'+p.id;
+const pathNo=()=>{const m=/^\/(\d{3,12}[a-z]{0,2})\/?$/i.exec(location.pathname);return m?m[1].toUpperCase():''};
 const sizesFor=(p,c)=>p.sz.filter(s=>!p.na.has(c+'|'+s));
 const isOut=(p,c,s)=>p.oos.has(c+'|'+s);
 const colorOut=(p,c)=>sizesFor(p,c).every(s=>isOut(p,c,s));
@@ -810,7 +813,7 @@ document.getElementById('storyArt').innerHTML=pattern(700,500,170,.35)+`<div sty
 document.getElementById('aboutArt').innerHTML=pattern(600,600,150,.5);
 document.querySelectorAll('[data-ros]').forEach(e=>e.innerHTML=rosette());
 
-const card=p=>`<a class="card" href="#product-${p.id}"><div class="pic">${pic(p,p.c[0])}${allOut(p)?`<span class="tag">${t('soldOut')}</span>`:p.nw?`<span class="tag">${t('nw')}</span>`:''}</div><h3>${tx(p.n)}</h3><div class="price">${nis(p.p)}</div><div class="dots">${p.c.map(c=>`<span class="dot" style="background:${C[c][1]}" title="${tx(C[c][0])}"></span>`).join('')}</div></a>`;
+const card=p=>`<a class="card" href="${urlOf(p)}" data-id="${p.id}"><div class="pic">${pic(p,p.c[0])}${allOut(p)?`<span class="tag">${t('soldOut')}</span>`:p.nw?`<span class="tag">${t('nw')}</span>`:''}</div><h3>${tx(p.n)}</h3><div class="price">${nis(p.p)}</div><div class="dots">${p.c.map(c=>`<span class="dot" style="background:${C[c][1]}" title="${tx(C[c][0])}"></span>`).join('')}</div></a>`;
 function renderHome(){
  /* one category on sale: no category strip, and more of its pieces instead */
  document.getElementById('catBand').hidden=ONE;
@@ -1129,7 +1132,7 @@ picsBar.addEventListener('click',e=>{
  mode=b.dataset.mode;try{localStorage.setItem('peacock-pics',mode)}catch(x){}
  markMode();
  /* swap the pictures in place, so scroll position, chosen size and open sections stay as they are */
- document.querySelectorAll('.card').forEach(a=>{const p=P.find(x=>'#product-'+x.id===a.getAttribute('href'));if(p)a.querySelector('.pic').firstElementChild.outerHTML=pic(p,p.c[0])});
+ document.querySelectorAll('.card').forEach(a=>{const p=P.find(x=>x.id===a.dataset.id);if(p)a.querySelector('.pic').firstElementChild.outerHTML=pic(p,p.c[0])});
  const pd=document.getElementById('pdPic'),p=P.find(x=>x.id===sel.id);if(pd&&p)pd.innerHTML=pic(p,sel.c);
  renderBag();
 });
@@ -1154,11 +1157,19 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- router ---------- */
+let shownAt='';
 function route(keep){
  keep=keep===true;
- const h=location.hash.slice(1)||'home';
+ const no=location.hash?'':pathNo();
+ let h=location.hash.slice(1)||'home';
+ if(no){const p=P.find(x=>x.no===no);h=p?'product-'+p.id:'collection'}
+ /* keep the address in step: one form per product, and every other page back at the root */
+ const p0=h.startsWith('product-')&&P.find(x=>x.id===h.slice(8));
+ const want=p0?urlOf(p0):no||location.pathname!=='/'?'/'+(h==='home'?'':'#'+h):'';
+ if(want&&want!==location.pathname+location.hash)history.replaceState(null,'',want);
+ shownAt=location.href;
  let v=h;
- if(h.startsWith('product-')){v='product';renderProduct(h.slice(8),keep)}
+ if(h.startsWith('product-')){if(!p0){location.replace('#collection');return}v='product';renderProduct(h.slice(8),keep)}
  else if(h==='checkout'){if(!bag.length&&!order){location.replace('#collection');return}renderCheckout();refreshQuote()}
  else if(h==='thanks'){renderThanks()}
  else if(h==='account'){renderAccount()}
@@ -1172,7 +1183,13 @@ function route(keep){
  if(!keep){openBag(false);window.scrollTo(0,0)}
  requestAnimationFrame(reveal);
 }
-window.addEventListener('hashchange',()=>route());
+/* a link inside the page fires both events in some browsers: draw each address once */
+['hashchange','popstate'].forEach(ev=>addEventListener(ev,()=>{if(location.href!==shownAt)route()}));
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a.card');
+ if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();history.pushState(null,'',a.getAttribute('href'));route();
+});
 const hdr=document.querySelector('body>header');
 addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>8),{passive:true});
 let io=null;
