@@ -1,6 +1,31 @@
 {
  "id": "ss27-solid-black",
- "note": "Solid Black skirts (272101A, 272102A, 272103C): pictures from the person's Summer 2027 catalogue PDF, 2026-12-31, in the plain black fabric instead of the denim-look one. Applied once: swaps the garment and worn pictures in place, and adds the first worn picture of 272103C.",
+ "note": "Solid Black skirts (272101A, 272102A, 272103C): pictures from the person's Summer 2027 catalogue PDF, 2026-12-31, in the plain black fabric instead of the denim-look one. Applied once: swaps the garment and worn pictures in place, and adds the first worn picture of 272103C. 272101A is also renamed from Washed black to Solid black, as in the catalogue; its color key stays washed-black, so stock and past orders keep working.",
+ "renameColors": {
+  "washed-black": {
+   "from": {
+    "en": "Washed black",
+    "he": "שחור שטוף"
+   },
+   "to": {
+    "en": "Solid black",
+    "he": "שחור חלק"
+   },
+   "hex": "#1c1c1c"
+  }
+ },
+ "renameProducts": {
+  "skirt-272101a": {
+   "from": {
+    "en": "Six-panel A-line skirt with belt, washed black",
+    "he": "חצאית A שישה פאנלים עם חגורה – שחור שטוף"
+   },
+   "to": {
+    "en": "Six-panel A-line skirt with belt, solid black",
+    "he": "חצאית A שישה פאנלים עם חגורה – שחור חלק"
+   }
+  }
+ },
  "updates": [
   {
    "id": "skirt-272101a",

@@ -18,7 +18,9 @@ test("the summer 2027 skirts pack adds one product per style and color, with its
   assert.deepEqual(p.colors, ["washed-black"]);
   assert.deepEqual(p.sizes, ["XS", "S", "M", "L"]);
   assert.deepEqual(p.images.filter((i) => !i.set), [{ url: "/uploads/ss27cat-272101a.jpg", color: "washed-black" }], "the catalogue photo replaces the earlier ones");
-  assert.match(p.name.he, /שחור שטוף/);
+  assert.match(p.name.he, /שחור חלק$/);
+  assert.match(p.name.en, /solid black$/);
+  assert.deepEqual(cat.colors["washed-black"], { name: { en: "Solid black", he: "שחור חלק" }, hex: "#1c1c1c" });
   assert.ok(await s.getUpload("ss27hd-272101a.jpg"));
   assert.ok(s.data.products.some((x) => x.id === "p1"), "existing products stay");
 });
@@ -90,6 +92,26 @@ test("the Solid Black skirts show the catalogue pictures in both sets, and the o
     for (const f of ["ss27cat-", "ss27catw-"]) assert.ok(await s.getUpload(`${f}${code}.jpg`));
   }
   assert.deepEqual(s.product("skirt-272101b").images.map((i) => i.url), ["/uploads/ss27hd-272101b.jpg", "/uploads/ss27w-272101ab.jpg"]);
+});
+
+test("on a live site the Solid Black pack renames 272101A once, and an admin's own name is kept", { skip: !url }, async () => {
+  const pg = (await import("pg")).default;
+  const c = new pg.Client({ connectionString: url }); await c.connect();
+  await c.query("DROP TABLE IF EXISTS pk_settings, pk_products, pk_orders, pk_uploads"); await c.end();
+  const old = { en: "Six-panel A-line skirt with belt, washed black", he: "חצאית A שישה פאנלים עם חגורה – שחור שטוף" };
+  const again = async (s, name) => {
+    await s.replaceProduct({ ...s.product("skirt-272101a"), name }, "skirt-272101a");
+    await s.setColors({ ...s.data.colors, "washed-black": { name: { en: "Washed black", he: "שחור שטוף" }, hex: "#2b2b2d" } });
+    await s.db.query("UPDATE pk_settings SET value = value - 'ss27-solid-black' WHERE key = 'packs'"); await s.close();
+    return createStore({ databaseUrl: url, seedFile, packsDir });
+  };
+  let s = await again(await createStore({ databaseUrl: url, seedFile, packsDir }), old);
+  await s.close(); s = await createStore({ databaseUrl: url, seedFile, packsDir });
+  assert.match(s.product("skirt-272101a").name.he, /שחור חלק$/);
+  assert.equal(s.data.colors["washed-black"].name.he, "שחור חלק");
+  s = await again(s, { en: "Mine", he: "שלי" });
+  assert.equal(s.product("skirt-272101a").name.he, "שלי");
+  await s.close();
 });
 
 test("a worn picture uploaded in admin before the pack stays the only one", { skip: !url }, async () => {
