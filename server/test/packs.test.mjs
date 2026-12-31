@@ -17,7 +17,7 @@ test("the summer 2027 skirts pack adds one product per style and color, with its
   const p = cat.products.find((x) => x.id === "skirt-272101a");
   assert.deepEqual(p.colors, ["washed-black"]);
   assert.deepEqual(p.sizes, ["XS", "S", "M", "L"]);
-  assert.deepEqual(p.images.filter((i) => !i.set), [{ url: "/uploads/ss27hd-272101a.jpg", color: "washed-black" }], "the sharper photo replaces the first one");
+  assert.deepEqual(p.images.filter((i) => !i.set), [{ url: "/uploads/ss27cat-272101a.jpg", color: "washed-black" }], "the catalogue photo replaces the earlier ones");
   assert.match(p.name.he, /שחור שטוף/);
   assert.ok(await s.getUpload("ss27hd-272101a.jpg"));
   assert.ok(s.data.products.some((x) => x.id === "p1"), "existing products stay");
@@ -40,7 +40,7 @@ test("on a live database the pack replaces the combined skirts once, and a delet
   assert.equal(b.product("skirt-272101"), undefined, "the combined product is gone");
   assert.deepEqual(b.data.products.filter((p) => p.type === "skirt").map((p) => p.id), SKIRTS);
   assert.equal(b.product("p1").price, 123400);
-  assert.equal(b.product("skirt-272103c").images[0].url, "/uploads/ss27hd-272103c.jpg");
+  assert.equal(b.product("skirt-272103c").images[0].url, "/uploads/ss27cat-272103c.jpg");
   assert.ok((await b.getUpload("ss27hd-272102a.jpg")).data.length > 1000);
   await b.deleteProduct("skirt-272102a"); await b.close();
 
@@ -72,12 +72,24 @@ test("the sharper photos swap only the earlier photo: other pictures and admin r
 
 test("the worn pictures join the second set beside the garment photo, and never over the admin's own", async () => {
   const s = await createStore({ databaseUrl: "", seedFile, packsDir });
-  assert.deepEqual(s.product("skirt-272102a").images, [
-    { url: "/uploads/ss27hd-272102a.jpg", color: "black" },
-    { url: "/uploads/ss27w-272102a.jpg", color: "black", set: "worn" },
+  assert.deepEqual(s.product("skirt-272102b").images, [
+    { url: "/uploads/ss27hd-272102b.jpg", color: "denim" },
+    { url: "/uploads/ss27w-272102b.jpg", color: "denim", set: "worn" },
   ]);
-  assert.ok(await s.getUpload("ss27w-272102a.jpg"));
-  assert.equal(s.product("skirt-272103c").images.length, 1, "no matching photo: garment only");
+  assert.ok(await s.getUpload("ss27w-272102b.jpg"));
+  assert.equal(s.product("skirt-272103b").images.length, 1, "no matching photo: garment only");
+});
+
+test("the Solid Black skirts show the catalogue pictures in both sets, and the other skirts keep theirs", async () => {
+  const s = await createStore({ databaseUrl: "", seedFile, packsDir });
+  for (const [code, color] of [["272101a", "washed-black"], ["272102a", "black"], ["272103c", "black"]]) {
+    assert.deepEqual(s.product("skirt-" + code).images, [
+      { url: `/uploads/ss27cat-${code}.jpg`, color },
+      { url: `/uploads/ss27catw-${code}.jpg`, color, set: "worn" },
+    ]);
+    for (const f of ["ss27cat-", "ss27catw-"]) assert.ok(await s.getUpload(`${f}${code}.jpg`));
+  }
+  assert.deepEqual(s.product("skirt-272101b").images.map((i) => i.url), ["/uploads/ss27hd-272101b.jpg", "/uploads/ss27w-272101ab.jpg"]);
 });
 
 test("a worn picture uploaded in admin before the pack stays the only one", { skip: !url }, async () => {

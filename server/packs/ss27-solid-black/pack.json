@@ -1,0 +1,36 @@
+{
+ "id": "ss27-solid-black",
+ "note": "Solid Black skirts (272101A, 272102A, 272103C): pictures from the person's Summer 2027 catalogue PDF, 2026-12-31, in the plain black fabric instead of the denim-look one. Applied once: swaps the garment and worn pictures in place, and adds the first worn picture of 272103C.",
+ "updates": [
+  {
+   "id": "skirt-272101a",
+   "swap": {
+    "ss27hd-272101a.jpg": "ss27cat-272101a.jpg",
+    "ss27w-272101ab.jpg": "ss27catw-272101a.jpg"
+   }
+  },
+  {
+   "id": "skirt-272102a",
+   "swap": {
+    "ss27hd-272102a.jpg": "ss27cat-272102a.jpg",
+    "ss27w-272102a.jpg": "ss27catw-272102a.jpg"
+   }
+  },
+  {
+   "id": "skirt-272103c",
+   "swap": {
+    "ss27hd-272103c.jpg": "ss27cat-272103c.jpg"
+   }
+  },
+  {
+   "id": "skirt-272103c",
+   "append": [
+    {
+     "file": "ss27catw-272103c.jpg",
+     "color": "black",
+     "set": "worn"
+    }
+   ]
+  }
+ ]
+}
