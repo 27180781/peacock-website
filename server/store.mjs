@@ -116,6 +116,9 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
       if (done.includes(pack.id)) continue;
       const next = structuredClone({ categories: data.categories, sizes: data.sizes, colors: data.colors });
       for (const [k, v] of Object.entries(pack.colors || {})) next.colors[k] ??= v;
+      // A corrected name for a color or product, only where the earlier name still stands (an admin's own name is kept).
+      const same = (a, b) => a?.en === b.en && a?.he === b.he;
+      for (const [k, r] of Object.entries(pack.renameColors || {})) if (same(next.colors[k]?.name, r.from)) next.colors[k] = { ...next.colors[k], name: r.to, hex: r.hex || next.colors[k].hex };
       for (const [k, v] of Object.entries(pack.categories || {})) if (!next.categories[k]) { next.categories[k] = v; next.sizes[k] = pack.sizes[k]; }
       const ctx = { ...next, products: data.products };
       const cats = validateCategories(next.categories, next.sizes, ctx);
@@ -138,6 +141,12 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
       }
       // New images for products already on the site (e.g. photos instead of drawings): only the images change.
       const updated = [];
+      for (const [id, r] of Object.entries(pack.renameProducts || {})) {
+        const i = kept.findIndex((x) => x.id === id);
+        if (i < 0 || !same(kept[i].name, r.from)) continue;
+        kept[i] = validateProduct({ ...kept[i], name: r.to }, next);
+        updated.push(i);
+      }
       for (const u of pack.updates || []) {
         const i = kept.findIndex((x) => x.id === u.id);
         if (i < 0 || !(u.images || u.swap || u.append)) continue;
@@ -159,7 +168,7 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
         await saveSettings(c, next);
         if (replaced.length) await c.query("DELETE FROM pk_products WHERE id = ANY($1)", [replaced]);
         for (const im of images) await c.query("INSERT INTO pk_uploads (name, type, data) VALUES ($1, $2, $3) ON CONFLICT (name) DO NOTHING", [im.name, type(im.name), im.buf]);
-        for (const i of updated) await saveProduct(c, kept[i], i);
+        for (const i of new Set(updated)) await saveProduct(c, kept[i], i);
         for (const [i, p] of products.entries()) await saveProduct(c, p, kept.length + i);
         await c.query("INSERT INTO pk_settings (key, value) VALUES ('packs', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify([...done, pack.id])]);
         for (const i of hidden) await saveProduct(c, kept[i], i);
@@ -168,7 +177,7 @@ export async function createStore({ databaseUrl, seedFile, packsDir, attempts = 
       done.push(pack.id);
       Object.assign(data, { categories: next.categories, sizes: next.sizes, colors: next.colors });
       data.products = [...kept, ...products];
-      console.log(`store: pack ${pack.id} applied (${products.length} products${updated.length ? `, ${updated.length} updated` : ""}${replaced.length ? `, replaced ${replaced.join(", ")}` : ""})`);
+      console.log(`store: pack ${pack.id} applied (${products.length} products${updated.length ? `, ${new Set(updated).size} updated` : ""}${replaced.length ? `, replaced ${replaced.join(", ")}` : ""})`);
     }
   }
 
